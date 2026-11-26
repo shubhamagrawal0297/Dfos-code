@@ -172,7 +172,7 @@ Class DepartmentModel extends CI_Model
             $this->db->where("pt.site_id",$arg['site_id']);
         }
         if($arg['searchValue']){
-            $this->db->having("(dt.department_name LIKE '%".$arg['searchValue']."%' OR dt.department_id LIKE '%".$arg['searchValue']."%' OR dt.area_modules LIKE '%".$arg['searchValue']."%' OR resource_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(dt.department_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR dt.department_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR dt.area_modules LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR resource_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -198,6 +198,12 @@ Class DepartmentModel extends CI_Model
 
     /* end */
 
+
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
 
 }
 

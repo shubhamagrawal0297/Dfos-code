@@ -15,15 +15,15 @@ Class FormViaFormDashboardModel extends CI_Model
 
     public function formViaFormApproverCount($post = array())
     {
-        $sql = "SELECT count(aan.fvf_main_ans_id) as approvers_count FROM form_via_form_main_audit_answers as aan join form_via_form_main_audits fa on fa.fvf_main_audit_id=aan.fvf_main_audit_id where fa.approve_status = 1 and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(aan.fvf_main_ans_id) as approvers_count FROM form_via_form_main_audit_answers as aan join form_via_form_main_audits fa on fa.fvf_main_audit_id=aan.fvf_main_audit_id where fa.approve_status = 1 and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -64,16 +64,16 @@ Class FormViaFormDashboardModel extends CI_Model
 
     }
     public function getMainFormFieldValue($post = array(),$fvf_main_field_id = 0){
-        $sql = "SELECT sum(answer) as total_sum FROM form_via_form_main_audit_answers where fvf_main_field_id = ".$fvf_main_field_id;
+        $sql = "SELECT sum(answer) as total_sum FROM form_via_form_main_audit_answers where fvf_main_field_id = ".$this->dashboardSqlIds($fvf_main_field_id);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
         // echo $sql;exit();
         $res = $this->db->query($sql);
@@ -84,16 +84,16 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function getMainFormQuestionList($post = array(), $fvf_main_field_id = 0){
-        $sql = "SELECT fd.fvf_main_field_name,ans.answer,ans.created_at FROM form_via_form_main_audit_answers  as ans join form_via_form_main_fields as fd on fd.fvf_main_field_id =  ans.fvf_main_field_id where ans.fvf_main_field_id = ".$fvf_main_field_id;
+        $sql = "SELECT fd.fvf_main_field_name,ans.answer,ans.created_at FROM form_via_form_main_audit_answers  as ans join form_via_form_main_fields as fd on fd.fvf_main_field_id =  ans.fvf_main_field_id where ans.fvf_main_field_id = ".$this->dashboardSqlIds($fvf_main_field_id);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ans.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ans.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ans.created_at) = '".$post['month']."' AND YEAR(ans.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ans.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ans.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ans.created_at) = '".$month."' AND YEAR(ans.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ans.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ans.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $res = $this->db->query($sql);
         // echo $this->db->last_query();exit();
@@ -104,16 +104,16 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function getsubFormFieldValue($post = array(),$fvf_sub_field_id = 0){
-        $sql = "SELECT sum(answer) as total_sum FROM form_via_form_sub_audit_answers where fvf_sub_field_id = ".$fvf_sub_field_id;
+        $sql = "SELECT sum(answer) as total_sum FROM form_via_form_sub_audit_answers where fvf_sub_field_id = ".$this->dashboardSqlIds($fvf_sub_field_id);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
         // echo $sql;exit();
         $res = $this->db->query($sql);
@@ -125,15 +125,15 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function formViaFormTaskStatusCount($post = array(),$task_status = "0")
     {    
-        $sql = "SELECT count(aan.fvf_main_ans_id) as task_status_count FROM form_via_form_main_audit_answers as aan join form_via_form_main_audits fa on fa.fvf_main_audit_id=aan.fvf_main_audit_id where aan.task_status ='".$task_status."' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(aan.fvf_main_ans_id) as task_status_count FROM form_via_form_main_audit_answers as aan join form_via_form_main_audits fa on fa.fvf_main_audit_id=aan.fvf_main_audit_id where aan.task_status =".$this->dashboardSqlText($task_status)." and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $result = $this->db->query($sql);
@@ -145,16 +145,16 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function formViaFormNCMarkedCount($post = array(),$nc_marked_status = "0")
     {
-        $sql = "SELECT count(aan.fvf_main_ans_id) as nc_marked FROM form_via_form_main_audit_answers as aan join form_via_form_main_audits fa on fa.fvf_main_audit_id=aan.fvf_main_audit_id where aan.is_nc_marked = '".$nc_marked_status."' and fa.deleted_at = '0000-00-00 00:00:00' and  fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(aan.fvf_main_ans_id) as nc_marked FROM form_via_form_main_audit_answers as aan join form_via_form_main_audits fa on fa.fvf_main_audit_id=aan.fvf_main_audit_id where aan.is_nc_marked = ".$this->dashboardSqlText($nc_marked_status)." and fa.deleted_at = '0000-00-00 00:00:00' and  fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $result = $this->db->query($sql);
@@ -166,15 +166,15 @@ Class FormViaFormDashboardModel extends CI_Model
     } 
     public function formViaFormRNCCount($post = array())
     {
-        $sql = "SELECT count(ans.fvf_main_ans_id) as total_rnc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_rnc = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(ans.fvf_main_ans_id) as total_rnc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_rnc = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -185,18 +185,18 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function subFormNotSubmited($post = array())
     {
-        $sql = "SELECT count(fvf_sub_form_id) as notsubmited FROM form_via_form_sub_forms where module_id = ".$post['module_id']." and fvf_sub_form_id not in(SELECT fvf_sub_form_id FROM form_via_form_sub_audits) ";
+        $sql = "SELECT count(fvf_sub_form_id) as notsubmited FROM form_via_form_sub_forms where module_id = ".$this->dashboardSqlIds($post['module_id'])." and fvf_sub_form_id not in(SELECT fvf_sub_form_id FROM form_via_form_sub_audits) ";
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }
         else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }
         else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -207,15 +207,15 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function formViaFormCriticalNCCount($post = array())
     {
-        $sql = "SELECT count(ff.fvf_main_field_id) as critical_nc FROM form_via_form_main_fields as ff join form_via_form_main_audits fa on fa.fvf_main_form_id = ff.fvf_main_form_id where ff.is_critical_point_mapping = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(ff.fvf_main_field_id) as critical_nc FROM form_via_form_main_fields as ff join form_via_form_main_audits fa on fa.fvf_main_form_id = ff.fvf_main_form_id where ff.is_critical_point_mapping = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -227,13 +227,13 @@ Class FormViaFormDashboardModel extends CI_Model
     public function checksheetWiseNCTrend($post = array()){
         $sql = "select mf.fvf_main_form_id,mf.fvf_main_form_name from form_via_form_main_forms as mf join form_via_form_main_audits as ma on ma.fvf_main_form_id = mf.fvf_main_form_id where mf.deleted_at = '0000-00-00 00:00:00'";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ma.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ma.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ma.created_at) = '".$post['month']."' AND YEAR(ma.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ma.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ma.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ma.created_at) = '".$month."' AND YEAR(ma.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ma.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ma.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= " group by mf.fvf_main_form_id";
         // echo $sql;exit;
@@ -245,21 +245,21 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function graphNCCount($post = array(),$fvf_main_form_id = 0){
-        $sql = "SELECT count(ans.fvf_main_ans_id) as open_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and fa.deleted_at = '0000-00-00 00:00:00' and  fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(ans.fvf_main_ans_id) as open_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and fa.deleted_at = '0000-00-00 00:00:00' and  fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         // and ans.task_status = '1'
 
         if(!empty($fvf_main_form_id) && $fvf_main_form_id > 0){
-            $sql .= " AND fa.fvf_main_form_id = ".$fvf_main_form_id;
+            $sql .= " AND fa.fvf_main_form_id = ".$this->dashboardSqlIds($fvf_main_form_id);
         }
         
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         // echo $sql;exit
         $result = $this->db->query($sql);
@@ -272,17 +272,17 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function formViaFormOpenNCCount($post = array())
     {
-        $sql = "SELECT count(ans.fvf_main_ans_id) as open_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '1' and fa.deleted_at = '0000-00-00 00:00:00' and  fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(ans.fvf_main_ans_id) as open_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '1' and fa.deleted_at = '0000-00-00 00:00:00' and  fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         // and ans.task_status = '1'
         
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         // echo $sql;exit
         $result = $this->db->query($sql);
@@ -295,19 +295,19 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function formViaFormClosedNCCount($post = array(),$fvf_main_form_id = 0)
     {
-        $sql = "SELECT count(ans.fvf_main_ans_id) as closed_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '2' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(ans.fvf_main_ans_id) as closed_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '2' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(!empty($fvf_main_form_id) && $fvf_main_form_id > 0){
-            $sql .= " AND fa.fvf_main_form_id = ".$fvf_main_form_id;
+            $sql .= " AND fa.fvf_main_form_id = ".$this->dashboardSqlIds($fvf_main_form_id);
         }
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         // echo $this->db->last_query();exit();
@@ -319,18 +319,18 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function formViaFormPendingNCCount($post = array(),$fvf_main_form_id = 0)
     {
-        $sql = "SELECT count(ans.fvf_main_ans_id) as pending_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id'];
+        $sql = "SELECT count(ans.fvf_main_ans_id) as pending_nc FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(!empty($fvf_main_form_id) && $fvf_main_form_id > 0){
-            $sql .= " AND fa.fvf_main_form_id = ".$fvf_main_form_id;
+            $sql .= " AND fa.fvf_main_form_id = ".$this->dashboardSqlIds($fvf_main_form_id);
         }
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         // echo $this->db->last_query();exit();
@@ -345,15 +345,15 @@ Class FormViaFormDashboardModel extends CI_Model
 
         $todate = date("Y-m-d");
         $fromdate = date("Y-m-d", strtotime("-15 day"));
-        $sql = "SELECT count(ans.fvf_main_ans_id) as nc_opend FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$post['module_id']." and (DATE(ans.created_at) BETWEEN '".$fromdate."' AND '".$todate."')";
+        $sql = "SELECT count(ans.fvf_main_ans_id) as nc_opend FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits fa on fa.fvf_main_audit_id = ans.fvf_main_audit_id  where ans.is_nc_marked = '1' and ans.task_status = '1' and fa.deleted_at = '0000-00-00 00:00:00' and fa.module_id = ".$this->dashboardSqlIds($post['module_id'])." and (DATE(ans.created_at) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).")";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -363,16 +363,16 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function approvedStatusCount($post = array(),$approve_status = '0'){
-        $sql = "SELECT count(fvf_main_audit_id) as approve_count FROM form_via_form_main_audits where approve_status = '".$approve_status."' and deleted_at = '0000-00-00 00:00:00' and module_id = ".$post['module_id'];
+        $sql = "SELECT count(fvf_main_audit_id) as approve_count FROM form_via_form_main_audits where approve_status = ".$this->dashboardSqlText($approve_status)." and deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -382,7 +382,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function scheduleCount($post = array()){
-        $sql = "SELECT count(fs.fvf_schedule_id) as total_schedule FROM form_via_form_schedules as fs where fs.module_id = ".$post['module_id']." and fs.deleted_at = '0000-00-00 00:00:00';";
+        $sql = "SELECT count(fs.fvf_schedule_id) as total_schedule FROM form_via_form_schedules as fs where fs.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fs.deleted_at = '0000-00-00 00:00:00';";
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
             return $result->row()->total_schedule;
@@ -393,16 +393,16 @@ Class FormViaFormDashboardModel extends CI_Model
     }
 
     public function activeUserCount($post = array()){
-        $sql = "SELECT count(distinct(user_id)) as total_user FROM form_via_form_main_audits where deleted_at = '0000-00-00 00:00:00' and module_id = ".$post['module_id'];
+        $sql = "SELECT count(distinct(user_id)) as total_user FROM form_via_form_main_audits where deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -412,16 +412,16 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function approverCount($post = array()){
-        $sql = "SELECT count(distinct(approver_id)) as total_approver FROM form_via_form_main_audits where deleted_at = '0000-00-00 00:00:00' and module_id = ".$post['module_id'];
+        $sql = "SELECT count(distinct(approver_id)) as total_approver FROM form_via_form_main_audits where deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($post['module_id']);
       
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -433,28 +433,28 @@ Class FormViaFormDashboardModel extends CI_Model
 
     public function getUserAuditList($post = array())
     {
-        // $sql = "SELECT concat(u.firstname,' ',u.lastname) as username,(select count(fvf_main_audit_id) from form_via_form_main_audits where user_id = au.user_id and deleted_at = '0000-00-00 00:00:00') as total_audit,au.fvf_main_audit_id,au.module_id,au.user_id FROM form_via_form_main_audits as au join users u on u.user_id = au.user_id where au.module_id = ".$post['module_id']." and au.deleted_at = '0000-00-00 00:00:00' group by au.user_id ";
-        $sql = "SELECT concat(u.firstname,' ',u.lastname) as username,(select count(ad.fvf_main_audit_id) from form_via_form_main_audits as ad where ad.module_id = ".$post['module_id']." and ad.deleted_at = '0000-00-00 00:00:00' and ad.user_id =  ma.user_id ";
+        // $sql = "SELECT concat(u.firstname,' ',u.lastname) as username,(select count(fvf_main_audit_id) from form_via_form_main_audits where user_id = au.user_id and deleted_at = '0000-00-00 00:00:00') as total_audit,au.fvf_main_audit_id,au.module_id,au.user_id FROM form_via_form_main_audits as au join users u on u.user_id = au.user_id where au.module_id = ".$this->dashboardSqlIds($post['module_id'])." and au.deleted_at = '0000-00-00 00:00:00' group by au.user_id ";
+        $sql = "SELECT concat(u.firstname,' ',u.lastname) as username,(select count(ad.fvf_main_audit_id) from form_via_form_main_audits as ad where ad.module_id = ".$this->dashboardSqlIds($post['module_id'])." and ad.deleted_at = '0000-00-00 00:00:00' and ad.user_id =  ma.user_id ";
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql .= " ) as total_audit,ma.fvf_main_audit_id,ma.module_id,ma.user_id FROM form_via_form_main_audits as ma join users u on u.user_id = ma.user_id  where ma.module_id = ".$post['module_id']." and ma.deleted_at = '0000-00-00 00:00:00' ";
+        $sql .= " ) as total_audit,ma.fvf_main_audit_id,ma.module_id,ma.user_id FROM form_via_form_main_audits as ma join users u on u.user_id = ma.user_id  where ma.module_id = ".$this->dashboardSqlIds($post['module_id'])." and ma.deleted_at = '0000-00-00 00:00:00' ";
        
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ma.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ma.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ma.created_at) = '".$post['month']."' AND YEAR(ma.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ma.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ma.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ma.created_at) = '".$month."' AND YEAR(ma.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ma.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ma.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= "group by ma.user_id;";
 
@@ -481,17 +481,17 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function userbreakdownAudit($post = array())
     {
-        // $sql = "SELECT concat(u.firstname,' ',u.lastname) as username,(select count(distinct(audit.fvf_main_audit_id)) from form_via_form_main_audits as audit join form_via_form_main_audit_answers as man on man.fvf_main_audit_id = audit.fvf_main_audit_id where audit.user_id = au.user_id and man.task_status = '2') as total_audit,au.fvf_main_audit_id,au.module_id,au.user_id FROM form_via_form_main_audits as au join form_via_form_main_audit_answers as ans on ans.fvf_main_audit_id = au.fvf_main_audit_id join users u on u.user_id = ans.task_responsibility_id where au.module_id = ".$post['module_id']." and ans.task_status = '2' and au.deleted_at = '0000-00-00 00:00:00' group by ans.task_responsibility_id;";
-        $sql = "SELECT t4.task_responsibility_id,t4.created_at, users.user_id,concat(users.firstname,' ',users.lastname) as username,count(t4.task_responsibility_id) as total_audit FROM form_via_form_main_audit_answers t4 join form_via_form_main_audits as fa on fa.fvf_main_audit_id=t4.fvf_main_audit_id JOIN users ON users.user_id=t4.task_responsibility_id WHERE fa.module_id= ".$post['module_id']." AND t4.task_status=2 and fa.deleted_at = '0000-00-00 00:00:00' ";
+        // $sql = "SELECT concat(u.firstname,' ',u.lastname) as username,(select count(distinct(audit.fvf_main_audit_id)) from form_via_form_main_audits as audit join form_via_form_main_audit_answers as man on man.fvf_main_audit_id = audit.fvf_main_audit_id where audit.user_id = au.user_id and man.task_status = '2') as total_audit,au.fvf_main_audit_id,au.module_id,au.user_id FROM form_via_form_main_audits as au join form_via_form_main_audit_answers as ans on ans.fvf_main_audit_id = au.fvf_main_audit_id join users u on u.user_id = ans.task_responsibility_id where au.module_id = ".$this->dashboardSqlIds($post['module_id'])." and ans.task_status = '2' and au.deleted_at = '0000-00-00 00:00:00' group by ans.task_responsibility_id;";
+        $sql = "SELECT t4.task_responsibility_id,t4.created_at, users.user_id,concat(users.firstname,' ',users.lastname) as username,count(t4.task_responsibility_id) as total_audit FROM form_via_form_main_audit_answers t4 join form_via_form_main_audits as fa on fa.fvf_main_audit_id=t4.fvf_main_audit_id JOIN users ON users.user_id=t4.task_responsibility_id WHERE fa.module_id= ".$this->dashboardSqlIds($post['module_id'])." AND t4.task_status=2 and fa.deleted_at = '0000-00-00 00:00:00' ";
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $sql .= "GROUP BY t4.task_responsibility_id;";
@@ -505,7 +505,7 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function monthYearWiseAuditList($post = array())
     {
-        $sql = "SELECT count(au.fvf_main_audit_id) as total_audit FROM form_via_form_main_audits as au where au.module_id = ".$post['module_id']." and au.deleted_at = '0000-00-00 00:00:00' and (YEAR(au.created_at) = '".$post['year_name']."' and MONTH(au.created_at) = '".$post['month_name']."' );";
+        $sql = "SELECT count(au.fvf_main_audit_id) as total_audit FROM form_via_form_main_audits as au where au.module_id = ".$this->dashboardSqlIds($post['module_id'])." and au.deleted_at = '0000-00-00 00:00:00' and (YEAR(au.created_at) = ".$this->dashboardSqlText($post['year_name'])." and MONTH(au.created_at) = ".$this->dashboardSqlText($post['month_name'])." );";
         // echo $sql;exit();
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -515,18 +515,18 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function dateWiseAuditList($post = array()){
-        $sql = "SELECT DATE(au.created_at) as date_list,(select count(ma.fvf_main_audit_id) from form_via_form_main_audits as ma where ma.module_id = ".$post['module_id']." and ma.deleted_at = '0000-00-00 00:00:00'";
+        $sql = "SELECT DATE(au.created_at) as date_list,(select count(ma.fvf_main_audit_id) from form_via_form_main_audits as ma where ma.module_id = ".$this->dashboardSqlIds($post['module_id'])." and ma.deleted_at = '0000-00-00 00:00:00'";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ma.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ma.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else{
-            $sql .= " AND (YEAR(ma.created_at) = '".$post['year_name']."' and MONTH(ma.created_at) = '".$post['month_name']."' ) ";
+            $sql .= " AND (YEAR(ma.created_at) = ".$this->dashboardSqlText($post['year_name'])." and MONTH(ma.created_at) = ".$this->dashboardSqlText($post['month_name'])." ) ";
         }
 
-        $sql .= "  and DATE(ma.created_at) = DATE(au.created_at)) as total_audit FROM form_via_form_main_audits as au where au.module_id = ".$post['module_id']." and au.deleted_at = '0000-00-00 00:00:00'  ";
+        $sql .= "  and DATE(ma.created_at) = DATE(au.created_at)) as total_audit FROM form_via_form_main_audits as au where au.module_id = ".$this->dashboardSqlIds($post['module_id'])." and au.deleted_at = '0000-00-00 00:00:00'  ";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(au.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(au.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else{
-            $sql .= " and (YEAR(au.created_at) = '".$post['year_name']."' and MONTH(au.created_at) = '".$post['month_name']."') ";
+            $sql .= " and (YEAR(au.created_at) = ".$this->dashboardSqlText($post['year_name'])." and MONTH(au.created_at) = ".$this->dashboardSqlText($post['month_name']).") ";
         }
         $sql .= "group by DATE(au.created_at);";
         $result = $this->db->query($sql);
@@ -541,33 +541,33 @@ Class FormViaFormDashboardModel extends CI_Model
         $dataArray = array();
         $total_uni_sku = 0;
         $total_sku = 0;
-        $sql = "select  sum(is_value) as total_sku_main_form from (SELECT oqa.fvf_main_op_quest_answer,oqa.is_value FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$post['module_id']; 
+        $sql = "select  sum(is_value) as total_sku_main_form from (SELECT oqa.fvf_main_op_quest_answer,oqa.is_value FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$this->dashboardSqlIds($post['module_id']); 
         
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(oqa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(oqa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(oqa.created_at) = '".$post['month']."' AND YEAR(oqa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(oqa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(oqa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(oqa.created_at) = '".$month."' AND YEAR(oqa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(oqa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(oqa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql .= " union SELECT ans.answer as fvf_main_op_quest_answer,ans.is_value FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id']; 
+        $sql .= " union SELECT ans.answer as fvf_main_op_quest_answer,ans.is_value FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']); 
        
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= " ) as test";
 
-        // $sql = "SELECT sum(oqa.is_value) as total_sku_main_form FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id  where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$post['module_id'];
+        // $sql = "SELECT sum(oqa.is_value) as total_sku_main_form FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id  where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$this->dashboardSqlIds($post['module_id']);
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql .= " AND (DATE(oqa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql .= " AND (DATE(oqa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
         // echo $sql;exit;
         $result = $this->db->query($sql);
@@ -575,47 +575,47 @@ Class FormViaFormDashboardModel extends CI_Model
             $dataArray['total_sku_main_form'] = $result->row()->total_sku_main_form;
         }
 
-        // $sql_uni = "SELECT sum(ans.is_value) as total_sku_main_form FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA'  AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id'];
+        // $sql_uni = "SELECT sum(ans.is_value) as total_sku_main_form FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA'  AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']);
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql_uni .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql_uni .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
         // $result_uni = $this->db->query($sql_uni);
         // if($result_uni->num_rows() > 0){
         //     $total_uni_sku = $result_uni->row()->total_sku_main_form;
         // }
         // $dataArray['total_sku_main_form'] = $total_sku + $total_uni_sku;
-        $sql2 = "select  fvf_main_op_quest_answer,sum(is_value) as total_val from (SELECT oqa.fvf_main_op_quest_answer,oqa.is_value FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$post['module_id'];
+        $sql2 = "select  fvf_main_op_quest_answer,sum(is_value) as total_val from (SELECT oqa.fvf_main_op_quest_answer,oqa.is_value FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql2 .= " AND (DATE(oqa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql2 .= " AND (DATE(oqa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql2 .= " AND (MONTH(oqa.created_at) = '".$post['month']."' AND YEAR(oqa.created_at) = '".$post['year']."') ";
+            $sql2 .= " AND (MONTH(oqa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(oqa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql2 .= " AND (MONTH(oqa.created_at) = '".$month."' AND YEAR(oqa.created_at) = '".$year."') ";
+            $sql2 .= " AND (MONTH(oqa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(oqa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
-        $sql2 .= " group by oqa.fvf_main_op_quest_answer union SELECT ans.answer as fvf_main_op_quest_answer,ans.is_value FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id']; 
+        $sql2 .= " group by oqa.fvf_main_op_quest_answer union SELECT ans.answer as fvf_main_op_quest_answer,ans.is_value FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']); 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql2 .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql2 .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql2 .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql2 .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql2 .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql2 .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql2 .= " group by ans.answer) as test group by fvf_main_op_quest_answer";
 
-        // $sql2 = "SELECT oqa.fvf_main_op_quest_answer,sum(oqa.is_value) as total_val FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id  where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$post['module_id'];
+        // $sql2 = "SELECT oqa.fvf_main_op_quest_answer,sum(oqa.is_value) as total_val FROM form_via_form_main_opt_quest_audits as oqa join form_via_form_main_fields_opt_questions as foq on foq.opt_question_id = oqa.opt_question_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = foq.question_id join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = mf.fvf_main_form_id  where oqa.deleted_at = '0000-00-00 00:00:00' and oqa.answer_type = 'Material' and oqa.is_value is not null and fvf.module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql2 .= " AND (DATE(oqa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql2 .= " AND (DATE(oqa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
-        // $sql2 .= " group by oqa.fvf_main_op_quest_answer union SELECT ans.answer as fvf_main_op_quest_answer,sum(ans.is_value) as total_val FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA'  AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id']; 
+        // $sql2 .= " group by oqa.fvf_main_op_quest_answer union SELECT ans.answer as fvf_main_op_quest_answer,sum(ans.is_value) as total_val FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id WHERE ans.fvf_main_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA'  AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']); 
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql2 .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql2 .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
 
         // $sql2 .= " group by ans.answer"; 
@@ -627,7 +627,7 @@ Class FormViaFormDashboardModel extends CI_Model
         return $dataArray;
     }
     public function getChecksheetCount($post = array()){
-        $sql = "SELECT count(fvf.fvf_main_form_id) as total_checksheet FROM form_via_form_main_forms as fvf where fvf.module_id = ".$post['module_id']." and fvf.deleted_at = '0000-00-00 00:00:00';";
+        $sql = "SELECT count(fvf.fvf_main_form_id) as total_checksheet FROM form_via_form_main_forms as fvf where fvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fvf.deleted_at = '0000-00-00 00:00:00';";
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
             return $result->row()->total_checksheet;
@@ -641,27 +641,27 @@ Class FormViaFormDashboardModel extends CI_Model
         $fsku = 0;
         $sku = 0;
 
-        $sql = "select sum(is_value) as total_sku_sub_form from ( SELECT sopt.fvf_sub_op_quest_answer,sum(sopt.is_value) as is_value FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id where sopt.answer_type = 'Material' and sfvf.module_id = ".$post['module_id']." and sopt.is_value is not null and sopt.deleted_at = '0000-00-00 00:00:00'"; 
+        $sql = "select sum(is_value) as total_sku_sub_form from ( SELECT sopt.fvf_sub_op_quest_answer,sum(sopt.is_value) as is_value FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id where sopt.answer_type = 'Material' and sfvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and sopt.is_value is not null and sopt.deleted_at = '0000-00-00 00:00:00'"; 
        
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(sopt.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(sopt.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(sopt.created_at) = '".$post['month']."' AND YEAR(sopt.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(sopt.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(sopt.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(sopt.created_at) = '".$month."' AND YEAR(sopt.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(sopt.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(sopt.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
-        $sql .=  " union SELECT ans.answer as fvf_sub_op_quest_answer,sum(ans.is_value) as is_value FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id'];
+        $sql .=  " union SELECT ans.answer as fvf_sub_op_quest_answer,sum(ans.is_value) as is_value FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']);
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $sql .= " ) as all_data";
@@ -669,7 +669,7 @@ Class FormViaFormDashboardModel extends CI_Model
         if($result->num_rows() > 0){
             $skuDataArray['total_sku_sub_form'] = $result->row()->total_sku_sub_form;
         }
-        // $sql = "SELECT sum(sopt.is_value) as total_sku_sub_form FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id  where sopt.answer_type = 'Material' and sopt.deleted_at = '0000-00-00 00:00:00' and sfvf.module_id = ".$post['module_id']." and sopt.is_value is not null ";
+        // $sql = "SELECT sum(sopt.is_value) as total_sku_sub_form FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id  where sopt.answer_type = 'Material' and sopt.deleted_at = '0000-00-00 00:00:00' and sfvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and sopt.is_value is not null ";
 
         
         // $result = $this->db->query($sql);
@@ -677,10 +677,10 @@ Class FormViaFormDashboardModel extends CI_Model
         //     $sku = $result->row()->total_sku_sub_form;
         // }
 
-        // $sql_uniuan = "SELECT sum(ans.is_value) as total_sku_sub_form FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA'  AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id'];
+        // $sql_uniuan = "SELECT sum(ans.is_value) as total_sku_sub_form FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA'  AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
         // $result_uniun = $this->db->query($sql_uniuan);
 
@@ -689,36 +689,36 @@ Class FormViaFormDashboardModel extends CI_Model
         // }
         // $skuDataArray['total_sku_sub_form'] = $fsku + $sku;
 
-        $sql2 = "select fvf_sub_op_quest_answer, sum(is_value) as total_sku from ( SELECT sopt.fvf_sub_op_quest_answer,sum(sopt.is_value) as is_value FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id where sopt.answer_type = 'Material' and sfvf.module_id = ".$post['module_id']." and sopt.is_value is not null and sopt.deleted_at = '0000-00-00 00:00:00'"; 
+        $sql2 = "select fvf_sub_op_quest_answer, sum(is_value) as total_sku from ( SELECT sopt.fvf_sub_op_quest_answer,sum(sopt.is_value) as is_value FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id where sopt.answer_type = 'Material' and sfvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and sopt.is_value is not null and sopt.deleted_at = '0000-00-00 00:00:00'"; 
         
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql2 .= " AND (DATE(sopt.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql2 .= " AND (DATE(sopt.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql2 .= " AND (MONTH(sopt.created_at) = '".$post['month']."' AND YEAR(sopt.created_at) = '".$post['year']."') ";
+            $sql2 .= " AND (MONTH(sopt.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(sopt.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql2 .= " AND (MONTH(sopt.created_at) = '".$month."' AND YEAR(sopt.created_at) = '".$year."') ";
+            $sql2 .= " AND (MONTH(sopt.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(sopt.created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql2 .= " group by sopt.fvf_sub_op_quest_answer union SELECT ans.answer as fvf_sub_op_quest_answer,sum(ans.is_value) as is_value FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id'];
+        $sql2 .= " group by sopt.fvf_sub_op_quest_answer union SELECT ans.answer as fvf_sub_op_quest_answer,sum(ans.is_value) as is_value FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']);
       
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql2 .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql2 .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql2 .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql2 .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql2 .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql2 .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql2 .= " group by ans.answer ) as all_data where fvf_sub_op_quest_answer != '' and is_value != '' group by fvf_sub_op_quest_answer";
-        // $sql2 = "SELECT sopt.fvf_sub_op_quest_answer,sum(sopt.is_value) as total_sku FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id  where sopt.answer_type = 'Material' and sfvf.module_id = ".$post['module_id']." and sopt.is_value is not null and sopt.deleted_at = '0000-00-00 00:00:00'";
+        // $sql2 = "SELECT sopt.fvf_sub_op_quest_answer,sum(sopt.is_value) as total_sku FROM form_via_form_sub_opt_quest_audits as sopt join form_via_form_sub_fields_opt_questions as optq on optq.opt_question_id = sopt.opt_question_id join form_via_form_sub_fields as subf on subf.fvf_sub_field_id = optq.question_id join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = subf.fvf_sub_form_id  where sopt.answer_type = 'Material' and sfvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and sopt.is_value is not null and sopt.deleted_at = '0000-00-00 00:00:00'";
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql2 .= " AND (DATE(sopt.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql2 .= " AND (DATE(sopt.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
-        // $sql2 .= "group by sopt.fvf_sub_op_quest_answer union SELECT ans.answer as fvf_sub_op_quest_answer,sum(ans.is_value) as total_sku FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$post['module_id']; 
+        // $sql2 .= "group by sopt.fvf_sub_op_quest_answer union SELECT ans.answer as fvf_sub_op_quest_answer,sum(ans.is_value) as total_sku FROM form_via_form_sub_audit_answers as ans join form_via_form_sub_audits as ad on ad.fvf_sub_audit_id = ans.fvf_sub_audit_id WHERE ans.fvf_sub_field_type = 'Material' AND ans.is_value != 0 AND ans.is_value IS NOT NULL AND ans.is_value != '' AND ans.answer != 'NA' AND ans.answer != 'Repaired' AND ad.deleted_at = '0000-00-00 00:00:00' AND ad.module_id = ".$this->dashboardSqlIds($post['module_id']); 
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql2 .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql2 .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
         // $sql2 .= " group by ans.answer;"; 
         // echo $sql2;exit;
@@ -731,29 +731,29 @@ Class FormViaFormDashboardModel extends CI_Model
     
     public function machineWiseAuditList($post = array())
     {
-        $sql = "SELECT ls.location_id,ls.location_name,(select count(fvf_main_audit_id) as total_audit from form_via_form_main_audits where resource_id in(ls.location_id) and deleted_at = '0000-00-00 00:00:00' and module_id = ".$post['module_id']; 
+        $sql = "SELECT ls.location_id,ls.location_name,(select count(fvf_main_audit_id) as total_audit from form_via_form_main_audits where resource_id in(ls.location_id) and deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($post['module_id']); 
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
 
-        $sql .= ") as total_audit FROM form_via_form_main_audits as au join locations ls on ls.location_id = au.resource_id where au.module_id = ".$post['module_id']." and au.deleted_at = '0000-00-00 00:00:00' ";
+        $sql .= ") as total_audit FROM form_via_form_main_audits as au join locations ls on ls.location_id = au.resource_id where au.module_id = ".$this->dashboardSqlIds($post['module_id'])." and au.deleted_at = '0000-00-00 00:00:00' ";
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(au.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(au.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(au.created_at) = '".$post['month']."' AND YEAR(au.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(au.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(au.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(au.created_at) = '".$month."' AND YEAR(au.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(au.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(au.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $sql .= "group by au.resource_id ;";
@@ -766,27 +766,27 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function areaWiseAuditList($post = array())
     {
-        $sql = "SELECT dt.department_name,dt.department_id,(select count(fvf_main_audit_id) as total_audit from form_via_form_main_audits where area_id in (dt.department_id) and deleted_at = '0000-00-00 00:00:00' and module_id = ".$post['module_id']; 
+        $sql = "SELECT dt.department_name,dt.department_id,(select count(fvf_main_audit_id) as total_audit from form_via_form_main_audits where area_id in (dt.department_id) and deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($post['module_id']); 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$post['month']."' AND YEAR(created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
-        $sql .= ") as total_audit FROM form_via_form_main_audits as au join departments dt on dt.department_id = au.area_id where au.module_id = ".$post['module_id']." and au.deleted_at = '0000-00-00 00:00:00' ";
+        $sql .= ") as total_audit FROM form_via_form_main_audits as au join departments dt on dt.department_id = au.area_id where au.module_id = ".$this->dashboardSqlIds($post['module_id'])." and au.deleted_at = '0000-00-00 00:00:00' ";
        
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(au.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(au.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(au.created_at) = '".$post['month']."' AND YEAR(au.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(au.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(au.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(au.created_at) = '".$month."' AND YEAR(au.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(au.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(au.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $sql .= "group by au.area_id;";
@@ -878,7 +878,7 @@ Class FormViaFormDashboardModel extends CI_Model
 
             $this->db->where('fvf_sub_form_id',$array_arg['fvf_sub_form_id']);
         }else{
-            $this->db->where("fvf_sub_form_id IN (SELECT fvf_sub_form_id FROM form_via_form_sub_forms WHERE fvf_main_form_id = ".$array_arg['fvf_main_form_id']." AND deleted_at = '0000-00-00 00:00:00')");
+            $this->db->where("fvf_sub_form_id IN (SELECT fvf_sub_form_id FROM form_via_form_sub_forms WHERE fvf_main_form_id = ".$this->dashboardSqlIds($array_arg['fvf_main_form_id'])." AND deleted_at = '0000-00-00 00:00:00')");
         }
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $res = $this->db->get("form_via_form_sub_fields");
@@ -890,7 +890,7 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function detailedReportFormAudits($array_arg){
 
-        $sql = "SELECT ma.* FROM form_via_form_main_audits as ma join form_via_form_main_audit_answers ans on ans.fvf_main_audit_id = ma.fvf_main_audit_id where ma.fvf_main_form_id = ".$array_arg['fvf_main_form_id']." and ma.deleted_at = '0000-00-00 00:00:00'";
+        $sql = "SELECT ma.* FROM form_via_form_main_audits as ma join form_via_form_main_audit_answers ans on ans.fvf_main_audit_id = ma.fvf_main_audit_id where ma.fvf_main_form_id = ".$this->dashboardSqlIds($array_arg['fvf_main_form_id'])." and ma.deleted_at = '0000-00-00 00:00:00'";
 
         if(isset($array_arg['form_type']) && $array_arg['form_type'] == 'open_nc'){
             // $sql .= " and ans.task_completion_at is null ";
@@ -928,10 +928,10 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function globalTagList($post = array())
     {
-        //$sql = "SELECT fd.global_tag_id,gt.global_tag_name FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as aud on aud.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as fd on fd.fvf_main_field_id = ans.fvf_main_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id = ".$post['module_id']." and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
+        //$sql = "SELECT fd.global_tag_id,gt.global_tag_name FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as aud on aud.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as fd on fd.fvf_main_field_id = ans.fvf_main_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
 
         //@pravesh@13062024-Multiple selection of module in Tag creations
-        $sql = "SELECT fd.global_tag_id,gt.global_tag_name FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as aud on aud.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as fd on fd.fvf_main_field_id = ans.fvf_main_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id IN (".$post['module_id'].") and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
+        $sql = "SELECT fd.global_tag_id,gt.global_tag_name FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as aud on aud.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as fd on fd.fvf_main_field_id = ans.fvf_main_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id IN (".$this->dashboardSqlIds($post['module_id']).") and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
         $res = $this->db->query($sql);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -941,35 +941,35 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function getTagWiseAudit($post = array())
     {
-        $sql = "SELECT ma.fvf_main_audit_id,ans.answer,ans.fvf_main_ans_id,ans.fvf_main_field_id,ans.fvf_main_form_id,fd.global_tag_id,( select count(main_ans.answer) as total_audit from form_via_form_main_audits as main_audit join form_via_form_main_audit_answers as main_ans on main_ans.fvf_main_audit_id = main_audit.fvf_main_audit_id join form_via_form_main_fields as main_field on main_field.fvf_main_field_id = main_ans.fvf_main_field_id where main_ans.answer = ans.answer and main_field.global_tag_id= ".$post['global_tag_id']." and main_audit.deleted_at = '0000-00-00 00:00:00' and main_audit.module_id = ".$post['module_id']; 
+        $sql = "SELECT ma.fvf_main_audit_id,ans.answer,ans.fvf_main_ans_id,ans.fvf_main_field_id,ans.fvf_main_form_id,fd.global_tag_id,( select count(main_ans.answer) as total_audit from form_via_form_main_audits as main_audit join form_via_form_main_audit_answers as main_ans on main_ans.fvf_main_audit_id = main_audit.fvf_main_audit_id join form_via_form_main_fields as main_field on main_field.fvf_main_field_id = main_ans.fvf_main_field_id where main_ans.answer = ans.answer and main_field.global_tag_id= ".$this->dashboardSqlIds($post['global_tag_id'])." and main_audit.deleted_at = '0000-00-00 00:00:00' and main_audit.module_id = ".$this->dashboardSqlIds($post['module_id']); 
 
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql .= " AND (DATE(main_audit.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql .= " AND (DATE(main_audit.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(main_audit.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(main_audit.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(main_audit.created_at) = '".$post['month']."' AND YEAR(main_audit.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(main_audit.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(main_audit.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(main_audit.created_at) = '".$month."' AND YEAR(main_audit.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(main_audit.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(main_audit.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
-        $sql .= " ) as total_audit FROM form_via_form_main_audits as ma join form_via_form_main_audit_answers as ans on ans.fvf_main_audit_id = ma.fvf_main_audit_id join form_via_form_main_fields as fd on fd.fvf_main_field_id = ans.fvf_main_field_id where fd.global_tag_id= ".$post['global_tag_id']." and ma.deleted_at = '0000-00-00 00:00:00' and ma.module_id = ".$post['module_id'];
+        $sql .= " ) as total_audit FROM form_via_form_main_audits as ma join form_via_form_main_audit_answers as ans on ans.fvf_main_audit_id = ma.fvf_main_audit_id join form_via_form_main_fields as fd on fd.fvf_main_field_id = ans.fvf_main_field_id where fd.global_tag_id= ".$this->dashboardSqlIds($post['global_tag_id'])." and ma.deleted_at = '0000-00-00 00:00:00' and ma.module_id = ".$this->dashboardSqlIds($post['module_id']);
 
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql .= " AND (DATE(ma.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql .= " AND (DATE(ma.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ma.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ma.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ma.created_at) = '".$post['month']."' AND YEAR(ma.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ma.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ma.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ma.created_at) = '".$month."' AND YEAR(ma.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ma.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ma.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $sql .= " group by ans.answer;";
@@ -982,15 +982,15 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function tatScoreList($post = array()){
         
-        $sql = "SELECT task_responsibility_id,t4.created_at, users.user_id,concat(users.firstname,' ',users.lastname) as username,CEIL(AVG(TIME_TO_SEC(TIMEDIFF(`t4`.`task_completion_at`,`t4`.`task_assigned_at`)) / 60)) AS time_avg FROM form_via_form_main_audit_answers t4 join form_via_form_main_audits as fa on fa.fvf_main_audit_id=t4.fvf_main_audit_id JOIN users ON users.user_id=t4.task_responsibility_id WHERE fa.module_id= ".$post['module_id']." AND t4.task_status=2 and fa.deleted_at = '0000-00-00 00:00:00' ";
+        $sql = "SELECT task_responsibility_id,t4.created_at, users.user_id,concat(users.firstname,' ',users.lastname) as username,CEIL(AVG(TIME_TO_SEC(TIMEDIFF(`t4`.`task_completion_at`,`t4`.`task_assigned_at`)) / 60)) AS time_avg FROM form_via_form_main_audit_answers t4 join form_via_form_main_audits as fa on fa.fvf_main_audit_id=t4.fvf_main_audit_id JOIN users ON users.user_id=t4.task_responsibility_id WHERE fa.module_id= ".$this->dashboardSqlIds($post['module_id'])." AND t4.task_status=2 and fa.deleted_at = '0000-00-00 00:00:00' ";
         // if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-        //     $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+        //     $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         // }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-        //     $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+        //     $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         // }else{
         //     $month = date('m');
         //     $year = date('Y');
-        //     $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+        //     $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         // }
 
         $sql .= "GROUP BY t4.task_responsibility_id;";
@@ -1004,10 +1004,10 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function dashboardLableList($post = array(),$type = "KPI",$meter = ""){
         if(!empty($meter)){
-            $sql = "SELECT rp.* FROM dashboard_div_reports as rp join dashboard_div_labels as lb on lb.div_id = rp.div_id where lb.div_status = 0 and lb.element_type = '".$type."' and rp.module_id = ".$post['module_id']." and rp.div_id = '23' and rp.div_status = 0 order by rp.div_order asc;";
+            $sql = "SELECT rp.* FROM dashboard_div_reports as rp join dashboard_div_labels as lb on lb.div_id = rp.div_id where lb.div_status = 0 and lb.element_type = '".$type."' and rp.module_id = ".$this->dashboardSqlIds($post['module_id'])." and rp.div_id = '23' and rp.div_status = 0 order by rp.div_order asc;";
         }else{
 
-            $sql = "SELECT rp.* FROM dashboard_div_reports as rp join dashboard_div_labels as lb on lb.div_id = rp.div_id where lb.div_status = 0 and lb.element_type = '".$type."' and rp.module_id = ".$post['module_id']." and rp.div_status = 0 order by rp.div_order asc;";
+            $sql = "SELECT rp.* FROM dashboard_div_reports as rp join dashboard_div_labels as lb on lb.div_id = rp.div_id where lb.div_status = 0 and lb.element_type = '".$type."' and rp.module_id = ".$this->dashboardSqlIds($post['module_id'])." and rp.div_status = 0 order by rp.div_order asc;";
         }
         // echo $sql;exit;
         $res = $this->db->query($sql);
@@ -1018,15 +1018,15 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function DashboardMttr($post =array()){
-        $sql = "SELECT avg(ROUND((TIME_TO_SEC(TIMEDIFF(ans.task_completion_at,ans.task_assigned_at)) / 60),0)) AS total_mttr FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id where ad.module_id = ".$post['module_id']." and ad.deleted_at = '0000-00-00 00:00:00'";
+        $sql = "SELECT avg(ROUND((TIME_TO_SEC(TIMEDIFF(ans.task_completion_at,ans.task_assigned_at)) / 60),0)) AS total_mttr FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id where ad.module_id = ".$this->dashboardSqlIds($post['module_id'])." and ad.deleted_at = '0000-00-00 00:00:00'";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -1036,16 +1036,16 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function DashboardMtta($post =array()){
-        $sql = "SELECT avg(ROUND((TIME_TO_SEC(TIMEDIFF(ans.task_accepted_date,ans.task_assigned_at)) / 60), 0)) AS time_duration_assigned_acceptance  FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id where ad.module_id = ".$post['module_id']." and ad.deleted_at = '0000-00-00 00:00:00' ";
+        $sql = "SELECT avg(ROUND((TIME_TO_SEC(TIMEDIFF(ans.task_accepted_date,ans.task_assigned_at)) / 60), 0)) AS time_duration_assigned_acceptance  FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id where ad.module_id = ".$this->dashboardSqlIds($post['module_id'])." and ad.deleted_at = '0000-00-00 00:00:00' ";
         
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -1058,16 +1058,16 @@ Class FormViaFormDashboardModel extends CI_Model
         $dataArray = array();
         $total_second = 0;
         $total_row = 0;
-        $sql = "SELECT ans.answer,GROUP_CONCAT(ans.created_at) as created_at FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id where ad.module_id = ".$array_arg['module_id']." and ans.fvf_main_field_type = 'Resource' and ad.deleted_at = '0000-00-00 00:00:00'";
+        $sql = "SELECT ans.answer,GROUP_CONCAT(ans.created_at) as created_at FROM form_via_form_main_audit_answers as ans join form_via_form_main_audits as ad on ad.fvf_main_audit_id = ans.fvf_main_audit_id where ad.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and ans.fvf_main_field_type = 'Resource' and ad.deleted_at = '0000-00-00 00:00:00'";
        
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-            $sql .= " AND (DATE(ad.created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+            $sql .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $sql .= " AND (MONTH(ad.created_at) = '".$array_arg['month']."' AND YEAR(ad.created_at) = '".$array_arg['year']."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= "group by ans.answer;";
         $res = $this->db->query($sql);
@@ -1109,16 +1109,16 @@ Class FormViaFormDashboardModel extends CI_Model
 
     }
     public function totalSubmission($array_arg = array(),$filter_type = true){
-        $sql = "SELECT fa.user_id, fa.fvf_main_audit_id, fa.fvf_main_form_id, fa.created_at, fvf.fvf_main_form_name,fa.approve_status, (CASE WHEN fa.approve_status = 0 THEN 'Pending' WHEN fa.approve_status = 1 THEN 'Approved' ELSE 'Rejected' END) as approve_status_name, fa.approver_remark, (SELECT answer FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = fa.fvf_main_audit_id AND fvf_main_field_id = fvf.fvf_form_main_question) as answer, fvf.approver_users, fvf.fvf_form_main_image_question, fa.is_draft_save FROM form_via_form_main_audits as fa JOIN form_via_form_main_forms fvf ON fa.fvf_main_form_id = fvf.fvf_main_form_id WHERE fa.module_id = ".$array_arg['module_id']." AND fa.deleted_at = '0000-00-00 00:00:00' ";
+        $sql = "SELECT fa.user_id, fa.fvf_main_audit_id, fa.fvf_main_form_id, fa.created_at, fvf.fvf_main_form_name,fa.approve_status, (CASE WHEN fa.approve_status = 0 THEN 'Pending' WHEN fa.approve_status = 1 THEN 'Approved' ELSE 'Rejected' END) as approve_status_name, fa.approver_remark, (SELECT answer FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = fa.fvf_main_audit_id AND fvf_main_field_id = fvf.fvf_form_main_question) as answer, fvf.approver_users, fvf.fvf_form_main_image_question, fa.is_draft_save FROM form_via_form_main_audits as fa JOIN form_via_form_main_forms fvf ON fa.fvf_main_form_id = fvf.fvf_main_form_id WHERE fa.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND fa.deleted_at = '0000-00-00 00:00:00' ";
         if($filter_type == true){
             if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-                $sql .= " AND (DATE(fa.created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+                $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
             }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-                $sql .= " AND (MONTH(fa.created_at) = '".$array_arg['month']."' AND YEAR(fa.created_at) = '".$array_arg['year']."') ";
+                $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
             }else{
                 $month = date('m');
                 $year = date('Y');
-                $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+                $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
             }
         }
 
@@ -1137,18 +1137,18 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function subAuditCountList($array_arg = array()){
-        $sql = "select dd.fvf_sub_form_id,dd.div_display_label,dd.link_report,(SELECT count(fvf_sub_audit_id) FROM form_via_form_sub_audits where fvf_sub_form_id = sf.fvf_sub_form_id and deleted_at = '0000-00-00 00:00:00' and module_id = ".$array_arg['module_id'];
+        $sql = "select dd.fvf_sub_form_id,dd.div_display_label,dd.link_report,(SELECT count(fvf_sub_audit_id) FROM form_via_form_sub_audits where fvf_sub_form_id = sf.fvf_sub_form_id and deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($array_arg['module_id']);
 
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$array_arg['month']."' AND YEAR(created_at) = '".$array_arg['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql .= " ) as total_audit from dashboard_div_reports_subforms as dd join form_via_form_sub_forms as sf on sf.fvf_sub_form_id = dd.fvf_sub_form_id where sf.module_id = ".$array_arg['module_id']." and sf.deleted_at = '0000-00-00 00:00:00' and dd.div_status = '0' and dd.report_type = 'submitted' group by sf.fvf_sub_form_id order by div_order asc";
+        $sql .= " ) as total_audit from dashboard_div_reports_subforms as dd join form_via_form_sub_forms as sf on sf.fvf_sub_form_id = dd.fvf_sub_form_id where sf.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and sf.deleted_at = '0000-00-00 00:00:00' and dd.div_status = '0' and dd.report_type = 'submitted' group by sf.fvf_sub_form_id order by div_order asc";
 
         $res = $this->db->query($sql);
         
@@ -1161,30 +1161,30 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function subFormAudit($array_arg = array())
     {
-        // $sql = "SELECT sfa.fvf_sub_audit_id,sfa.fvf_sub_form_id,sfvf.fvf_sub_form_name,(SELECT count(fvf_sub_audit_id) FROM form_via_form_sub_audits where fvf_sub_form_id = sfa.fvf_sub_form_id) as total_audit FROM form_via_form_sub_audits as sfa join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = sfa.fvf_sub_form_id where sfa.module_id = ".$array_arg['module_id']." and sfa.deleted_at = '0000-00-00 00:00:00' and sfvf.deleted_at = '0000-00-00 00:00:00' group by sfvf.fvf_sub_form_id;";
+        // $sql = "SELECT sfa.fvf_sub_audit_id,sfa.fvf_sub_form_id,sfvf.fvf_sub_form_name,(SELECT count(fvf_sub_audit_id) FROM form_via_form_sub_audits where fvf_sub_form_id = sfa.fvf_sub_form_id) as total_audit FROM form_via_form_sub_audits as sfa join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = sfa.fvf_sub_form_id where sfa.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and sfa.deleted_at = '0000-00-00 00:00:00' and sfvf.deleted_at = '0000-00-00 00:00:00' group by sfvf.fvf_sub_form_id;";
         
-        $sql = "SELECT df.div_display_label,df.link_report,df.div_order,df.div_status,sfa.fvf_sub_audit_id,sfa.fvf_sub_form_id,sfvf.fvf_sub_form_name,(SELECT count(fvf_sub_audit_id) FROM form_via_form_sub_audits where fvf_sub_form_id = sfa.fvf_sub_form_id and deleted_at = '0000-00-00 00:00:00' and module_id = ".$array_arg['module_id']; 
+        $sql = "SELECT df.div_display_label,df.link_report,df.div_order,df.div_status,sfa.fvf_sub_audit_id,sfa.fvf_sub_form_id,sfvf.fvf_sub_form_name,(SELECT count(fvf_sub_audit_id) FROM form_via_form_sub_audits where fvf_sub_form_id = sfa.fvf_sub_form_id and deleted_at = '0000-00-00 00:00:00' and module_id = ".$this->dashboardSqlIds($array_arg['module_id']); 
 
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$array_arg['month']."' AND YEAR(created_at) = '".$array_arg['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
-        $sql .= ") as total_audit FROM form_via_form_sub_audits as sfa join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = sfa.fvf_sub_form_id join dashboard_div_reports_subforms as df on df.fvf_sub_form_id = sfvf.fvf_sub_form_id where sfa.module_id = ".$array_arg['module_id']." and df.div_status = 0 and sfa.deleted_at = '0000-00-00 00:00:00' and sfvf.deleted_at = '0000-00-00 00:00:00' and df.report_type = 'submitted' ";
+        $sql .= ") as total_audit FROM form_via_form_sub_audits as sfa join form_via_form_sub_forms as sfvf on sfvf.fvf_sub_form_id = sfa.fvf_sub_form_id join dashboard_div_reports_subforms as df on df.fvf_sub_form_id = sfvf.fvf_sub_form_id where sfa.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and df.div_status = 0 and sfa.deleted_at = '0000-00-00 00:00:00' and sfvf.deleted_at = '0000-00-00 00:00:00' and df.report_type = 'submitted' ";
 
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-            $sql .= " AND (DATE(sfa.created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+            $sql .= " AND (DATE(sfa.created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $sql .= " AND (MONTH(sfa.created_at) = '".$array_arg['month']."' AND YEAR(sfa.created_at) = '".$array_arg['year']."') ";
+            $sql .= " AND (MONTH(sfa.created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(sfa.created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(sfa.created_at) = '".$month."' AND YEAR(sfa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(sfa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(sfa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= "group by sfvf.fvf_sub_form_id order by df.div_order asc;";
 
@@ -1202,25 +1202,25 @@ Class FormViaFormDashboardModel extends CI_Model
         $sql = "SELECT  df.div_display_label,df.link_report,df.div_order,df.div_status,fvfs.fvf_sub_form_id,fvfs.fvf_sub_form_name, (select count(fvf_sub_audit_id) as total_sub_audit FROM form_via_form_sub_audits where fvf_sub_form_id = fvfs.fvf_sub_form_id "; 
 
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$array_arg['month']."' AND YEAR(created_at) = '".$array_arg['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(fvfs.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fvfs.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= " and deleted_at = '0000-00-00 00:00:00') as total_sub_audit,(SELECT count(fvf_main_audit_id) as total_main_audit FROM form_via_form_main_audits where fvf_main_form_id = fvfs.fvf_main_form_id"; 
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-            $sql .= " AND (DATE(created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."') ";
+            $sql .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).") ";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $sql .= " AND (MONTH(created_at) = '".$array_arg['month']."' AND YEAR(created_at) = '".$array_arg['year']."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(created_at) = '".$month."' AND YEAR(fvfs.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fvfs.created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql .= " and deleted_at = '0000-00-00 00:00:00') as total_main_audit FROM form_via_form_sub_forms as fvfs join dashboard_div_reports_subforms as df on df.fvf_sub_form_id = fvfs.fvf_sub_form_id where fvfs.module_id = ".$array_arg['module_id']." and fvfs.deleted_at = '0000-00-00 00:00:00' and df.div_status = '0' and df.report_type = 'notsubmitted' ";
+        $sql .= " and deleted_at = '0000-00-00 00:00:00') as total_main_audit FROM form_via_form_sub_forms as fvfs join dashboard_div_reports_subforms as df on df.fvf_sub_form_id = fvfs.fvf_sub_form_id where fvfs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fvfs.deleted_at = '0000-00-00 00:00:00' and df.div_status = '0' and df.report_type = 'notsubmitted' ";
         $sql .= "group by fvfs.fvf_sub_form_id order by df.div_order asc;";
 
         $res = $this->db->query($sql);
@@ -1233,7 +1233,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function subFormclosureAudit($array_arg = array(),$report_type = "form_closure"){
-        $sql = "SELECT  df.div_display_label,df.link_report,df.div_order,df.div_status,fvfs.fvf_sub_form_id,fvfs.fvf_sub_form_name FROM form_via_form_sub_forms as fvfs join dashboard_div_reports_subforms as df on df.fvf_sub_form_id = fvfs.fvf_sub_form_id where fvfs.module_id = ".$array_arg['module_id']." and fvfs.deleted_at = '0000-00-00 00:00:00' and df.report_type = '".$report_type."' and df.div_status = '0' group by fvfs.fvf_sub_form_id order by df.div_order asc;";
+        $sql = "SELECT  df.div_display_label,df.link_report,df.div_order,df.div_status,fvfs.fvf_sub_form_id,fvfs.fvf_sub_form_name FROM form_via_form_sub_forms as fvfs join dashboard_div_reports_subforms as df on df.fvf_sub_form_id = fvfs.fvf_sub_form_id where fvfs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fvfs.deleted_at = '0000-00-00 00:00:00' and df.report_type = '".$report_type."' and df.div_status = '0' group by fvfs.fvf_sub_form_id order by df.div_order asc;";
         $res = $this->db->query($sql);
         // echo $this->db->last_query();exit();
         if ($res->num_rows() > 0){
@@ -1244,24 +1244,24 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function subFromCloserAuditList($post = array())
     {
-        $sql = "SELECT fvf.*,mfvf.created_at as main_created_at FROM form_via_form_sub_audits as fvf join form_via_form_main_audits as mfvf on mfvf.fvf_main_audit_id = fvf.fvf_main_audit_id where fvf.fvf_sub_form_id = ".$post['fvf_sub_form_id']." and fvf.deleted_at = '0000-00-00 00:00:00' and mfvf.deleted_at = '0000-00-00 00:00:00' ";
+        $sql = "SELECT fvf.*,mfvf.created_at as main_created_at FROM form_via_form_sub_audits as fvf join form_via_form_main_audits as mfvf on mfvf.fvf_main_audit_id = fvf.fvf_main_audit_id where fvf.fvf_sub_form_id = ".$this->dashboardSqlIds($post['fvf_sub_form_id'])." and fvf.deleted_at = '0000-00-00 00:00:00' and mfvf.deleted_at = '0000-00-00 00:00:00' ";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fvf.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fvf.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fvf.created_at) = '".$post['month']."' AND YEAR(fvf.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fvf.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fvf.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fvf.created_at) = '".$month."' AND YEAR(fvf.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fvf.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fvf.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(mfvf.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(mfvf.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(mfvf.created_at) = '".$post['month']."' AND YEAR(mfvf.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(mfvf.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(mfvf.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(mfvf.created_at) = '".$month."' AND YEAR(mfvf.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(mfvf.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(mfvf.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $res = $this->db->query($sql);
         // echo $this->db->last_query();exit();
@@ -1273,24 +1273,24 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function subFromTaskAuditList($post = array())
     {
-        $sql = "SELECT fvf.*,mfvf.fvf_main_audit_id FROM form_via_form_sub_audits as fvf join form_via_form_main_audits as mfvf on mfvf.fvf_main_audit_id = fvf.fvf_main_audit_id where fvf.fvf_sub_form_id = ".$post['fvf_sub_form_id']." and fvf.deleted_at = '0000-00-00 00:00:00' and mfvf.deleted_at = '0000-00-00 00:00:00' ";
+        $sql = "SELECT fvf.*,mfvf.fvf_main_audit_id FROM form_via_form_sub_audits as fvf join form_via_form_main_audits as mfvf on mfvf.fvf_main_audit_id = fvf.fvf_main_audit_id where fvf.fvf_sub_form_id = ".$this->dashboardSqlIds($post['fvf_sub_form_id'])." and fvf.deleted_at = '0000-00-00 00:00:00' and mfvf.deleted_at = '0000-00-00 00:00:00' ";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fvf.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fvf.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fvf.created_at) = '".$post['month']."' AND YEAR(fvf.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fvf.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fvf.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fvf.created_at) = '".$month."' AND YEAR(fvf.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fvf.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fvf.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(mfvf.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(mfvf.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(mfvf.created_at) = '".$post['month']."' AND YEAR(mfvf.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(mfvf.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(mfvf.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(mfvf.created_at) = '".$month."' AND YEAR(mfvf.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(mfvf.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(mfvf.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $res = $this->db->query($sql);
         if ($res->num_rows() > 0){
@@ -1316,9 +1316,9 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function scoringDateWise($array_arg = array())
     {
-        // $sql = "select sum(actual_score_ans) as actual_score_ans,sum(target_score_ans) as target_score_ans, round((sum(actual_score_ans) / sum(target_score_ans)) * 100,2) as score_percent,updated_at from (SELECT ad.fvf_main_audit_id,ad.module_id,ad.area_id,dt.department_name,sum(ans.answer) actual_score_ans,sum(mf.fvf_max_question_number) target_score_ans,ad.created_at, ad.updated_at FROM form_via_form_main_audit_answers AS ans JOIN form_via_form_main_audits AS ad ON ad.fvf_main_audit_id = ans.fvf_main_audit_id JOIN departments AS dt ON dt.department_id = ad.area_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = ans.fvf_main_field_id WHERE ad.deleted_at = '0000-00-00 00:00:00' AND ans.answer !='N/A' AND ad.module_id = ".$array_arg['module_id']." AND (ad.fvf_main_audit_id) IN ( SELECT max(fvf_main_audit_id) FROM form_via_form_main_audits GROUP BY fvf_main_form_id,area_id ) group by ad.fvf_main_form_id,area_id)  as datalist group by MONTH(updated_at)";
+        // $sql = "select sum(actual_score_ans) as actual_score_ans,sum(target_score_ans) as target_score_ans, round((sum(actual_score_ans) / sum(target_score_ans)) * 100,2) as score_percent,updated_at from (SELECT ad.fvf_main_audit_id,ad.module_id,ad.area_id,dt.department_name,sum(ans.answer) actual_score_ans,sum(mf.fvf_max_question_number) target_score_ans,ad.created_at, ad.updated_at FROM form_via_form_main_audit_answers AS ans JOIN form_via_form_main_audits AS ad ON ad.fvf_main_audit_id = ans.fvf_main_audit_id JOIN departments AS dt ON dt.department_id = ad.area_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = ans.fvf_main_field_id WHERE ad.deleted_at = '0000-00-00 00:00:00' AND ans.answer !='N/A' AND ad.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND (ad.fvf_main_audit_id) IN ( SELECT max(fvf_main_audit_id) FROM form_via_form_main_audits GROUP BY fvf_main_form_id,area_id ) group by ad.fvf_main_form_id,area_id)  as datalist group by MONTH(updated_at)";
         
-        // $sql = "select sum(actual_score_ans) as actual_score_ans,sum(target_score_ans) as target_score_ans, round((sum(actual_score_ans) / sum(target_score_ans)) * 100,2) as score_percent,updated_at from (SELECT ad.fvf_main_audit_id,ad.module_id,ad.area_id,sum(ans.answer) actual_score_ans,sum(mf.fvf_max_question_number) target_score_ans,ad.created_at, ad.updated_at FROM form_via_form_main_audit_answers AS ans JOIN form_via_form_main_audits AS ad ON ad.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = ans.fvf_main_field_id WHERE ad.deleted_at = '0000-00-00 00:00:00' AND ans.answer !='N/A' AND ad.module_id = ".$array_arg['module_id']." AND (ad.fvf_main_audit_id) IN ( SELECT max(fvf_main_audit_id) FROM form_via_form_main_audits GROUP BY fvf_main_form_id,area_id ) group by ad.fvf_main_form_id,area_id)  as datalist group by MONTH(updated_at)";
+        // $sql = "select sum(actual_score_ans) as actual_score_ans,sum(target_score_ans) as target_score_ans, round((sum(actual_score_ans) / sum(target_score_ans)) * 100,2) as score_percent,updated_at from (SELECT ad.fvf_main_audit_id,ad.module_id,ad.area_id,sum(ans.answer) actual_score_ans,sum(mf.fvf_max_question_number) target_score_ans,ad.created_at, ad.updated_at FROM form_via_form_main_audit_answers AS ans JOIN form_via_form_main_audits AS ad ON ad.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as mf on mf.fvf_main_field_id = ans.fvf_main_field_id WHERE ad.deleted_at = '0000-00-00 00:00:00' AND ans.answer !='N/A' AND ad.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND (ad.fvf_main_audit_id) IN ( SELECT max(fvf_main_audit_id) FROM form_via_form_main_audits GROUP BY fvf_main_form_id,area_id ) group by ad.fvf_main_form_id,area_id)  as datalist group by MONTH(updated_at)";
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != ''){
             $selected_year = date("Y",strtotime($array_arg['start_date'])); 
         }else if(isset($array_arg['year_name']) && $array_arg['year_name'] != ''){
@@ -1326,7 +1326,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }else{
             $selected_year = date('Y');
         }
-        $sql = "SELECT sum(ans.answer) as actual_score_ans,sum(mf.fvf_max_question_number) as target_score_ans,round(sum(ans.answer) / sum(mf.fvf_max_question_number) * 100,2) as score_percent, ad.created_at, ad.updated_at FROM form_via_form_main_audit_answers AS ans JOIN form_via_form_main_audits AS ad ON ad.fvf_main_audit_id = ans.fvf_main_audit_id JOIN departments AS dt ON dt.department_id = ad.area_id JOIN form_via_form_main_fields as mf on mf.fvf_main_field_id = ans.fvf_main_field_id WHERE ad.deleted_at = '0000-00-00 00:00:00' AND dt.deleted_at = '0000-00-00 00:00:00' AND FIND_IN_SET('".$array_arg['module_id']."',dt.area_modules) AND ans.answer !='N/A' AND ans.answer !='NA' AND (YEAR(ad.created_at) = '".$selected_year."') AND ad.module_id = ".$array_arg['module_id']." AND ad.fvf_main_audit_id IN (SELECT  fvf_main_audit_id FROM form_via_form_main_audits GROUP BY area_id) group by  month(ad.created_at)";
+        $sql = "SELECT sum(ans.answer) as actual_score_ans,sum(mf.fvf_max_question_number) as target_score_ans,round(sum(ans.answer) / sum(mf.fvf_max_question_number) * 100,2) as score_percent, ad.created_at, ad.updated_at FROM form_via_form_main_audit_answers AS ans JOIN form_via_form_main_audits AS ad ON ad.fvf_main_audit_id = ans.fvf_main_audit_id JOIN departments AS dt ON dt.department_id = ad.area_id JOIN form_via_form_main_fields as mf on mf.fvf_main_field_id = ans.fvf_main_field_id WHERE ad.deleted_at = '0000-00-00 00:00:00' AND dt.deleted_at = '0000-00-00 00:00:00' AND FIND_IN_SET(".$this->dashboardSqlText($array_arg['module_id']).",dt.area_modules) AND ans.answer !='N/A' AND ans.answer !='NA' AND (YEAR(ad.created_at) = '".$selected_year."') AND ad.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND ad.fvf_main_audit_id IN (SELECT  fvf_main_audit_id FROM form_via_form_main_audits GROUP BY area_id) group by  month(ad.created_at)";
         $res = $this->db->query($sql);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1337,7 +1337,7 @@ Class FormViaFormDashboardModel extends CI_Model
 
 
     public function subAuditList($post = array()){
-        $sql = "SELECT madit.resource_id,madit.user_id,fa.*,sub.fvf_sub_audit_id FROM form_via_form_main_audit_answers as fa join form_via_form_main_audits as madit on madit.fvf_main_audit_id = fa.fvf_main_audit_id join form_via_form_sub_audits as sub on sub.fvf_main_audit_id = fa.fvf_main_audit_id WHERE fa.fvf_main_form_id = ".$post['fvf_main_form_id']." and sub.fvf_sub_form_id = ".$post['fvf_sub_form_id']." and sub.deleted_at = '0000-00-00 00:00:00' GROUP BY sub.fvf_sub_audit_id ORDER BY fa.created_at DESC";
+        $sql = "SELECT madit.resource_id,madit.user_id,fa.*,sub.fvf_sub_audit_id FROM form_via_form_main_audit_answers as fa join form_via_form_main_audits as madit on madit.fvf_main_audit_id = fa.fvf_main_audit_id join form_via_form_sub_audits as sub on sub.fvf_main_audit_id = fa.fvf_main_audit_id WHERE fa.fvf_main_form_id = ".$this->dashboardSqlIds($post['fvf_main_form_id'])." and sub.fvf_sub_form_id = ".$this->dashboardSqlIds($post['fvf_sub_form_id'])." and sub.deleted_at = '0000-00-00 00:00:00' GROUP BY sub.fvf_sub_audit_id ORDER BY fa.created_at DESC";
         $res = $this->db->query($sql);
         // echo $this->db->last_query();exit;
         if ($res->num_rows() > 0){
@@ -1350,10 +1350,10 @@ Class FormViaFormDashboardModel extends CI_Model
         if(!empty($array_arg['formlistnotsubmitted']) && $array_arg['formlistnotsubmitted'] == 'view'){
             $month = date('m');
             $year = date('Y');
-            $sql = "SELECT fvf.fvf_main_form_id, fvf.fvf_main_form_name, fvf.module_id FROM form_via_form_sub_forms as fvfs join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = fvfs.fvf_main_form_id WHERE fvf.company_id = ".$array_arg['company_id']." AND fvf.module_id = ".$array_arg['module_id']." AND fvfs.fvf_sub_form_id not in (select fvf_sub_form_id from form_via_form_sub_audits) AND fvf.fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_audits) AND fvf.deleted_at = '0000-00-00 00:00:00' AND (MONTH(fvfs.created_at) = '".$month."' AND YEAR(fvfs.created_at) = '".$year."')  group by fvf.fvf_main_form_id";
+            $sql = "SELECT fvf.fvf_main_form_id, fvf.fvf_main_form_name, fvf.module_id FROM form_via_form_sub_forms as fvfs join form_via_form_main_forms as fvf on fvf.fvf_main_form_id = fvfs.fvf_main_form_id WHERE fvf.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." AND fvf.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND fvfs.fvf_sub_form_id not in (select fvf_sub_form_id from form_via_form_sub_audits) AND fvf.fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_audits) AND fvf.deleted_at = '0000-00-00 00:00:00' AND (MONTH(fvfs.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fvfs.created_at) = ".$this->dashboardSqlText($year).")  group by fvf.fvf_main_form_id";
 
 
-            // $sql .= " AND (MONTH(fvfs.created_at) = '".$month."' AND YEAR(fvfs.created_at) = '".$year."') ";
+            // $sql .= " AND (MONTH(fvfs.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fvfs.created_at) = ".$this->dashboardSqlText($year).") ";
             $res = $this->db->query($sql);
         // echo "<pre>";print_r($res->result());exit();
             if ($res->num_rows() > 0){
@@ -1379,20 +1379,20 @@ Class FormViaFormDashboardModel extends CI_Model
     public function subFormTagWiseAudit($post = array())
     {
         
-        $sql = "SELECT fa.fvf_sub_audit_id,fd.global_tag_id,fa.module_id,ans.answer,(select count(main_ans.answer) as total_audit from form_via_form_sub_audits as main_audit join form_via_form_sub_audit_answers as main_ans on main_ans.fvf_sub_audit_id = main_audit.fvf_sub_audit_id join form_via_form_sub_fields as main_field on main_field.fvf_sub_field_id = main_ans.fvf_sub_field_id where main_ans.answer = ans.answer and main_field.global_tag_id= ".$post['global_tag_id']." and main_audit.deleted_at = '0000-00-00 00:00:00' ";
+        $sql = "SELECT fa.fvf_sub_audit_id,fd.global_tag_id,fa.module_id,ans.answer,(select count(main_ans.answer) as total_audit from form_via_form_sub_audits as main_audit join form_via_form_sub_audit_answers as main_ans on main_ans.fvf_sub_audit_id = main_audit.fvf_sub_audit_id join form_via_form_sub_fields as main_field on main_field.fvf_sub_field_id = main_ans.fvf_sub_field_id where main_ans.answer = ans.answer and main_field.global_tag_id= ".$this->dashboardSqlIds($post['global_tag_id'])." and main_audit.deleted_at = '0000-00-00 00:00:00' ";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(main_audit.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(main_audit.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }
-        $sql .= " and main_audit.module_id = ".$post['module_id'].") as total_audit FROM form_via_form_sub_audits as fa join form_via_form_sub_audit_answers as ans on ans.fvf_sub_audit_id = fa.fvf_sub_audit_id join form_via_form_sub_fields as fd on fd.fvf_sub_field_id = ans.fvf_sub_field_id where fd.global_tag_id = ".$post['global_tag_id']." and fa.module_id = ".$post['module_id']." and fa.deleted_at = '0000-00-00 00:00:00' ";
+        $sql .= " and main_audit.module_id = ".$this->dashboardSqlIds($post['module_id']).") as total_audit FROM form_via_form_sub_audits as fa join form_via_form_sub_audit_answers as ans on ans.fvf_sub_audit_id = fa.fvf_sub_audit_id join form_via_form_sub_fields as fd on fd.fvf_sub_field_id = ans.fvf_sub_field_id where fd.global_tag_id = ".$this->dashboardSqlIds($post['global_tag_id'])." and fa.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fa.deleted_at = '0000-00-00 00:00:00' ";
 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
         $sql .= "group by ans.answer;";
         $res = $this->db->query($sql);
@@ -1405,10 +1405,10 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function subFormglobalTagList($post = array())
     {
-        // $sql = "SELECT fd.global_tag_id,gt.global_tag_name  FROM form_via_form_sub_audit_answers as ans  join form_via_form_sub_audits as aud on aud.fvf_sub_audit_id = ans.fvf_sub_audit_id  join form_via_form_sub_fields as fd on fd.fvf_sub_field_id = ans.fvf_sub_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id = ".$post['module_id']." and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
+        // $sql = "SELECT fd.global_tag_id,gt.global_tag_name  FROM form_via_form_sub_audit_answers as ans  join form_via_form_sub_audits as aud on aud.fvf_sub_audit_id = ans.fvf_sub_audit_id  join form_via_form_sub_fields as fd on fd.fvf_sub_field_id = ans.fvf_sub_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
         
         //@pravesh@13062024-Multiple selection of module in Tag creations
-        $sql = "SELECT fd.global_tag_id,gt.global_tag_name  FROM form_via_form_sub_audit_answers as ans  join form_via_form_sub_audits as aud on aud.fvf_sub_audit_id = ans.fvf_sub_audit_id  join form_via_form_sub_fields as fd on fd.fvf_sub_field_id = ans.fvf_sub_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id IN (".$post['module_id'].") and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
+        $sql = "SELECT fd.global_tag_id,gt.global_tag_name  FROM form_via_form_sub_audit_answers as ans  join form_via_form_sub_audits as aud on aud.fvf_sub_audit_id = ans.fvf_sub_audit_id  join form_via_form_sub_fields as fd on fd.fvf_sub_field_id = ans.fvf_sub_field_id join global_tags as gt on gt.global_tag_id = fd.global_tag_id where aud.module_id IN (".$this->dashboardSqlIds($post['module_id']).") and fd.global_tag_id != '0' and aud.deleted_at = '0000-00-00 00:00:00' group by fd.global_tag_id;";
         $res = $this->db->query($sql);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1459,7 +1459,7 @@ Class FormViaFormDashboardModel extends CI_Model
             $this->db->where('DATE(fa.created_at)',date('Y-m-d',strtotime($array_arg['filter_date'])));
         }else{
             if($array_arg['fromdate'] && $array_arg['todate']){
-                $this->db->where("(DATE(fa.created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+                $this->db->where("(DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($array_arg['fromdate'])." AND ".$this->dashboardSqlText($array_arg['todate']).")");
             }
         }
         
@@ -1518,7 +1518,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }   
     }
     public function getAreaListFromSchedule($array_arg){
-        $res = $this->db->query("select dt.department_id,dt.department_name from departments as dt join form_via_form_schedules as fs on fs.area_id = dt.department_id where dt.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."' ) group by dt.department_id");
+        $res = $this->db->query("select dt.department_id,dt.department_name from departments as dt join form_via_form_schedules as fs on fs.area_id = dt.department_id where dt.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate'])." ) group by dt.department_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             return $res->result();
@@ -1527,7 +1527,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function getAreaListFromScheduleData($array_arg){
-        $res = $this->db->query("select dt.department_id,dt.department_name from departments as dt join form_via_form_schedules as fs on fs.area_id = dt.department_id where dt.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."') group by dt.department_id");
+        $res = $this->db->query("select dt.department_id,dt.department_name from departments as dt join form_via_form_schedules as fs on fs.area_id = dt.department_id where dt.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate']).") group by dt.department_id");
        // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             $dataarray = $res->result();
@@ -1544,9 +1544,9 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getResourceListfromSchedule($array_arg){
         $sql = "";
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql = "and fs.area_id = ".$array_arg['area_id'];
+            $sql = "and fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
-        $res = $this->db->query("select ls.location_id,ls.location_name from locations as ls join form_via_form_schedules as fs on fs.resource_id = ls.location_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where ls.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."') group by ls.location_id");
+        $res = $this->db->query("select ls.location_id,ls.location_name from locations as ls join form_via_form_schedules as fs on fs.resource_id = ls.location_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where ls.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate']).") group by ls.location_id");
         if($res->num_rows() > 0){
             $dataarray = $res->result();
             foreach ($dataarray as $key => $row) {
@@ -1562,19 +1562,19 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getUserWiseScheduleVsActual($array_arg){
         $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $sql .= " AND fs.plant_id = ".$array_arg['plant_id'];
+            $sql .= " AND fs.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql .= " AND fs.area_id = ".$array_arg['area_id'];
+            $sql .= " AND fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0 ){
-            $sql .= " AND fs.resource_id = ".$array_arg['resource_id'];
+            $sql .= " AND fs.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']);
         } 
         if(!empty($array_arg['sub_resource_id']) && $array_arg['sub_resource_id'] > 0 ){
-            $sql .= " AND fs.subresource_id = ".$array_arg['sub_resource_id'];
+            $sql .= " AND fs.subresource_id = ".$this->dashboardSqlIds($array_arg['sub_resource_id']);
         } 
 
         if(!empty($array_arg['fromdate']) && !empty($array_arg['todate'])){
@@ -1590,7 +1590,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
        
 
-        $res = $this->db->query("select u.user_id,concat(u.firstname,' ',u.lastname) as username from users as u join form_via_form_schedules as fs on fs.fvf_schedule_users = u.user_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where u.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."') group by u.user_id");
+        $res = $this->db->query("select u.user_id,concat(u.firstname,' ',u.lastname) as username from users as u join form_via_form_schedules as fs on fs.fvf_schedule_users = u.user_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where u.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate).") group by u.user_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             $dataarray = $res->result();
@@ -1623,16 +1623,16 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getPlantWiseScheduleVsActual($array_arg){
         $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         // if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-        //     $sql .= " AND fs.plant_id = ".$array_arg['plant_id'];
+        //     $sql .= " AND fs.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         // } 
         // if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-        //     $sql .= " AND fs.area_id = ".$array_arg['area_id'];
+        //     $sql .= " AND fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         // } 
         // if(!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0 ){
-        //     $sql .= " AND fs.resource_id = ".$array_arg['resource_id'];
+        //     $sql .= " AND fs.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']);
         // } 
 
         if(!empty($array_arg['fromdate']) && !empty($array_arg['todate'])){
@@ -1648,7 +1648,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
        
 
-        $res = $this->db->query("SELECT pt.plant_id,pt.plant_name from plants as pt join form_via_form_schedules as fs on fs.plant_id = pt.plant_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where pt.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."') group by pt.plant_id");
+        $res = $this->db->query("SELECT pt.plant_id,pt.plant_name from plants as pt join form_via_form_schedules as fs on fs.plant_id = pt.plant_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where pt.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate).") group by pt.plant_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             $dataarray = $res->result();
@@ -1681,13 +1681,13 @@ Class FormViaFormDashboardModel extends CI_Model
      public function planned_vs_acutal_userwise($array_arg){
         $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $sql .= " AND fs.plant_id = ".$array_arg['plant_id'];
+            $sql .= " AND fs.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql .= " AND fs.area_id = ".$array_arg['area_id'];
+            $sql .= " AND fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['fromdate']) && !empty($array_arg['todate'])){
             $fromdate = date('Y-m-d',strtotime($array_arg['fromdate'].'-01'));
@@ -1699,7 +1699,7 @@ Class FormViaFormDashboardModel extends CI_Model
             $fromdate = date('Y-m-d',strtotime($starttime));
             $todate = date("Y-m-t", strtotime($starttime));
         }
-        $res = $this->db->query("select u.user_id,concat(u.firstname,' ',u.lastname) as username from users as u join form_via_form_schedules as fs on fs.fvf_schedule_users = u.user_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where u.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."') group by u.user_id");
+        $res = $this->db->query("select u.user_id,concat(u.firstname,' ',u.lastname) as username from users as u join form_via_form_schedules as fs on fs.fvf_schedule_users = u.user_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where u.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate).") group by u.user_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             $dataarray = $res->result();
@@ -1730,7 +1730,7 @@ Class FormViaFormDashboardModel extends CI_Model
     public function schedule_vs_acual_using_plant($array_arg){
         $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['fromdate']) && !empty($array_arg['todate'])){
             $fromdate = date('Y-m-d',strtotime($array_arg['fromdate'].'-01'));
@@ -1743,7 +1743,7 @@ Class FormViaFormDashboardModel extends CI_Model
             $fromdate = date('Y-m-d',strtotime($starttime));
             $todate = date("Y-m-t", strtotime($starttime));
         }
-        $res = $this->db->query("SELECT pt.plant_id,pt.plant_name from plants as pt join form_via_form_schedules as fs on fs.plant_id = pt.plant_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where pt.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."') group by pt.plant_id");
+        $res = $this->db->query("SELECT pt.plant_id,pt.plant_name from plants as pt join form_via_form_schedules as fs on fs.plant_id = pt.plant_id join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where pt.deleted_at = '0000-00-00 00:00:00' and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate).") group by pt.plant_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             $dataarray = $res->result();
@@ -1770,18 +1770,18 @@ Class FormViaFormDashboardModel extends CI_Model
     public function plant_audit_count($array_arg){
         $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $sql .= " AND fs.plant_id = ".$array_arg['plant_id'];
+            $sql .= " AND fs.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql .= " AND fs.area_id = ".$array_arg['area_id'];
+            $sql .= " AND fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['user_id']) && $array_arg['user_id'] > 0 ){
-            $sql .= " AND fs.fvf_schedule_users = ".$array_arg['user_id'];
+            $sql .= " AND fs.fvf_schedule_users = ".$this->dashboardSqlIds($array_arg['user_id']);
         }
-        $res = $this->db->query("select fs.* from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$array_arg['module_id']." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' AND fs.resource_id IS NOT NULL AND fs.resource_id != 0  and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."' ) GROUP BY fs.resource_id");
+        $res = $this->db->query("select fs.* from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' AND fs.resource_id IS NOT NULL AND fs.resource_id != 0  and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate'])." ) GROUP BY fs.resource_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             return $res->num_rows();
@@ -1805,7 +1805,7 @@ Class FormViaFormDashboardModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("resource_id IS NOT NULL AND resource_id != 0");
         if(isset($array_arg['fromdate']) && $array_arg['fromdate'] != '' && isset($array_arg['todate']) && $array_arg['todate'] != ''){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['fromdate'])." AND ".$this->dashboardSqlText($array_arg['todate']).")");
         }
         $this->db->group_by("resource_id");
         $res = $this->db->get("form_via_form_main_audits");
@@ -1864,24 +1864,24 @@ Class FormViaFormDashboardModel extends CI_Model
     public function userAuditedScheduleNew($array_arg = array()){
        /* $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $sql .= " AND fs.plant_id = ".$array_arg['plant_id'];
+            $sql .= " AND fs.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql .= " AND fs.area_id = ".$array_arg['area_id'];
+            $sql .= " AND fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0 ){
-            $sql .= " AND fs.resource_id = ".$array_arg['resource_id'];
+            $sql .= " AND fs.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']);
         } 
         if(!empty($array_arg['sub_resource_id']) && $array_arg['sub_resource_id'] > 0 ){
-            $sql .= " AND fs.subresource_id = ".$array_arg['sub_resource_id'];
+            $sql .= " AND fs.subresource_id = ".$this->dashboardSqlIds($array_arg['sub_resource_id']);
         } 
         if(!empty($array_arg['user_id']) && $array_arg['user_id'] > 0 ){
-            $sql .= " AND fs.fvf_schedule_users = ".$array_arg['user_id'];
+            $sql .= " AND fs.fvf_schedule_users = ".$this->dashboardSqlIds($array_arg['user_id']);
         } 
-        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."' ) group by fs.fvf_main_form_id");
+        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate'])." ) group by fs.fvf_main_form_id");
         $fvf_ids = $main_fvf->num_rows() > 0 ? $main_fvf->result() : 0;*/
         // $mainformIds = array();
         
@@ -1913,7 +1913,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if(isset($array_arg['fromdate']) && $array_arg['fromdate'] != '' && isset($array_arg['todate']) && $array_arg['todate'] != ''){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['fromdate'])." AND ".$this->dashboardSqlText($array_arg['todate']).")");
         }
        
         $res = $this->db->get("form_via_form_main_audits");
@@ -1926,25 +1926,25 @@ Class FormViaFormDashboardModel extends CI_Model
     public function userWisePlannedAuditCount($array_arg){
         $sql = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $sql = " AND fs.site_id = ".$array_arg['site_id'];
+            $sql = " AND fs.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $sql .= " AND fs.plant_id = ".$array_arg['plant_id'];
+            $sql .= " AND fs.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql .= " AND fs.area_id = ".$array_arg['area_id'];
+            $sql .= " AND fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0 ){
-            $sql .= " AND fs.resource_id = ".$array_arg['resource_id'];
+            $sql .= " AND fs.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']);
         } 
         if(!empty($array_arg['user_id']) && $array_arg['user_id'] > 0 ){
-            $sql .= " AND fs.fvf_schedule_users = ".$array_arg['user_id'];
+            $sql .= " AND fs.fvf_schedule_users = ".$this->dashboardSqlIds($array_arg['user_id']);
         }
         if(!empty($array_arg['sub_resource_id']) && $array_arg['sub_resource_id'] > 0 ){
-            $sql .= " AND fs.subresource_id = ".$array_arg['sub_resource_id'];
+            $sql .= " AND fs.subresource_id = ".$this->dashboardSqlIds($array_arg['sub_resource_id']);
         } 
 
-        $res = $this->db->query("select count(fs.fvf_schedule_id) as planned_audit from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$array_arg['module_id']." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."' )");
+        $res = $this->db->query("select count(fs.fvf_schedule_id) as planned_audit from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate'])." )");
         if($res->num_rows() > 0){
             return $res->row()->planned_audit;
         }else{
@@ -1954,9 +1954,9 @@ Class FormViaFormDashboardModel extends CI_Model
     public function plannedAuditCountUsingArea($array_arg){
         $sql = "";
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql = "and area_id = ".$array_arg['area_id'];
+            $sql = "and area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
-        $res = $this->db->query("select count(fvf_schedule_id) as planned_audit from form_via_form_schedules where module_id = ".$array_arg['module_id']." and company_id = ".$array_arg['company_id']." and area_id = ".$array_arg['area_id']." and (date(fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fvf_schedule_startdate) <= '".$array_arg['todate']."')");
+        $res = $this->db->query("select count(fvf_schedule_id) as planned_audit from form_via_form_schedules where module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." and area_id = ".$this->dashboardSqlIds($array_arg['area_id'])." and (date(fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate']).")");
         if($res->num_rows() > 0){
             return $res->row()->planned_audit;
         }else{
@@ -1966,9 +1966,9 @@ Class FormViaFormDashboardModel extends CI_Model
     public function actualAuditCountUsingArea($post = array()){
         $sql = "";
         if(!empty($post['area_id']) && $post['area_id'] > 0 ){
-            $sql = "and fs.area_id = ".$post['area_id'];
+            $sql = "and fs.area_id = ".$this->dashboardSqlIds($post['area_id']);
         } 
-        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs where fs.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$post['module_id']." and fs.company_id = ".$post['company_id']." and fs.area_id = ".$post['area_id']." and (date(fs.fvf_schedule_startdate) >= '".$post['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$post['todate']."' ) group by fs.fvf_main_form_id");
+        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs where fs.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($post['company_id'])." and fs.area_id = ".$this->dashboardSqlIds($post['area_id'])." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($post['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($post['todate'])." ) group by fs.fvf_main_form_id");
 
         $fvf_ids = $main_fvf->num_rows() > 0 ? $main_fvf->result() : 0;
         $mainformIds = array();
@@ -1982,12 +1982,12 @@ Class FormViaFormDashboardModel extends CI_Model
         }else{
             $fvf_main_form_id = 0;
         }
-        $where_conditon = " fvf_main_form_id IN(".$fvf_main_form_id.") ";
+        $where_conditon = " fvf_main_form_id IN(".$this->dashboardSqlIds($fvf_main_form_id).") ";
         $this->db->where($where_conditon);
         $this->db->where("area_id",$post['area_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if(isset($post['fromdate']) && $post['fromdate'] != '' && isset($post['todate']) && $post['todate'] != ''){
-            $this->db->where("(DATE(created_at) BETWEEN '".$post['fromdate']."' AND '".$post['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['fromdate'])." AND ".$this->dashboardSqlText($post['todate']).")");
          }
         $res = $this->db->get("form_via_form_main_audits");
         // echo $this->db->last_query();exit();
@@ -2000,9 +2000,9 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getPlannedAuditCount($array_arg){
         $sql = "";
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql = "and fs.area_id = ".$array_arg['area_id'];
+            $sql = "and fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
-        $res = $this->db->query("select count(fs.fvf_schedule_id) as planned_audit from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$array_arg['module_id']." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.company_id = ".$array_arg['company_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."' ) and fs.resource_id = ".$array_arg['resource_id']);
+        $res = $this->db->query("select count(fs.fvf_schedule_id) as planned_audit from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate'])." ) and fs.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']));
         if($res->num_rows() > 0){
             return $res->row()->planned_audit;
         }else{
@@ -2012,9 +2012,9 @@ Class FormViaFormDashboardModel extends CI_Model
     public function totalAuditedScheduleNew($post = array()){
         $sql = "";
         if(!empty($post['area_id']) && $post['area_id'] > 0 ){
-            $sql = "and fs.area_id = ".$post['area_id'];
+            $sql = "and fs.area_id = ".$this->dashboardSqlIds($post['area_id']);
         } 
-        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$post['module_id']." and fs.company_id = ".$post['company_id']." and fs.resource_id = ".$post['resource_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$post['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$post['todate']."' ) group by fs.fvf_main_form_id");
+        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($post['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($post['company_id'])." and fs.resource_id = ".$this->dashboardSqlIds($post['resource_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($post['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($post['todate'])." ) group by fs.fvf_main_form_id");
         $fvf_ids = $main_fvf->num_rows() > 0 ? $main_fvf->result() : 0;
         $mainformIds = array();
         if(!empty($fvf_ids)){
@@ -2031,7 +2031,7 @@ Class FormViaFormDashboardModel extends CI_Model
         $this->db->where("resource_id",$post['resource_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if(isset($post['fromdate']) && $post['fromdate'] != '' && isset($post['todate']) && $post['todate'] != ''){
-            $this->db->where("(DATE(created_at) BETWEEN '".$post['fromdate']."' AND '".$post['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['fromdate'])." AND ".$this->dashboardSqlText($post['todate']).")");
          }
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
@@ -2043,9 +2043,9 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getActualAuditCount($array_arg){
         $sql = "";
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $sql = "and fs.area_id = ".$array_arg['area_id'];
+            $sql = "and fs.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
-        $res = $this->db->query("select count(fs.fvf_schedule_id) as actual_audit from form_via_form_schedules as fs join form_via_form_main_audits as ad on ad.fvf_schedule_id = fs.fvf_schedule_id where fs.deleted_at = '0000-00-00 00:00:00' and ad.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." and fs.resource_id = ".$array_arg['resource_id']." ".$sql." and (date(fs.fvf_schedule_startdate) >= '".$array_arg['fromdate']."' and date(fs.fvf_schedule_startdate) <= '".$array_arg['todate']."' );");
+        $res = $this->db->query("select count(fs.fvf_schedule_id) as actual_audit from form_via_form_schedules as fs join form_via_form_main_audits as ad on ad.fvf_schedule_id = fs.fvf_schedule_id where fs.deleted_at = '0000-00-00 00:00:00' and ad.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." and fs.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id'])." ".$sql." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['fromdate'])." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['todate'])." );");
         if($res->num_rows() > 0){
             return $res->row()->actual_audit;
         }else{
@@ -2064,16 +2064,16 @@ Class FormViaFormDashboardModel extends CI_Model
         $this->db->where("fs.module_id",$array_arg['module_id']);
 
         if(isset($array_arg['start_date']) && $array_arg['start_date'] != '' && isset($array_arg['end_date']) && $array_arg['end_date'] != ''){
-             // $this->db->where("(DATE(fs.fvf_schedule_startdate) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."')");
+             // $this->db->where("(DATE(fs.fvf_schedule_startdate) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).")");
 
-            $this->db->where("(date(fs.fvf_schedule_startdate) >= '".$array_arg['start_date']."' AND date(fs.fvf_schedule_startdate) <= '".$array_arg['end_date']."')");
+            $this->db->where("(date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($array_arg['start_date'])." AND date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($array_arg['end_date']).")");
 
-            // $this->db->where(" '".$array_arg['start_date']."' BETWEEN date(fs.fvf_schedule_startdate)  AND date(fs.fvf_schedule_enddate) ");
-            // $this->db->where(" '".$array_arg['end_date']."' BETWEEN date(fs.fvf_schedule_startdate)  AND date(fs.fvf_schedule_enddate) ");
+            // $this->db->where(" ".$this->dashboardSqlText($array_arg['start_date'])." BETWEEN date(fs.fvf_schedule_startdate)  AND date(fs.fvf_schedule_enddate) ");
+            // $this->db->where(" ".$this->dashboardSqlText($array_arg['end_date'])." BETWEEN date(fs.fvf_schedule_startdate)  AND date(fs.fvf_schedule_enddate) ");
             $filter_start_date = $array_arg['start_date'];
             $filter_end_date = $array_arg['end_date'];
 
-             // $this->db->where("(DATE(fs.fvf_schedule_enddate) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."')");
+             // $this->db->where("(DATE(fs.fvf_schedule_enddate) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).")");
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
             $d=cal_days_in_month(CAL_GREGORIAN,$array_arg['month'],$array_arg['year']);
             $first_day = date($array_arg['year'].'-'.$array_arg['month'].'-01'); // hard-coded '01' for first day
@@ -2087,8 +2087,8 @@ Class FormViaFormDashboardModel extends CI_Model
 
             $filter_start_date = $first_day;
             $filter_end_date = $last_day;
-            // $this->db->where(" '".$array_arg['month']."' BETWEEN month(fvf_schedule_startdate)  AND month(fvf_schedule_enddate) ");
-            // $this->db->where(" '".$array_arg['year']."' BETWEEN year(fvf_schedule_startdate)  AND year(fvf_schedule_enddate) ");
+            // $this->db->where(" ".$this->dashboardSqlText($array_arg['month'])." BETWEEN month(fvf_schedule_startdate)  AND month(fvf_schedule_enddate) ");
+            // $this->db->where(" ".$this->dashboardSqlText($array_arg['year'])." BETWEEN year(fvf_schedule_startdate)  AND year(fvf_schedule_enddate) ");
             // $this->db->where("MONTH(fs.fvf_schedule_startdate)",$array_arg['month']);
             // $this->db->where("YEAR(fs.fvf_schedule_startdate)",$array_arg['year']);
         }else{
@@ -2103,8 +2103,8 @@ Class FormViaFormDashboardModel extends CI_Model
 
             $filter_start_date = $first_day;
             $filter_end_date = $last_day;
-            // $this->db->where(" '".$month."' BETWEEN month(fvf_schedule_startdate)  AND month(fvf_schedule_enddate) ");
-            // $this->db->where(" '".$year."' BETWEEN year(fvf_schedule_startdate)  AND year(fvf_schedule_enddate) ");
+            // $this->db->where(" ".$this->dashboardSqlText($month)." BETWEEN month(fvf_schedule_startdate)  AND month(fvf_schedule_enddate) ");
+            // $this->db->where(" ".$this->dashboardSqlText($year)." BETWEEN year(fvf_schedule_startdate)  AND year(fvf_schedule_enddate) ");
 
             // $this->db->where("MONTH(fs.fvf_schedule_startdate)",$month);
             // $this->db->where("YEAR(fs.fvf_schedule_startdate)",$year);
@@ -2159,19 +2159,19 @@ Class FormViaFormDashboardModel extends CI_Model
         $where_date1 = "";
         $where_date2 = "";
         if($post['start_date'] && $post['end_date']) { 
-            $where_date1 .= " AND (DATE(ad.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."')";
-            $where_date2 .= " AND (DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."')";
+            $where_date1 .= " AND (DATE(ad.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).")";
+            $where_date2 .= " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).")";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $where_date1 .= " AND (MONTH(ad.created_at) = '".$post['month']."' AND YEAR(ad.created_at) = '".$post['year']."') ";
-            $where_date2 .= " AND (MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."') ";
+            $where_date1 .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($post['year']).") ";
+            $where_date2 .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $where_date1 .= " AND (MONTH(ad.created_at) = '".$month."' AND YEAR(ad.created_at) = '".$year."') ";
-            $where_date2 .= " AND (MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."') ";
+            $where_date1 .= " AND (MONTH(ad.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ad.created_at) = ".$this->dashboardSqlText($year).") ";
+            $where_date2 .= " AND (MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
-        $sql = "SELECT mf.fvf_main_form_id,mf.fvf_main_form_name,(select count(ad.fvf_main_audit_id) from form_via_form_main_audits as ad where ad.fvf_main_form_id = mf.fvf_main_form_id AND ad.deleted_at = '0000-00-00 00:00:00' ".$where_date1.") as total_submission FROM form_via_form_main_audits as fa join form_via_form_main_forms as mf on mf.fvf_main_form_id = fa.fvf_main_form_id where fa.module_id = ".$post['module_id']." AND fa.deleted_at = '0000-00-00 00:00:00' ".$where_date2." GROUP BY mf.fvf_main_form_id ORDER BY fa.created_at DESC;";
+        $sql = "SELECT mf.fvf_main_form_id,mf.fvf_main_form_name,(select count(ad.fvf_main_audit_id) from form_via_form_main_audits as ad where ad.fvf_main_form_id = mf.fvf_main_form_id AND ad.deleted_at = '0000-00-00 00:00:00' ".$where_date1.") as total_submission FROM form_via_form_main_audits as fa join form_via_form_main_forms as mf on mf.fvf_main_form_id = fa.fvf_main_form_id where fa.module_id = ".$this->dashboardSqlIds($post['module_id'])." AND fa.deleted_at = '0000-00-00 00:00:00' ".$where_date2." GROUP BY mf.fvf_main_form_id ORDER BY fa.created_at DESC;";
         $res = $this->db->query($sql);
         if($res->num_rows() > 0){
             return $res->result();
@@ -2222,7 +2222,7 @@ Class FormViaFormDashboardModel extends CI_Model
         // $this->db->where("fvf_schedule_id",$schedule_id);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-             $this->db->where("(DATE(created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."')");
+             $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).")");
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
             $this->db->where("MONTH(created_at)",$post['month']);
             $this->db->where("YEAR(created_at)",$post['year']);
@@ -2240,28 +2240,28 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function getMainFormWiseAuditsData($post = array()){
-        $sql = "SELECT fa.fvf_main_audit_id,fa.user_id,concat(u.firstname,' ',u.lastname) as username,(select count(au.fvf_main_audit_id) from form_via_form_main_audits as au where au.fvf_main_form_id = ".$post['fvf_main_form_id']." and au.deleted_at = '0000-00-00 00:00:00'";
+        $sql = "SELECT fa.fvf_main_audit_id,fa.user_id,concat(u.firstname,' ',u.lastname) as username,(select count(au.fvf_main_audit_id) from form_via_form_main_audits as au where au.fvf_main_form_id = ".$this->dashboardSqlIds($post['fvf_main_form_id'])." and au.deleted_at = '0000-00-00 00:00:00'";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND DATE(au.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."' ";
+            $sql .= " AND DATE(au.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date'])." ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND MONTH(au.created_at) = '".$post['month']."' AND YEAR(au.created_at) = '".$post['year']."' ";
+            $sql .= " AND MONTH(au.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(au.created_at) = ".$this->dashboardSqlText($post['year'])." ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND MONTH(au.created_at) = '".$month."' AND YEAR(au.created_at) = '".$year."' ";
+            $sql .= " AND MONTH(au.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(au.created_at) = ".$this->dashboardSqlText($year)." ";
         }
-        $sql .= " and au.user_id = fa.user_id ) as total_user_audit FROM form_via_form_main_audits as fa join users u on u.user_id = fa.user_id where fa.fvf_main_form_id = ".$post['fvf_main_form_id']." and fa.deleted_at = '0000-00-00 00:00:00'";
+        $sql .= " and au.user_id = fa.user_id ) as total_user_audit FROM form_via_form_main_audits as fa join users u on u.user_id = fa.user_id where fa.fvf_main_form_id = ".$this->dashboardSqlIds($post['fvf_main_form_id'])." and fa.deleted_at = '0000-00-00 00:00:00'";
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND DATE(fa.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."' ";
+            $sql .= " AND DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date'])." ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND MONTH(fa.created_at) = '".$post['month']."' AND YEAR(fa.created_at) = '".$post['year']."' ";
+            $sql .= " AND MONTH(fa.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($post['year'])." ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND MONTH(fa.created_at) = '".$month."' AND YEAR(fa.created_at) = '".$year."' ";
+            $sql .= " AND MONTH(fa.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(fa.created_at) = ".$this->dashboardSqlText($year)." ";
         }
         if(!empty($post['audit_user_id'])){
-            $sql .= "AND fa.user_id = ".$post['audit_user_id'];
+            $sql .= "AND fa.user_id = ".$this->dashboardSqlIds($post['audit_user_id']);
         }else{
             $sql .= " group by fa.user_id;";
         }
@@ -2273,7 +2273,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
     }
     public function subFormNotAuditCount($post = array()){
-        $sql = "SELECT count(fvf_sub_form_id) as total_subForm  FROM form_via_form_sub_forms where fvf_sub_form_id not in(select fvf_sub_form_id from form_via_form_sub_audits) and module_id = ".$post['module_id']." and deleted_at = '0000-00-00 00:00:00';";
+        $sql = "SELECT count(fvf_sub_form_id) as total_subForm  FROM form_via_form_sub_forms where fvf_sub_form_id not in(select fvf_sub_form_id from form_via_form_sub_audits) and module_id = ".$this->dashboardSqlIds($post['module_id'])." and deleted_at = '0000-00-00 00:00:00';";
 
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
@@ -2284,7 +2284,7 @@ Class FormViaFormDashboardModel extends CI_Model
     }
 
     public function getSubFormListNotAudit($post = array()){
-        $sql = "SELECT sfvf.fvf_main_form_id,sfvf.fvf_sub_form_id,sfvf.fvf_sub_form_name,(select count(fvf_sub_audit_id) from form_via_form_sub_audits where fvf_sub_form_id = sfvf.fvf_sub_form_id and deleted_at = '0000-00-00 00:00:00') as total_sub_audit,(select count(fvf_main_audit_id) from form_via_form_main_audits where fvf_main_form_id = mfvf.fvf_main_form_id and deleted_at = '0000-00-00 00:00:00') as total_main_audit FROM form_via_form_sub_forms as sfvf join form_via_form_main_forms as mfvf on mfvf.fvf_main_form_id = sfvf.fvf_main_form_id where sfvf.module_id = ".$post['module_id']." and mfvf.module_id = ".$post['module_id']." and sfvf.deleted_at = '0000-00-00 00:00:00' group by sfvf.fvf_sub_form_id having total_main_audit > 0 and total_main_audit > total_sub_audit;";
+        $sql = "SELECT sfvf.fvf_main_form_id,sfvf.fvf_sub_form_id,sfvf.fvf_sub_form_name,(select count(fvf_sub_audit_id) from form_via_form_sub_audits where fvf_sub_form_id = sfvf.fvf_sub_form_id and deleted_at = '0000-00-00 00:00:00') as total_sub_audit,(select count(fvf_main_audit_id) from form_via_form_main_audits where fvf_main_form_id = mfvf.fvf_main_form_id and deleted_at = '0000-00-00 00:00:00') as total_main_audit FROM form_via_form_sub_forms as sfvf join form_via_form_main_forms as mfvf on mfvf.fvf_main_form_id = sfvf.fvf_main_form_id where sfvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and mfvf.module_id = ".$this->dashboardSqlIds($post['module_id'])." and sfvf.deleted_at = '0000-00-00 00:00:00' group by sfvf.fvf_sub_form_id having total_main_audit > 0 and total_main_audit > total_sub_audit;";
         $result = $this->db->query($sql);
         if($result->num_rows() > 0){
             return $result->result();
@@ -2294,7 +2294,7 @@ Class FormViaFormDashboardModel extends CI_Model
     }
     public function getMainFormAuditList($array_arg = array()){
         // echo "<pre>";print_r($array_arg);exit();
-        $sql = "select ans.*,ma.user_id,ma.resource_id from form_via_form_main_audit_answers as ans join form_via_form_main_audits as ma on ma.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as field on field.fvf_main_field_id = ans.fvf_main_field_id where ans.fvf_main_form_id = ".$array_arg['fvf_main_form_id']." and ma.fvf_main_audit_id not in (select fvf_main_audit_id from form_via_form_sub_audits where fvf_sub_form_id = ".$array_arg['fvf_sub_form_id']." and module_id = ".$array_arg['module_id']." and deleted_at = '0000-00-00 00:00:00') and ma.deleted_at = '0000-00-00 00:00:00' and ma.module_id = ".$array_arg['module_id']." group by ans.fvf_main_audit_id order by ans.created_at desc;";
+        $sql = "select ans.*,ma.user_id,ma.resource_id from form_via_form_main_audit_answers as ans join form_via_form_main_audits as ma on ma.fvf_main_audit_id = ans.fvf_main_audit_id join form_via_form_main_fields as field on field.fvf_main_field_id = ans.fvf_main_field_id where ans.fvf_main_form_id = ".$this->dashboardSqlIds($array_arg['fvf_main_form_id'])." and ma.fvf_main_audit_id not in (select fvf_main_audit_id from form_via_form_sub_audits where fvf_sub_form_id = ".$this->dashboardSqlIds($array_arg['fvf_sub_form_id'])." and module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and deleted_at = '0000-00-00 00:00:00') and ma.deleted_at = '0000-00-00 00:00:00' and ma.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." group by ans.fvf_main_audit_id order by ans.created_at desc;";
 
 
         $res = $this->db->query($sql);
@@ -2400,7 +2400,7 @@ Class FormViaFormDashboardModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL)");
         if($array_arg['start_date'] && $array_arg['end_date']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."')");
+            $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).")");
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
             $this->db->where("MONTH(created_at)",$array_arg['month']);
             $this->db->where("YEAR(created_at)",$array_arg['year']);
@@ -2487,17 +2487,17 @@ Class FormViaFormDashboardModel extends CI_Model
     public function mtbfAdvancedMachines($array_arg){
         $date_check = "";
         if($array_arg['start_date'] && $array_arg['end_date']) { 
-            $date_check .= " AND (DATE(created_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."')";
+            $date_check .= " AND (DATE(created_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).")";
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
-            $date_check .= " AND (MONTH(created_at) = '".$array_arg['month']."' AND YEAR(created_at) = '".$array_arg['year']."') ";
+            $date_check .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($array_arg['month'])." AND YEAR(created_at) = ".$this->dashboardSqlText($array_arg['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $date_check .= " AND (MONTH(created_at) = '".$month."' AND YEAR(created_at) = '".$year."') ";
+            $date_check .= " AND (MONTH(created_at) = ".$this->dashboardSqlText($month)." AND YEAR(created_at) = ".$this->dashboardSqlText($year).") ";
         }
 
         $this->db->select("location_id as machine_id,location_name as machine_name");
-        $this->db->where("location_id IN (SELECT resource_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' ".$date_check." AND module_id = '".$array_arg['module_id']."' AND fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL))");
+        $this->db->where("location_id IN (SELECT resource_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' ".$date_check." AND module_id = ".$this->dashboardSqlText($array_arg['module_id'])." AND fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL))");
         $this->db->where("company_id",$array_arg['company_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $res = $this->db->get("locations");
@@ -2516,7 +2516,7 @@ Class FormViaFormDashboardModel extends CI_Model
         $this->db->where("task_status",2);
         $this->db->order_by("task_completion_at","desc");
         if($array_arg['start_date'] && $array_arg['end_date']){
-            $this->db->where("(DATE(task_completion_at) BETWEEN '".$array_arg['start_date']."' AND '".$array_arg['end_date']."')");
+            $this->db->where("(DATE(task_completion_at) BETWEEN ".$this->dashboardSqlText($array_arg['start_date'])." AND ".$this->dashboardSqlText($array_arg['end_date']).")");
         }else if(isset($array_arg['month']) && $array_arg['month'] != '' && isset($array_arg['year']) && $array_arg['year'] != ''){
             $this->db->where("MONTH(task_completion_at)",$array_arg['month']);
             $this->db->where("YEAR(task_completion_at)",$array_arg['year']);
@@ -2552,15 +2552,15 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getOptionAuditCount($post = array()){
         $sql = "SELECT kpi.fvf_main_field_option_id,kpi.kpi_label as div_display_label,kpi.module_id,'' as link_report,(select count(ans.fvf_main_ans_id) from form_via_form_main_audit_answers as ans where ans.fvf_main_field_option_id = kpi.fvf_main_field_option_id and ans.deleted_at = '0000-00-00 00:00:00'"; 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ans.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ans.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ans.created_at) = '".$post['month']."' AND YEAR(ans.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ans.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ans.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ans.created_at) = '".$month."' AND YEAR(ans.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ans.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ans.created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql .= ") as total_audit FROM tbl_option_kpi_label as kpi where kpi.kpi_status = '1' and kpi.kpi_type = 'mainform' and kpi.deleted_at = '0000-00-00 00:00:00' and kpi.module_id = ".$post['module_id']." order by kpi.kpi_order asc";
+        $sql .= ") as total_audit FROM tbl_option_kpi_label as kpi where kpi.kpi_status = '1' and kpi.kpi_type = 'mainform' and kpi.deleted_at = '0000-00-00 00:00:00' and kpi.module_id = ".$this->dashboardSqlIds($post['module_id'])." order by kpi.kpi_order asc";
         $res = $this->db->query($sql);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -2571,15 +2571,15 @@ Class FormViaFormDashboardModel extends CI_Model
     public function getOptionAuditSubCount($post = array()){
         $sql = "SELECT kpi.fvf_main_field_option_id,kpi.kpi_label as div_display_label,kpi.module_id,'' as link_report,(select count(ans.fvf_sub_ans_id) from form_via_form_sub_audit_answers as ans where ans.fvf_sub_field_option_id = kpi.fvf_sub_field_option_id and ans.deleted_at = '0000-00-00 00:00:00'"; 
         if(isset($post['start_date']) && $post['start_date'] != '' && isset($post['end_date']) && $post['end_date'] != ''){
-            $sql .= " AND (DATE(ans.created_at) BETWEEN '".$post['start_date']."' AND '".$post['end_date']."') ";
+            $sql .= " AND (DATE(ans.created_at) BETWEEN ".$this->dashboardSqlText($post['start_date'])." AND ".$this->dashboardSqlText($post['end_date']).") ";
         }else if(isset($post['month']) && $post['month'] != '' && isset($post['year']) && $post['year'] != ''){
-            $sql .= " AND (MONTH(ans.created_at) = '".$post['month']."' AND YEAR(ans.created_at) = '".$post['year']."') ";
+            $sql .= " AND (MONTH(ans.created_at) = ".$this->dashboardSqlText($post['month'])." AND YEAR(ans.created_at) = ".$this->dashboardSqlText($post['year']).") ";
         }else{
             $month = date('m');
             $year = date('Y');
-            $sql .= " AND (MONTH(ans.created_at) = '".$month."' AND YEAR(ans.created_at) = '".$year."') ";
+            $sql .= " AND (MONTH(ans.created_at) = ".$this->dashboardSqlText($month)." AND YEAR(ans.created_at) = ".$this->dashboardSqlText($year).") ";
         }
-        $sql .= ") as total_audit FROM tbl_option_kpi_label as kpi where kpi.kpi_status = '1' and kpi.kpi_type = 'subform' and kpi.deleted_at = '0000-00-00 00:00:00' and kpi.module_id = ".$post['module_id']." order by kpi.kpi_order asc";
+        $sql .= ") as total_audit FROM tbl_option_kpi_label as kpi where kpi.kpi_status = '1' and kpi.kpi_type = 'subform' and kpi.deleted_at = '0000-00-00 00:00:00' and kpi.module_id = ".$this->dashboardSqlIds($post['module_id'])." order by kpi.kpi_order asc";
         $res = $this->db->query($sql);
         // echo $this->db->last_query();exit();
         if ($res->num_rows() > 0){
@@ -2619,11 +2619,11 @@ Class FormViaFormDashboardModel extends CI_Model
         
         $usercheck = "";
         if(!$array_arg['is_admin']){ 
-            $usercheck = " AND user_id = '".$array_arg['user_id']."'";
+            $usercheck = " AND user_id = ".$this->dashboardSqlText($array_arg['user_id'])."";
         }
         $module_check = "";
         if($array_arg['module_id']){
-            $module_check = " AND module_id = '".$array_arg['module_id']."'";
+            $module_check = " AND module_id = ".$this->dashboardSqlText($array_arg['module_id'])."";
         }
 
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE 1=1 ".$module_check." ".$usercheck." AND deleted_at = '0000-00-00 00:00:00')");
@@ -2639,7 +2639,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
         
         if($array_arg['taskto'] == "tome"){
-            $this->db->where("(task_responsibility_id = ".$array_arg['user_id']." OR FIND_IN_SET('".$array_arg['user_id']."', workflow_userids)) !=",0);
+            $this->db->where("(task_responsibility_id = ".$this->dashboardSqlIds($array_arg['user_id'])." OR FIND_IN_SET(".$this->dashboardSqlText($array_arg['user_id']).", workflow_userids)) !=",0);
         }
 
         $this->db->from('form_via_form_main_audit_answers');
@@ -2685,10 +2685,10 @@ Class FormViaFormDashboardModel extends CI_Model
 
         $sql = "";
         if(isset($fromdate) && $fromdate != '' && isset($todate) && $todate != ''){
-            // $sql .= " AND (DATE(fvf_schedule_startdate) BETWEEN '".$fromdate."' AND '".$todate."') ";
-            $sql .= " AND (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."' ) ";
+            // $sql .= " AND (DATE(fvf_schedule_startdate) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).") ";
+            $sql .= " AND (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate)." ) ";
         }
-        $res = $this->db->query("select fs.* from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." ".$sql." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at='0000-00-00 00:00:00' group by fs.fvf_main_form_id,fs.area_id");
+        $res = $this->db->query("select fs.* from form_via_form_schedules as fs join form_via_form_main_forms as mf on mf.fvf_main_form_id = fs.fvf_main_form_id where fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and fs.deleted_at = '0000-00-00 00:00:00' and mf.deleted_at='0000-00-00 00:00:00' group by fs.fvf_main_form_id,fs.area_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             return $res->num_rows();
@@ -2711,7 +2711,7 @@ Class FormViaFormDashboardModel extends CI_Model
             $todate = date("Y-m-t",strtotime($current_date));
         }
 
-        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs where fs.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." and (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."' ) group by fs.fvf_main_form_id");
+        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs where fs.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate)." ) group by fs.fvf_main_form_id");
 
         $fvf_ids = $main_fvf->num_rows() > 0 ? $main_fvf->result() : 0;
         $mainformIds = array();
@@ -2725,11 +2725,11 @@ Class FormViaFormDashboardModel extends CI_Model
         }else{
             $fvf_main_form_id = 0;
         }
-        $where_conditon = " fvf_main_form_id IN(".$fvf_main_form_id.") ";
+        $where_conditon = " fvf_main_form_id IN(".$this->dashboardSqlIds($fvf_main_form_id).") ";
         $this->db->where($where_conditon);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if(isset($fromdate) && $fromdate != '' && isset($todate) && $todate != ''){
-            $this->db->where("(DATE(created_at) BETWEEN '".$fromdate."' AND '".$todate."')");
+            $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).")");
          }
         $res = $this->db->get("form_via_form_main_audits");
         // echo $this->db->last_query();exit();
@@ -2741,10 +2741,10 @@ Class FormViaFormDashboardModel extends CI_Model
 
         // $sql = "";
         // if(isset($fromdate) && $fromdate != '' && isset($todate) && $todate != ''){
-        //     // $sql .= " AND (DATE(fvf_schedule_startdate) BETWEEN '".$fromdate."' AND '".$todate."') ";
-        //     $sql .= " AND (date(fvf_schedule_startdate) >= '".$fromdate."' and date(fvf_schedule_startdate) <= '".$todate."' ) ";
+        //     // $sql .= " AND (DATE(fvf_schedule_startdate) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).") ";
+        //     $sql .= " AND (date(fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate)." ) ";
         // }
-        // $res = $this->db->query("select * from form_via_form_schedules where module_id = ".$array_arg['module_id']." and company_id = ".$array_arg['company_id']." ".$sql." and deleted_at = '0000-00-00 00:00:00' group by fvf_main_form_id,area_id");
+        // $res = $this->db->query("select * from form_via_form_schedules where module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and deleted_at = '0000-00-00 00:00:00' group by fvf_main_form_id,area_id");
         // // echo $this->db->last_query();exit();
         // if($res->num_rows() > 0){
         //     return $res->num_rows();
@@ -2769,10 +2769,10 @@ Class FormViaFormDashboardModel extends CI_Model
 
         $sql = "";
         if(isset($fromdate) && $fromdate != '' && isset($todate) && $todate != ''){
-            // $sql .= " AND (DATE(fvf_schedule_startdate) BETWEEN '".$fromdate."' AND '".$todate."') ";
-            $sql .= " AND (date(fvf_schedule_startdate) >= '".$fromdate."' and date(fvf_schedule_startdate) <= '".$todate."' ) ";
+            // $sql .= " AND (DATE(fvf_schedule_startdate) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).") ";
+            $sql .= " AND (date(fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate)." ) ";
         }
-        $res = $this->db->query("select * from form_via_form_schedules where module_id = ".$array_arg['module_id']." and company_id = ".$array_arg['company_id']." ".$sql." and deleted_at = '0000-00-00 00:00:00' group by fvf_main_form_id,area_id,resource_id");
+        $res = $this->db->query("select * from form_via_form_schedules where module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." ".$sql." and deleted_at = '0000-00-00 00:00:00' group by fvf_main_form_id,area_id,resource_id");
         // echo $this->db->last_query();exit();
         if($res->num_rows() > 0){
             return $res->num_rows();
@@ -2794,7 +2794,7 @@ Class FormViaFormDashboardModel extends CI_Model
             $fromdate = date("Y-m-01",strtotime($current_date));
             $todate = date("Y-m-t",strtotime($current_date));
         }
-        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs where fs.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$array_arg['module_id']." and fs.company_id = ".$array_arg['company_id']." and (date(fs.fvf_schedule_startdate) >= '".$fromdate."' and date(fs.fvf_schedule_startdate) <= '".$todate."' ) group by fs.fvf_main_form_id");
+        $main_fvf = $this->db->query("select fs.fvf_main_form_id from form_via_form_schedules as fs where fs.deleted_at = '0000-00-00 00:00:00' and fs.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." and fs.company_id = ".$this->dashboardSqlIds($array_arg['company_id'])." and (date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." and date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate)." ) group by fs.fvf_main_form_id");
         // echo $this->db->last_query();exit();
         $fvf_ids = $main_fvf->num_rows() > 0 ? $main_fvf->result() : 0;
         $mainformIds = array();
@@ -2808,10 +2808,10 @@ Class FormViaFormDashboardModel extends CI_Model
         }else{
             $fvf_main_form_id = 0;
         }
-        $where_conditon = " fvf_main_form_id IN(".$fvf_main_form_id.") ";
+        $where_conditon = " fvf_main_form_id IN(".$this->dashboardSqlIds($fvf_main_form_id).") ";
         $this->db->where($where_conditon);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
-        $this->db->where("(DATE(created_at) BETWEEN '".$fromdate."' AND '".$todate."')");
+        $this->db->where("(DATE(created_at) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).")");
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
             return $res->num_rows();
@@ -3104,19 +3104,19 @@ Class FormViaFormDashboardModel extends CI_Model
     public function gettotalAuditSumitted($array_arg = array()){
         $where_arr = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $where_arr = " AND fa.site_id = ".$array_arg['site_id'];
+            $where_arr = " AND fa.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $where_arr .= " AND fa.plant_id = ".$array_arg['plant_id'];
+            $where_arr .= " AND fa.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $where_arr .= " AND fa.area_id = ".$array_arg['area_id'];
+            $where_arr .= " AND fa.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0 ){
-            $where_arr .= " AND fa.resource_id = ".$array_arg['resource_id'];
+            $where_arr .= " AND fa.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']);
         } 
         if(!empty($array_arg['sub_resource_id']) && $array_arg['sub_resource_id'] > 0 ){
-            $where_arr .= " AND fa.subresource_id = ".$array_arg['sub_resource_id'];
+            $where_arr .= " AND fa.subresource_id = ".$this->dashboardSqlIds($array_arg['sub_resource_id']);
         } 
         if(!empty($array_arg['fromdate']) && !empty($array_arg['todate'])){
             $fromdate = date('Y-m-d',strtotime($array_arg['fromdate'].'-01'));
@@ -3131,7 +3131,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
        
 
-        $sql = "SELECT fa.user_id, fa.fvf_main_audit_id, fa.fvf_main_form_id, fa.created_at, fvf.fvf_main_form_name,fa.approve_status, (CASE WHEN fa.approve_status = 0 THEN 'Pending' WHEN fa.approve_status = 1 THEN 'Approved' ELSE 'Rejected' END) as approve_status_name, fa.approver_remark, (SELECT answer FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = fa.fvf_main_audit_id AND fvf_main_field_id = fvf.fvf_form_main_question) as answer, fvf.approver_users, fvf.fvf_form_main_image_question, fa.is_draft_save FROM form_via_form_main_audits as fa JOIN form_via_form_main_forms fvf ON fa.fvf_main_form_id = fvf.fvf_main_form_id WHERE fa.module_id = ".$array_arg['module_id']." AND fa.deleted_at = '0000-00-00 00:00:00' " .$where_arr. " AND (DATE(fa.created_at) BETWEEN '".$fromdate."' AND '".$todate."') GROUP BY fa.fvf_main_audit_id ORDER BY fa.created_at DESC";
+        $sql = "SELECT fa.user_id, fa.fvf_main_audit_id, fa.fvf_main_form_id, fa.created_at, fvf.fvf_main_form_name,fa.approve_status, (CASE WHEN fa.approve_status = 0 THEN 'Pending' WHEN fa.approve_status = 1 THEN 'Approved' ELSE 'Rejected' END) as approve_status_name, fa.approver_remark, (SELECT answer FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = fa.fvf_main_audit_id AND fvf_main_field_id = fvf.fvf_form_main_question) as answer, fvf.approver_users, fvf.fvf_form_main_image_question, fa.is_draft_save FROM form_via_form_main_audits as fa JOIN form_via_form_main_forms fvf ON fa.fvf_main_form_id = fvf.fvf_main_form_id WHERE fa.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND fa.deleted_at = '0000-00-00 00:00:00' " .$where_arr. " AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).") GROUP BY fa.fvf_main_audit_id ORDER BY fa.created_at DESC";
 
         $res = $this->db->query($sql);
         // echo $this->db->last_query();
@@ -3216,7 +3216,7 @@ Class FormViaFormDashboardModel extends CI_Model
         //     $this->db->where("fs.subresource_id",$array_arg['sub_resource_id']);
         // } 
 
-        // $this->db->where("(date(fs.fvf_schedule_startdate) >= '".$fromdate."' AND date(fs.fvf_schedule_startdate) <= '".$todate."')");
+        // $this->db->where("(date(fs.fvf_schedule_startdate) >= ".$this->dashboardSqlText($fromdate)." AND date(fs.fvf_schedule_startdate) <= ".$this->dashboardSqlText($todate).")");
         // // $this->db->where("fs.fvf_schedule_frequency != ","Custom");
         // $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         // $this->db->where("fvf.deleted_at","0000-00-00 00:00:00");
@@ -3285,19 +3285,19 @@ Class FormViaFormDashboardModel extends CI_Model
     public function total_sumission_machinewise($array_arg = array()){
         $where_arr = "";
         if(!empty($array_arg['site_id']) && $array_arg['site_id'] > 0 ){
-            $where_arr = " AND fa.site_id = ".$array_arg['site_id'];
+            $where_arr = " AND fa.site_id = ".$this->dashboardSqlIds($array_arg['site_id']);
         } 
         if(!empty($array_arg['plant_id']) && $array_arg['plant_id'] > 0 ){
-            $where_arr .= " AND fa.plant_id = ".$array_arg['plant_id'];
+            $where_arr .= " AND fa.plant_id = ".$this->dashboardSqlIds($array_arg['plant_id']);
         } 
         if(!empty($array_arg['area_id']) && $array_arg['area_id'] > 0 ){
-            $where_arr .= " AND fa.area_id = ".$array_arg['area_id'];
+            $where_arr .= " AND fa.area_id = ".$this->dashboardSqlIds($array_arg['area_id']);
         } 
         if(!empty($array_arg['resource_id']) && $array_arg['resource_id'] > 0 ){
-            $where_arr .= " AND fa.resource_id = ".$array_arg['resource_id'];
+            $where_arr .= " AND fa.resource_id = ".$this->dashboardSqlIds($array_arg['resource_id']);
         } 
         if(!empty($array_arg['sub_resource_id']) && $array_arg['sub_resource_id'] > 0 ){
-            $where_arr .= " AND fa.subresource_id = ".$array_arg['sub_resource_id'];
+            $where_arr .= " AND fa.subresource_id = ".$this->dashboardSqlIds($array_arg['sub_resource_id']);
         } 
         if(!empty($array_arg['fromdate']) && !empty($array_arg['todate'])){
             $fromdate = date('Y-m-d',strtotime($array_arg['fromdate'].'-01'));
@@ -3312,7 +3312,7 @@ Class FormViaFormDashboardModel extends CI_Model
         }
        
 
-        $sql = "SELECT fa.user_id, fa.fvf_main_audit_id, fa.fvf_main_form_id, fa.created_at, fvf.fvf_main_form_name,fa.approve_status, (CASE WHEN fa.approve_status = 0 THEN 'Pending' WHEN fa.approve_status = 1 THEN 'Approved' ELSE 'Rejected' END) as approve_status_name, fa.approver_remark, (SELECT answer FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = fa.fvf_main_audit_id AND fvf_main_field_id = fvf.fvf_form_main_question) as answer, fvf.approver_users, fvf.fvf_form_main_image_question, fa.is_draft_save FROM form_via_form_main_audits as fa JOIN form_via_form_main_forms fvf ON fa.fvf_main_form_id = fvf.fvf_main_form_id WHERE fa.module_id = ".$array_arg['module_id']." AND fa.deleted_at = '0000-00-00 00:00:00' " .$where_arr. " AND fa.resource_id IS NOT NULL AND fa.resource_id != 0 AND (DATE(fa.created_at) BETWEEN '".$fromdate."' AND '".$todate."') GROUP BY fa.resource_id ORDER BY fa.created_at DESC";
+        $sql = "SELECT fa.user_id, fa.fvf_main_audit_id, fa.fvf_main_form_id, fa.created_at, fvf.fvf_main_form_name,fa.approve_status, (CASE WHEN fa.approve_status = 0 THEN 'Pending' WHEN fa.approve_status = 1 THEN 'Approved' ELSE 'Rejected' END) as approve_status_name, fa.approver_remark, (SELECT answer FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = fa.fvf_main_audit_id AND fvf_main_field_id = fvf.fvf_form_main_question) as answer, fvf.approver_users, fvf.fvf_form_main_image_question, fa.is_draft_save FROM form_via_form_main_audits as fa JOIN form_via_form_main_forms fvf ON fa.fvf_main_form_id = fvf.fvf_main_form_id WHERE fa.module_id = ".$this->dashboardSqlIds($array_arg['module_id'])." AND fa.deleted_at = '0000-00-00 00:00:00' " .$where_arr. " AND fa.resource_id IS NOT NULL AND fa.resource_id != 0 AND (DATE(fa.created_at) BETWEEN ".$this->dashboardSqlText($fromdate)." AND ".$this->dashboardSqlText($todate).") GROUP BY fa.resource_id ORDER BY fa.created_at DESC";
         // fa.fvf_main_audit_id
 
         $res = $this->db->query($sql);
@@ -3321,5 +3321,25 @@ Class FormViaFormDashboardModel extends CI_Model
         }else{
             return array();
         }
+    }
+
+    private function dashboardSqlText($value)
+    {
+        if ($value === null) {
+            return "''";
+        }
+        return $this->db->escape((string) $value);
+    }
+
+    private function dashboardSqlIds($value)
+    {
+        $ids = array();
+        foreach (explode(',', (string) $value) as $part) {
+            $part = trim($part);
+            if ($part !== '' && ctype_digit($part)) {
+                $ids[] = (string) (int) $part;
+            }
+        }
+        return count($ids) === 0 ? '0' : implode(',', $ids);
     }
 }

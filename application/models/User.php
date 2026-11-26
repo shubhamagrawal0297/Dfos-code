@@ -889,7 +889,10 @@ class User extends CI_Model
             }
             $admin_modules = explode(',', $admin_data['user_modules']);
             foreach ($admin_modules as $admin_module) {
-                $this->db->or_where("FIND_IN_SET('$admin_module', user_modules) > 0");
+                $admin_module = (int) $admin_module;
+                if ($admin_module > 0) {
+                    $this->db->or_where('FIND_IN_SET(' . $admin_module . ', user_modules) >', 0);
+                }
             }
             $this->db->group_end();
         }
@@ -911,15 +914,25 @@ class User extends CI_Model
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         //@bhavesh24032025 - module filter
         if ($arg['module'] && !empty($arg['module'])) {
-            $mid = implode(',', $arg['module']);
-            $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('".$mid."', ',', '|'), '),')");
+            $moduleIds = array();
+            foreach ((array) $arg['module'] as $moduleId) {
+                $moduleId = (int) $moduleId;
+                if ($moduleId > 0) {
+                    $moduleIds[] = $moduleId;
+                }
+            }
+            if (count($moduleIds) > 0) {
+                $mid = implode(',', $moduleIds);
+                $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('" . $mid . "', ',', '|'), '),')", null, false);
+            }
         }
         if ($arg['searchValue']) {
             // @maulik@13122024 ## add user_designation and role type for search
             //$this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_modules_name LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%')");
             
             //@bhavesh@24032025 - not passing module search but making it seperate filter for module //@kiran@29032025 - replaced having with where
-            $this->db->where("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%' )");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->where("(user_id LIKE $like OR firstname LIKE $like OR lastname LIKE $like OR email LIKE $like OR employee_id LIKE $like OR user_type LIKE $like OR user_role.role_name LIKE $like OR user_designation LIKE $like OR role_type LIKE $like)", null, false);
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -954,6 +967,71 @@ class User extends CI_Model
 
         return $data;
     }
+
+    // @shiv.shankar - 23/11/26 - Added the function to get fix the filteration issue for the users list from digital twin man
+
+    public function usersListDigitalTwinNewFilter($arg) {
+        $this->db->select("*, (SELECT GROUP_CONCAT(module_name) FROM modules WHERE find_in_set(module_id, users.user_modules) AND deleted_at = '0000-00-00 00:00:00') as user_modules_name", false);
+        $this->db->where("company_id", $arg['company_id']);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+
+        if (!empty($arg['site_id']) && !empty($arg['user_role']) && $arg['user_role'] == 5) {
+            $this->db->where("site_id", $arg['site_id']);
+        }
+
+        if (!empty($arg['module'])) {
+            $this->db->where("FIND_IN_SET(" . $this->db->escape($arg['module']) . ", user_modules) >", 0, false);
+        }
+
+        if (!empty($arg['user_id'])) {
+            $this->db->where("user_id", $arg['user_id']);
+        }
+
+        $this->db->where("user_role >", 2);
+
+        if (isset($arg['searchValue']) && trim($arg['searchValue']) !== '') {
+            $search = $this->db->escape(mb_strtolower(trim($arg['searchValue']), 'UTF-8'));
+
+            $this->db->having(
+                "(INSTR(LOWER(COALESCE(firstname, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(lastname, '')), {$search}) > 0
+                OR INSTR(LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, ''))), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(email, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(employee_id, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(user_modules_name, '')), {$search}) > 0
+                OR INSTR(LOWER(COALESCE(user_type, '')), {$search}) > 0)",
+                null,
+                false
+            );
+        }
+
+        if (!empty($arg['is_limit'])) {
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+
+        $this->db->order_by('user_id', 'DESC');
+        $res = $this->db->get('users');
+
+        if ($res->num_rows() === 0) {
+            return !empty($arg['is_total']) ? 0 : array();
+        }
+        $result = $res->result();
+
+        if (!empty($arg['is_total'])) {
+            return count($result);
+        }
+
+        $data = array();
+        foreach ($result as $value):
+            $value->name = $value->firstname . " " . $value->lastname;
+            $value->user_role_name = $this->Sitefunction->fetchData("user_role", array("role_id" => $value->user_role), "role_name")[0]->role_name ?? "";
+            $value->user_qrcode_url = $value->user_qrcode && file_exists(QR_CODE_PATH . "users/" . $value->user_qrcode) ? site_url() . QR_CODE_PATH . "users/" . $value->user_qrcode : "";
+            $data[] = $value;
+        endforeach;
+
+        return $data;
+    }
+
     public function resourcesFromUserModules($arg)
     {
         if (!$arg['user_modules']) {
@@ -970,7 +1048,17 @@ class User extends CI_Model
         $this->db->select("location_id as resource_id,location_name as resource_name");
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("location_status", 1);
-        $this->db->where("location_id IN (SELECT location_id FROM machine_maps WHERE module_id IN (" . $arg['user_modules'] . ") AND deleted_at = '0000-00-00 00:00:00')");
+        $moduleIds = array();
+        foreach (explode(',', (string) $arg['user_modules']) as $moduleId) {
+            $moduleId = (int) trim($moduleId);
+            if ($moduleId > 0) {
+                $moduleIds[] = $moduleId;
+            }
+        }
+        if (count($moduleIds) === 0) {
+            return array();
+        }
+        $this->db->where("location_id IN (SELECT location_id FROM machine_maps WHERE module_id IN (" . implode(',', $moduleIds) . ") AND deleted_at = '0000-00-00 00:00:00')", null, false);
         $res = $this->db->get('locations');
         if (!$res->num_rows() > 0) {
             return array();
@@ -989,7 +1077,8 @@ class User extends CI_Model
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
 
         if ($arg['searchValue']) {
-            $this->db->having("(firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%')");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->having("(firstname LIKE $like OR lastname LIKE $like OR CONCAT(firstname,' ',lastname) LIKE $like OR email LIKE $like)", null, false);
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);

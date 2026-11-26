@@ -274,8 +274,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
-        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
                     User Details
@@ -344,7 +344,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         box-sizing: border-box;
     }
     #sample_1_wrapper .user-toolbar .dataTables_filter {
-        flex: 0 1 220px;
+        /* flex: 0 1 220px; */
         width: 220px;
         max-width: 240px;
     }
@@ -374,7 +374,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     }
     #sample_1_wrapper .user-toolbar .md-filter {
         display: flex !important;
-        flex: 0 1 340px;
+        /* flex: 0 1 340px; */
         align-items: center;
         gap: 8px;
         width: auto;
@@ -508,10 +508,51 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             min-width: max-content;
         }
     }
+
+    /* Keep the user form below the fixed app header. The title and close stay put; the fields scroll. */
+    #userAddEditView.modal.show {
+        margin: 0 !important;
+        padding-top: 88px !important;
+        overflow: hidden !important;
+    }
+    #userAddEditView .modal-dialog {
+        max-width: 90% !important;
+        width: 90%;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 auto 12px !important;
+    }
+    #userAddEditView .modal-content {
+        margin: 0 !important;
+        max-height: calc(100vh - 108px);
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+    #userAddEditView .modal-header {
+        flex: 0 0 auto;
+    }
+    #userAddEditView .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: calc(100vh - 180px);
+        overflow-y: auto;
+    }
+    @media (max-width: 992px) {
+        #userAddEditView.modal.show {
+            padding-top: 68px !important;
+        }
+        #userAddEditView .modal-content {
+            max-height: calc(100vh - 88px);
+        }
+        #userAddEditView .modal-body {
+            max-height: calc(100vh - 160px);
+        }
+    }
     
-    @media (max-width: 767px) {
+    /* @media (max-width: 767px) {
         /* Mobile layout fixes for toolbar spacing */
-        #sample_1_wrapper .user-toolbar {
+        /* #sample_1_wrapper .user-toolbar {
             display: block !important;
             height: auto !important;
         }
@@ -519,12 +560,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         #sample_1_wrapper .user-toolbar > .md-filter,
         #sample_1_wrapper .user-toolbar > div.dt-buttons {
             display: block !important;
-            position: static !important; /* Overrides inline absolute positioning */
+            position: static !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 0 15px 0 !important; /* Consistent bottom spacing */
+            margin: 0 0 15px 0 !important;
             padding: 0 !important;
-        }
+        } 
         #sample_1_wrapper .user-toolbar .md-filter {
             display: flex !important;
             flex-direction: row !important;
@@ -554,6 +595,66 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             width: auto !important;
             max-width: 100% !important;
             min-width: max-content;
+            margin: 0 !important;
+        }
+
+        #sample_1_wrapper .dataTables_length,
+        #sample_1_wrapper .dataTables_info,
+        #sample_1_wrapper .dataTables_paginate {
+            float: none !important;
+            width: 100%;
+            text-align: left !important;
+            margin-left: 0 !important;
+        }
+        .m-portlet .m-portlet__body {
+            padding: 12px !important;
+        }
+        #map-usermodel .modal-dialog,
+        #mapSitearea .modal-dialog,
+        #maparea .modal-dialog,
+        #userAddEditView .modal-dialog {
+            margin: 8px auto !important;
+            max-width: calc(100% - 16px) !important;
+        }
+    } */
+
+    /* @shiv.shankar - 23/11/26 - added styles for mobile view */
+    @media (max-width: 767px) {
+        /* Mobile layout fixes for toolbar */
+        #sample_1_wrapper .user-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #sample_1_wrapper .user-toolbar .dataTables_filter {
+            width: 100%;
+            max-width: 100%;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            width: 100%;
+            max-width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto !important;
+            max-width: none;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons {
+            display: flex !important;
+            flex-wrap: wrap; /* Allows buttons to drop to next line if needed */
+            justify-content: flex-start;
+            width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
+        #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
+            flex: 1 1 auto;
+            width: auto !important;
             margin: 0 !important;
         }
 

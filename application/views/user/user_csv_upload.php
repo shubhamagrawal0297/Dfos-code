@@ -11,6 +11,18 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 		float: right;
 		margin-top: -50px;
 	}
+	.csv-help {
+		margin: 0 0 16px;
+		font-size: 14px;
+		line-height: 1.5;
+		color: #3f4254;
+	}
+	@media (max-width: 767px) {
+		.csv-help {
+			font-size: 13px;
+			line-height: 1.45;
+		}
+	}
 </style>
 <!-- END: Left Aside -->
 <!-- BEGIN: Subheader -->
@@ -45,15 +57,13 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="form-group mb-0">
-                                <p class="mb-0 text-muted">
-                                    <small>
-                                        Date of joining: use <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
-                                        Resources: enter location IDs (same as Map → Resources), multiple values separated by <strong>##</strong> in the <strong>resource_id</strong> column.
-                                        <?php if (!empty($show_employee_salary_sample)) { ?>
-                                            Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
-                                        <?php } ?>
-                                    </small>
+                            <div class="form-group">
+                                <p class="csv-help">
+                                    Date of joining: use <strong>dd/mm/yyyy</strong> or <strong>dd-mm-yyyy</strong>.
+                                    Resources: enter location IDs (same as Map → Resources), multiple values separated by <strong>##</strong> in the <strong>resource_id</strong> column.
+                                    <?php if (!empty($show_employee_salary_sample)) { ?>
+                                        Employee salary: use the <strong>employee_salary</strong> column in the sample file (Company Admin / IT Admin only, when Employee Salary is enabled for your company).
+                                    <?php } ?>
                                 </p>
                             </div>
                         </div>
@@ -111,8 +121,8 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="form-group mb-0">
-                                <p class="mb-0">
+                            <div class="form-group">
+                                <p class="csv-help">
                                     Update existing users by <strong>email</strong> or <strong>employee ID</strong>.
                                     Site, plant, area, line, modules, and resources are merged with existing mappings.
                                     Get Site / Plant / Area / Line IDs from

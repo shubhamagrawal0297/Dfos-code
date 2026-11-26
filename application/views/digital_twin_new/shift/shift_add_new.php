@@ -103,7 +103,7 @@
                     <label for="example-email-input" class="form-label">
                         Start Time <span class="required-star">*</span>
                     </label>
-                    <div class="position-relative"><input class="form-control m-input" onchange="calculatehour();" id="start_time" type="text" required value="<?=(!empty($shift_edit) ? $shift_edit->start_time : '');?>" name="start_time" required="" placeholder="Enter Time"><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                    <div class="position-relative"><input class="form-control m-input" onchange="calculatehour();" id="start_time" type="text" required value="<?=(!empty($shift_edit) ? $shift_edit->start_time : '');?>" name="start_time" required="" placeholder="Enter Time"><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px" alt=""></div>
                 </div>
             </div>
             <div class="col-md-6">
@@ -111,7 +111,7 @@
                     <label for="example-email-input" class="form-label">
                             End Time <span class="required-star">*</span>
                         </label>
-                        <div class="position-relative"><input class="form-control m-input" id="end_time" type="text" required value="<?=(!empty($shift_edit) ? $shift_edit->end_time : '');?>" onchange="calculatehour();" name="end_time"  placeholder="Enter Time"><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px"></div>
+                        <div class="position-relative"><input class="form-control m-input" id="end_time" type="text" required value="<?=(!empty($shift_edit) ? $shift_edit->end_time : '');?>" onchange="calculatehour();" name="end_time"  placeholder="Enter Time"><img src="<?=site_url();?>assets/image_used/clock_time.svg" class="time-input-icon" width="20px" alt=""></div>
                         <!-- readonly -->
                     </div>
                 </div>

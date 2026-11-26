@@ -63,6 +63,14 @@
         data-product-name="<?= htmlspecialchars($productName) ?>"
         data-product-batch="<?= htmlspecialchars($productBatch) ?>"
         data-batch-size="<?= htmlspecialchars($batchSize) ?>"
+        data-sku-name="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['sku_name'])) ?>"
+        data-sku-code="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['sku_code'])) ?>"
+        data-batch-number="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['batch_number'])) ?>"
+        data-grn-number="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['grn_number', 'grn_no'])) ?>"
+        data-mfg-date="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['mfg_date'])) ?>"
+        data-exp-date="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['exp_date'])) ?>"
+        data-test-quantity="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['test_quantity'])) ?>"
+        data-test-type="<?= htmlspecialchars(dataModelLabelValue($data_model_detail, ['test_type'])) ?>"
         onclick="printQR(this)" >Print QR</button>    
     <?php endif; ?>
 </div>
@@ -145,11 +153,6 @@
         });
     }*/
 
-    function fitLabelText(text, maxChars) {
-        const value = String(text || '').trim();
-        return value.length > maxChars ? value.substring(0, maxChars) : value;
-    }
-
     function printQR(el) {
         const $btn = $(el);
 
@@ -165,136 +168,32 @@
             unit: $btn.data('unit'),
             productName: $btn.attr('data-product-name'),
             productBatch: $btn.attr('data-product-batch'),
-            batchSize: $btn.attr('data-batch-size')
+            batchSize: $btn.attr('data-batch-size'),
+            skuName: $btn.attr('data-sku-name'),
+            skuCode: $btn.attr('data-sku-code'),
+            batchNumber: $btn.attr('data-batch-number'),
+            grnNumber: $btn.attr('data-grn-number'),
+            mfgDate: $btn.attr('data-mfg-date'),
+            expDate: $btn.attr('data-exp-date'),
+            testQuantity: $btn.attr('data-test-quantity'),
+            testType: $btn.attr('data-test-type')
         };
 
-        console.log(data);
-        const qrString = data.qrString;
-        // Extract other data for label
-        const material_description = data.materialDesc; //"LIGHT LIQUID PARAFFIN IP/IS 7299"; // Example description
-        const po_number = data.po; //"100094"; // Example PO number
-        const material_code = data.materialCode; //"BR2010610 23"; // Example material code
-        const batch_number = data.batch; //"BR2010610 23"; // Example batch number
-        const tare_weight = data.tare; //"LIGHT LIQUID PARAFFIN IP/IS 7299
-        const net_weight = data.net;
-        const unit = data.unit; //"KG"
-        const product_name = data.productName || '';
-        const product_batch = data.productBatch || '';
-        const batch_size = data.batchSize || '';
-        // ZPL overprints text that runs past one line, so long values are cut to what fits the label width
-        const header_text = fitLabelText(product_name, 43);
-        const description_text = fitLabelText(material_description, 29);
-        
-        // sum of tare and net weight
-        tare_weight_value = parseFloat(tare_weight) || 0;
-        net_weight_value = parseFloat(net_weight) || 0;
-        const gross_weight = (tare_weight_value + net_weight_value).toFixed(4);
-    
         if (!selectedPrinter) {
-            //alert("Printer not ready. Initializing...");
             initializePrinter();
             return;
         }
+        if (typeof buildDataModelStickerZpl !== 'function') {
+            alert('Print is not available. Reload the page and try again.');
+            return;
+        }
 
-        /*const zpl = `
-            ^XA
-            ^FO100,100
-            ^BQN,2,18,H
-            ^FDLA,${qrString}^FS
-            ^XZ
-            `;*/
-
-
-        
-        // Function to handle printing with current data
-        const printWithCurrentData = () => {
-            // Same layout as the 30 Oct label: larger type, larger QR, box filling the sticker
-            const zpl = `
-                        ^XA
-                        ^PW812
-                        ^LL457
-                        ^LH75,0
-                        ^LT-6
-                        ^LS0
-                        ^CI28
-                        ^MD15
-
-                        ^FO10,33
-                        ^GB640,394,4^FS
-
-                        ^FO25,51
-                        ^A0N,26,26
-                        ^FD${header_text}^FS
-
-                        ^FO10,91
-                        ^GB640,4,4^FS
-
-                        ^FO30,158
-                        ^BQN,2,6
-                        ^FDLA,${qrString}^FS
-
-                        ^FO185,95
-                        ^GB4,260,4^FS
-
-                        ^FO205,104
-                        ^A0N,26,26
-                        ^FDProduct Batch No.: ${product_batch}^FS
-
-                        ^FO205,145
-                        ^A0N,26,26
-                        ^FD${description_text}^FS
-
-                        ^FO205,186
-                        ^A0N,26,26
-                        ^FDP.O. No.: ${po_number}^FS
-
-                        ^FO205,227
-                        ^A0N,26,26
-                        ^FDMaterial Code: ${material_code}^FS
-
-                        ^FO205,268
-                        ^A0N,26,26
-                        ^FDRM Batch No.: ${batch_number}^FS
-
-                        ^FO205,309
-                        ^A0N,26,26
-                        ^FDBatch Size: ${batch_size}^FS
-
-                        ^FO10,355
-                        ^GB640,4,4^FS
-
-                        ^FO25,380
-                        ^A0N,24,24
-                        ^FDTWt: ${tare_weight} ${unit}^FS
-
-                        ^FO230,380
-                        ^A0N,24,24
-                        ^FDGWt: ${gross_weight} ${unit}^FS
-
-                        ^FO435,380
-                        ^A0N,24,24
-                        ^FDNWt: ${net_weight} ${unit}^FS
-
-                        ^XZ
-            `;
-
-            console.log("Sending ZPL:", zpl);
-
-            selectedPrinter.send(
-                zpl,
-                function () {
-                    console.log("Print job sent successfully");
-                },
-                function (error) {
-                    console.error("Print failed:", error);
-                    alert("Print failed: " + error);
-                }
-            );
-        };
-
-        // Call the function to print
-        printWithCurrentData();
-
-        
+        selectedPrinter.send(
+            buildDataModelStickerZpl(data),
+            function () {},
+            function (error) {
+                alert("Print failed: " + error);
+            }
+        );
     }
 </script>

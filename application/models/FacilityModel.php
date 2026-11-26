@@ -603,7 +603,7 @@ class FacilityModel extends CI_Model
         $this->db->where("brb.module_id", $arg['module_id']);
         $this->db->order_by("brb.created_at", "desc");
         if ($arg['searchValue']) {
-            $this->db->where("(brb.facility_type_name LIKE '%" . $arg['searchValue'] . "%' OR br.facility_name LIKE '%" . $arg['searchValue'] . "%')");
+            $this->db->where("(brb.facility_type_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR br.facility_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -1247,4 +1247,10 @@ class FacilityModel extends CI_Model
         $res = $this->db->get();
         return $res->num_rows() > 0 ? $res->result() : array();
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }

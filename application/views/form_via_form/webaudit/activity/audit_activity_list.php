@@ -276,7 +276,7 @@
         min-width: 0;
         align-self: center;
         padding-bottom: 14px;
-        border-bottom: 1px solid #F1F5F9;
+        /* border-bottom: 1px solid #F1F5F9; */
     }
     .activity-page-header__title {
         font-size: 22px;
@@ -305,7 +305,7 @@
         gap: 8px;
         align-self: center;
         padding-bottom: 14px;
-        border-bottom: 1px solid #F1F5F9;
+        /* border-bottom: 1px solid #F1F5F9; */
     }
     .activity-page-header__tools-end {
         display: flex;

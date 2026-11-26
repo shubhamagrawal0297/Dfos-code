@@ -20,7 +20,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
     public function getUserListForSCheduleFvF($array_arg){
         
-        $res = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type FROM users where company_id = '".$array_arg['company_id']."' AND (FIND_IN_SET('".$array_arg['module_id']."', user_modules) OR user_modules = '') AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0";
+        $res = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type FROM users where company_id = " . $this->scheduleSqlText($array_arg['company_id']) . " AND (FIND_IN_SET(" . $this->scheduleSqlText($array_arg['module_id']) . ", user_modules) OR user_modules = '') AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0";
         if($array_arg['fvf_main_form_id'] && $array_arg['assigned_users']){
             $res .=" AND user_id IN (".$array_arg['assigned_users'].")";
         }
@@ -48,9 +48,11 @@ Class FormViaFormScheduleModel extends CI_Model
         if($array_arg['shift_id']){
             $this->db->where("shift_id",$array_arg['shift_id']);
         }
-        $this->db->where("((fvf_schedule_startdate BETWEEN '".$array_arg['startdate']."' AND '".$array_arg['enddate']."') OR (fvf_schedule_enddate BETWEEN '".$array_arg['startdate']."' AND '".$array_arg['enddate']."'))");
+        $rangeStart = $this->scheduleSqlText($array_arg['startdate']);
+        $rangeEnd = $this->scheduleSqlText($array_arg['enddate']);
+        $this->db->where("((fvf_schedule_startdate BETWEEN $rangeStart AND $rangeEnd) OR (fvf_schedule_enddate BETWEEN $rangeStart AND $rangeEnd))", null, false);
         if($array_arg['schedule_user_id']){
-            $this->db->where("FIND_IN_SET(".$array_arg['schedule_user_id'].",fvf_schedule_users) !=",0);
+            $this->db->where("FIND_IN_SET(" . (int) $array_arg['schedule_user_id'] . ",fvf_schedule_users) !=", 0);
         }
         if($array_arg['id']){
             $this->db->where("fvf_schedule_id !=",$array_arg['id']);
@@ -73,16 +75,17 @@ Class FormViaFormScheduleModel extends CI_Model
             $this->db->where("fs.module_id",$array_arg['module_id']);    
         }
         if($array_arg['search_value']){
-            $this->db->having("( fm.fvf_main_form_name LIKE '%".$array_arg['search_value']."%' OR dt.department_name LIKE '%".$array_arg['search_value']."%' OR resource_name LIKE '%".$array_arg['search_value']."%')");
+            $like = $this->scheduleLike($array_arg['search_value']);
+            $this->db->having("( fm.fvf_main_form_name LIKE $like OR dt.department_name LIKE $like OR resource_name LIKE $like)", null, false);
         }
         $this->db->where("fs.company_id",$array_arg['company_id']);
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
 
         //$this->db->where("('".$array_arg['monthyear']."' BETWEEN DATE_FORMAT(fs.fvf_schedule_startdate,'%Y-%m') AND DATE_FORMAT(fs.fvf_schedule_enddate,'%Y-%m'))");//month all schedule
-        $this->db->where("('".$array_arg['date']."' BETWEEN DATE_FORMAT(fs.fvf_schedule_startdate,'%Y-%m-%d') AND DATE_FORMAT(fs.fvf_schedule_enddate,'%Y-%m-%d'))");
+        $this->db->where("(" . $this->scheduleSqlText($array_arg['date']) . " BETWEEN DATE_FORMAT(fs.fvf_schedule_startdate,'%Y-%m-%d') AND DATE_FORMAT(fs.fvf_schedule_enddate,'%Y-%m-%d'))", null, false);
 
-        $this->db->where("FIND_IN_SET(".$array_arg['user_id'].",fs.fvf_schedule_users) !=",0);
+        $this->db->where("FIND_IN_SET(" . (int) $array_arg['user_id'] . ",fs.fvf_schedule_users) !=", 0);
         $res = $this->db->get();
         if ($res->num_rows() > 0){
             return $res->result();
@@ -99,9 +102,9 @@ Class FormViaFormScheduleModel extends CI_Model
         
         //$this->db->where("('".$array_arg['monthyear']."' BETWEEN DATE_FORMAT(fvf_schedule_startdate,'%Y-%m') AND DATE_FORMAT(fvf_schedule_enddate,'%Y-%m'))");//month all schedule
         
-        $this->db->where("('".$array_arg['date']."' BETWEEN DATE_FORMAT(fvf_schedule_startdate,'%Y-%m-%d') AND DATE_FORMAT(fvf_schedule_enddate,'%Y-%m-%d'))");//day schedule
+        $this->db->where("(" . $this->scheduleSqlText($array_arg['date']) . " BETWEEN DATE_FORMAT(fvf_schedule_startdate,'%Y-%m-%d') AND DATE_FORMAT(fvf_schedule_enddate,'%Y-%m-%d'))", null, false);//day schedule
 
-        $this->db->where("FIND_IN_SET(".$array_arg['user_id'].",fvf_schedule_users) !=",0);
+        $this->db->where("FIND_IN_SET(" . (int) $array_arg['user_id'] . ",fvf_schedule_users) !=", 0);
         $res = $this->db->get($this->table_form_via_form_schedules);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -114,7 +117,7 @@ Class FormViaFormScheduleModel extends CI_Model
         if(!$array_arg['is_allow_once']){
             $this->db->where("user_id",$array_arg['user_id']);
         }
-        $this->db->where("DATE(created_at) BETWEEN '".$array_arg['schedule_startdate']."' AND '".$array_arg['schedule_enddate']."'");
+        $this->db->where("DATE(created_at) BETWEEN " . $this->scheduleSqlText($array_arg['schedule_startdate']) . " AND " . $this->scheduleSqlText($array_arg['schedule_enddate']), null, false);
         $this->db->where('fvf_main_form_id',$array_arg['fvf_main_form_id']);
         $this->db->where("fvf_schedule_id",$array_arg['fvf_schedule_id']);
         $this->whereScheduleCountedAudit();
@@ -140,7 +143,7 @@ Class FormViaFormScheduleModel extends CI_Model
         }
         //end@kiran@10062025
         $this->db->select('fvf_main_audit_id,created_at');
-        $this->db->where("DATE(created_at) BETWEEN '".$array_arg['schedule_startdate']."' AND '".$array_arg['schedule_enddate']."'");
+        $this->db->where("DATE(created_at) BETWEEN " . $this->scheduleSqlText($array_arg['schedule_startdate']) . " AND " . $this->scheduleSqlText($array_arg['schedule_enddate']), null, false);
         $this->db->where('fvf_main_form_id',$array_arg['fvf_main_form_id']);
         $this->db->where("fvf_schedule_id",$array_arg['fvf_schedule_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
@@ -155,7 +158,13 @@ Class FormViaFormScheduleModel extends CI_Model
     
     public function getWeekMonthDateFromScheduleDate($schedule_date,$date,$type){
         //$res = $this->FormViaFormScheduleModel->getWeekMonthDateFromScheduleDate("2020-1-3","2020-2-24","MONTH");
-        $sql = "SELECT date('".$schedule_date."')+INTERVAL (SELECT TIMESTAMPDIFF(".$type.",'".$schedule_date."','".$date."')) ".$type." as date";
+        $type = strtoupper((string) $type);
+        if (!in_array($type, array('DAY', 'WEEK', 'MONTH', 'YEAR'), true)) {
+            return false;
+        }
+        $scheduleDateSql = $this->scheduleSqlText($schedule_date);
+        $dateSql = $this->scheduleSqlText($date);
+        $sql = "SELECT date($scheduleDateSql)+INTERVAL (SELECT TIMESTAMPDIFF($type,$scheduleDateSql,$dateSql)) $type as date";
         $res = $this->db->query($sql);
         if ($res->num_rows() > 0){
             $result = $res->row();
@@ -183,7 +192,7 @@ Class FormViaFormScheduleModel extends CI_Model
     public function checkAnyScheduleExitsForUserApi($array_arg){
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf_main_form_id",$array_arg['fvf_main_form_id']);
-        $this->db->where("('".$array_arg['date']."' BETWEEN fvf_schedule_startdate AND fvf_schedule_enddate)");
+        $this->db->where("(" . $this->scheduleSqlText($array_arg['date']) . " BETWEEN fvf_schedule_startdate AND fvf_schedule_enddate)", null, false);
         if($array_arg['area_id']){
             //$this->db->where("area_id",$array_arg['area_id']);
             $this->db->group_start();
@@ -208,7 +217,7 @@ Class FormViaFormScheduleModel extends CI_Model
             $this->db->or_where('subresource_id', 0);
             $this->db->group_end();
         }
-        $this->db->where("FIND_IN_SET(".$array_arg['user_id'].",fvf_schedule_users) !=",0);
+        $this->db->where("FIND_IN_SET(" . (int) $array_arg['user_id'] . ",fvf_schedule_users) !=", 0);
         $res = $this->db->get($this->table_form_via_form_schedules);
         if ($res->num_rows() > 0){
             return $res->row();
@@ -256,13 +265,15 @@ Class FormViaFormScheduleModel extends CI_Model
             $this->db->where("fs.module_id",$module_id);    
         }
         if($search_value){
-            $this->db->having("( fm.fvf_main_form_name LIKE '%".$search_value."%' OR dt.department_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' OR fs.fvf_schedule_id LIKE '".$search_value."%')");
+            $like = $this->scheduleLike($search_value);
+            $prefix = $this->scheduleLike($search_value, true);
+            $this->db->having("( fm.fvf_main_form_name LIKE $like OR dt.department_name LIKE $like OR resource_name LIKE $like OR fs.fvf_schedule_id LIKE $prefix)", null, false);
         }
         $this->db->where("fs.company_id",$company_id);
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
-        $this->db->where("('".$date."' BETWEEN DATE_FORMAT(fs.fvf_schedule_startdate,'%Y-%m-%d') AND DATE_FORMAT(fs.fvf_schedule_enddate,'%Y-%m-%d'))");
-        $this->db->where("FIND_IN_SET(".$user_id.",fs.fvf_schedule_users) !=",0);
+        $this->db->where("(" . $this->scheduleSqlText($date) . " BETWEEN DATE_FORMAT(fs.fvf_schedule_startdate,'%Y-%m-%d') AND DATE_FORMAT(fs.fvf_schedule_enddate,'%Y-%m-%d'))", null, false);
+        $this->db->where("FIND_IN_SET(" . (int) $user_id . ",fs.fvf_schedule_users) !=", 0);
         if($offset){
             $this->db->limit(50, $offset);
         }
@@ -510,7 +521,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
         $schedule_startdatequery ="CASE WHEN fvf_schedule_frequency = 'Monthly' THEN  DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations-1 MONTH) WHEN fvf_schedule_frequency = 'Weekly' THEN  DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations-1 WEEK) WHEN fvf_schedule_frequency = 'Daily' THEN  DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations-1 DAY) WHEN fvf_schedule_frequency = 'Custom' THEN  DATE_ADD(A.fvf_schedule_startdate, INTERVAL ( (Iterator.Iterations - 1) * A.fvf_schedule_frequency_days) DAY) END";
         $schedule_enddatequery ="CASE WHEN fvf_schedule_frequency = 'Monthly' THEN  IF(DATE_SUB(DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations MONTH),INTERVAL 1 DAY) <= A.fvf_schedule_enddate, DATE_SUB(DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations MONTH),INTERVAL 1 DAY), A.fvf_schedule_enddate) WHEN fvf_schedule_frequency = 'Weekly' THEN  IF(DATE_SUB(DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations WEEK),INTERVAL 1 DAY) <= A.fvf_schedule_enddate, DATE_SUB(DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations WEEK),INTERVAL 1 DAY), A.fvf_schedule_enddate) WHEN fvf_schedule_frequency = 'Daily' THEN IF(DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations-1 DAY) <= A.fvf_schedule_enddate, DATE_ADD(A.fvf_schedule_startdate, INTERVAL Iterator.Iterations-1 DAY), A.fvf_schedule_enddate) WHEN fvf_schedule_frequency = 'Custom' THEN IF( DATE_ADD(A.fvf_schedule_startdate, INTERVAL ( ( (Iterator.Iterations) * A.fvf_schedule_frequency_days) -1 ) DAY) <= A.fvf_schedule_enddate, DATE_ADD(A.fvf_schedule_startdate, INTERVAL ( ( (Iterator.Iterations) * A.fvf_schedule_frequency_days) -1 ) DAY), A.fvf_schedule_enddate) END";
-        $having_where = " AND ('".$date."' BETWEEN startdate AND enddate)";
+        $having_where = " AND (" . $this->scheduleSqlText($date) . " BETWEEN startdate AND enddate)";
         $limit = "";
         if($filter_status == 1): 
             $having_where .=" AND schedule_audit_status = 'Pending'";
@@ -519,14 +530,14 @@ Class FormViaFormScheduleModel extends CI_Model
             $having_where .=" AND schedule_audit_status = 'Completed'";
         endif;
         if($search_value): 
-            $having_where .= " AND form_name LIKE '%".$search_value."%'"; 
+            $having_where .= " AND form_name LIKE " . $this->scheduleLike($search_value); 
         endif;
         if($offset):
             $offset = $offset == 1 ? 0 : $offset;
         endif;
         $limit = " LIMIT 10";
 
-        $schedulequery = $this->db->query("WITH RECURSIVE Iterator AS  ( SELECT 1 AS Iterations UNION ALL SELECT Iterations + 1 FROM Iterator WHERE Iterations < @maxRecursion ) SELECT A.*, Iterator.Iterations as sequence_no,".$schedule_startdatequery." as startdate,".$schedule_enddatequery." as enddate, IFNULL( ( SELECT 'Completed' FROM `form_via_form_main_audits` as adt WHERE DATE(adt.created_at) >= ".$schedule_startdatequery." AND DATE(adt.created_at) <= ".$schedule_enddatequery." AND adt.fvf_schedule_id = A.fvf_schedule_id LIMIT 1),'Pending') as schedule_audit_status FROM form_via_form_schedules AS A RIGHT JOIN Iterator ON Iterator.Iterations <= @maxRecursion WHERE A.deleted_at = '0000-00-00 00:00:00' AND A.module_id = ".$module_id." AND FIND_IN_SET('".$user_id."',A.fvf_schedule_users) HAVING ( startdate <= enddate) ".$having_where." ORDER BY fvf_schedule_id,sequence_no ASC ".$limit."");
+        $schedulequery = $this->db->query("WITH RECURSIVE Iterator AS  ( SELECT 1 AS Iterations UNION ALL SELECT Iterations + 1 FROM Iterator WHERE Iterations < @maxRecursion ) SELECT A.*, Iterator.Iterations as sequence_no,".$schedule_startdatequery." as startdate,".$schedule_enddatequery." as enddate, IFNULL( ( SELECT 'Completed' FROM `form_via_form_main_audits` as adt WHERE DATE(adt.created_at) >= ".$schedule_startdatequery." AND DATE(adt.created_at) <= ".$schedule_enddatequery." AND adt.fvf_schedule_id = A.fvf_schedule_id LIMIT 1),'Pending') as schedule_audit_status FROM form_via_form_schedules AS A RIGHT JOIN Iterator ON Iterator.Iterations <= @maxRecursion WHERE A.deleted_at = '0000-00-00 00:00:00' AND A.module_id = " . (int) $module_id . " AND FIND_IN_SET(" . $this->scheduleSqlText($user_id) . ",A.fvf_schedule_users) HAVING ( startdate <= enddate) ".$having_where." ORDER BY fvf_schedule_id,sequence_no ASC ".$limit."");
         if(!$schedulequery->num_rows() > 0):
             return array();
         endif;
@@ -640,10 +651,10 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("sd.deleted_at","0000-00-00 00:00:00");
         $this->db->where("mf.deleted_at","0000-00-00 00:00:00"); //@kiran@02122024
 
-        $this->db->where("('".$date."' BETWEEN sdinter.startdate AND sdinter.enddate)");
+        $this->db->where("(" . $this->scheduleSqlText($date) . " BETWEEN sdinter.startdate AND sdinter.enddate)", null, false);
 
         //@kiran@02072024 - Bug :- Schedule has expired in 2023, but even after that it is still visible in today's date.
-        $this->db->where("('".$date."' BETWEEN DATE(sd.fvf_schedule_startdate) AND DATE(sd.fvf_schedule_enddate))");
+        $this->db->where("(" . $this->scheduleSqlText($date) . " BETWEEN DATE(sd.fvf_schedule_startdate) AND DATE(sd.fvf_schedule_enddate))", null, false);
         //End
 
         //@kiran@05112025#scheduledayselection - 397874 - A feature for weekly & monthly schedules by which admin will be able to select any particular date withing these intervals. Now this audit will be visible to user on schedule screen on that day only which is selected // If sd.active_days is NULL or empty -> allow (no restriction), else require today's day to be present in active_days
@@ -654,7 +665,7 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->group_end();
         //end@kiran@05112025
 
-        $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
+        $this->db->where("FIND_IN_SET(" . (int) $user_id . ",sdinter.user_id) !=", 0);
 
         $this->applyScheduleOrder('sd');
 
@@ -710,7 +721,9 @@ Class FormViaFormScheduleModel extends CI_Model
         //end@kiran@01072025
 
         if($search_value): 
-            $this->db->having(" ( form_name LIKE '%".$search_value."%' OR area_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' OR sd.fvf_schedule_id LIKE '".$search_value."%' )");
+            $like = $this->scheduleLike($search_value);
+            $prefix = $this->scheduleLike($search_value, true);
+            $this->db->having(" ( form_name LIKE $like OR area_name LIKE $like OR resource_name LIKE $like OR sd.fvf_schedule_id LIKE $prefix )", null, false);
         endif;
         if($filter_status == 1): 
             //$this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");//@kiran@19082025 - line commented
@@ -963,7 +976,9 @@ Class FormViaFormScheduleModel extends CI_Model
         }
         // end
         if($arg['searchValue']){
-            $this->db->having("(fm.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_startdate LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%' OR area_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_id LIKE '%".$arg['searchValue']."%')");
+            $like = $this->scheduleLike($arg['searchValue']);
+            $searchDate = $this->scheduleLike(date('Y-m-d', strtotime($arg['searchValue'])));
+            $this->db->having("(fm.fvf_main_form_name LIKE $like OR fs.fvf_schedule_frequency LIKE $like OR fs.fvf_schedule_startdate LIKE $searchDate OR area_name LIKE $like OR fs.fvf_schedule_id LIKE $like)", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -1179,7 +1194,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
         $this->db->select("id");
         $this->db->where("FIND_IN_SET(".(int) $arg['user_id'].",user_id) !=", 0);
-        $this->db->where("('".$arg['date']."' BETWEEN startdate AND enddate)");
+        $this->db->where("(" . $this->scheduleSqlText($arg['date']) . " BETWEEN startdate AND enddate)", null, false);
         $this->db->where("fvf_schedule_id", $arg['fvf_schedule_id']);
 
         return $this->db->get("form_via_form_schedule_intervals")->row();
@@ -1450,6 +1465,20 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->order_by('CASE WHEN ' . $column . ' IS NULL OR ' . $column . ' = 0 THEN 1 ELSE 0 END', 'ASC', FALSE);
         $this->db->order_by($column, 'ASC');
         $this->db->order_by($alias . '.fvf_schedule_id', 'DESC');
+    }
+
+    private function scheduleSqlText($value)
+    {
+        return $this->db->escape((string) $value);
+    }
+
+    private function scheduleLike($value, $prefixOnly = false)
+    {
+        $value = (string) $value;
+        if ($prefixOnly) {
+            return $this->db->escape($value . '%');
+        }
+        return $this->db->escape('%' . $value . '%');
     }
 
 }
