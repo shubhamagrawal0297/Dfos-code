@@ -20,7 +20,7 @@ Class PartitionModel extends CI_Model
             $this->db->where("shift",$arg['shift']);
         }
         if($arg['searchValue']){
-            $this->db->having("(machine_name LIKE '%".$arg['searchValue']."%' OR shift LIKE '%".$arg['searchValue']."%' OR model_name LIKE '%".$arg['searchValue']."%' OR machine_id LIKE '%".$arg['searchValue']."%' OR model_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR model_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR machine_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR model_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
 
             // echo $arg['searchValue'];exit;
         }
@@ -44,6 +44,12 @@ Class PartitionModel extends CI_Model
         }
 
         return $result;
+    }
+
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
     }
 
 }

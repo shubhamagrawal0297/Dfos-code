@@ -616,7 +616,7 @@ class DigitalTwinModel extends CI_Model {
         $this->db->where("company_id",$arg['company_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($arg['searchValue']){
-            $this->db->having("(sap_name LIKE '%".$arg['searchValue']."%' OR sap_url LIKE '%".$arg['searchValue']."%' OR sap_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(sap_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR sap_url LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR sap_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -645,7 +645,7 @@ class DigitalTwinModel extends CI_Model {
         $this->db->where("company_id",$arg['company_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($arg['searchValue']){
-            $this->db->having("(bot_name LIKE '%".$arg['searchValue']."%' OR bot_url LIKE '%".$arg['searchValue']."%' OR bot_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(bot_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR bot_url LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR bot_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -674,7 +674,7 @@ class DigitalTwinModel extends CI_Model {
         $this->db->where("company_id",$arg['company_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($arg['searchValue']){
-            $this->db->having("(shift_name LIKE '%".$arg['searchValue']."%' OR shift_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(shift_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR shift_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -696,6 +696,12 @@ class DigitalTwinModel extends CI_Model {
 
         $data = $result;
         return $data;
+    }
+
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
     }
 
 }

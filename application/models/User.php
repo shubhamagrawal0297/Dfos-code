@@ -889,7 +889,10 @@ class User extends CI_Model
             }
             $admin_modules = explode(',', $admin_data['user_modules']);
             foreach ($admin_modules as $admin_module) {
-                $this->db->or_where("FIND_IN_SET('$admin_module', user_modules) > 0");
+                $admin_module = (int) $admin_module;
+                if ($admin_module > 0) {
+                    $this->db->or_where('FIND_IN_SET(' . $admin_module . ', user_modules) >', 0);
+                }
             }
             $this->db->group_end();
         }
@@ -911,15 +914,25 @@ class User extends CI_Model
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         //@bhavesh24032025 - module filter
         if ($arg['module'] && !empty($arg['module'])) {
-            $mid = implode(',', $arg['module']);
-            $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('".$mid."', ',', '|'), '),')");
+            $moduleIds = array();
+            foreach ((array) $arg['module'] as $moduleId) {
+                $moduleId = (int) $moduleId;
+                if ($moduleId > 0) {
+                    $moduleIds[] = $moduleId;
+                }
+            }
+            if (count($moduleIds) > 0) {
+                $mid = implode(',', $moduleIds);
+                $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('" . $mid . "', ',', '|'), '),')", null, false);
+            }
         }
         if ($arg['searchValue']) {
             // @maulik@13122024 ## add user_designation and role type for search
             //$this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_modules_name LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%')");
             
             //@bhavesh@24032025 - not passing module search but making it seperate filter for module //@kiran@29032025 - replaced having with where
-            $this->db->where("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%' )");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->where("(user_id LIKE $like OR firstname LIKE $like OR lastname LIKE $like OR email LIKE $like OR employee_id LIKE $like OR user_type LIKE $like OR user_role.role_name LIKE $like OR user_designation LIKE $like OR role_type LIKE $like)", null, false);
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -970,7 +983,17 @@ class User extends CI_Model
         $this->db->select("location_id as resource_id,location_name as resource_name");
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("location_status", 1);
-        $this->db->where("location_id IN (SELECT location_id FROM machine_maps WHERE module_id IN (" . $arg['user_modules'] . ") AND deleted_at = '0000-00-00 00:00:00')");
+        $moduleIds = array();
+        foreach (explode(',', (string) $arg['user_modules']) as $moduleId) {
+            $moduleId = (int) trim($moduleId);
+            if ($moduleId > 0) {
+                $moduleIds[] = $moduleId;
+            }
+        }
+        if (count($moduleIds) === 0) {
+            return array();
+        }
+        $this->db->where("location_id IN (SELECT location_id FROM machine_maps WHERE module_id IN (" . implode(',', $moduleIds) . ") AND deleted_at = '0000-00-00 00:00:00')", null, false);
         $res = $this->db->get('locations');
         if (!$res->num_rows() > 0) {
             return array();
@@ -989,7 +1012,8 @@ class User extends CI_Model
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
 
         if ($arg['searchValue']) {
-            $this->db->having("(firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%')");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->having("(firstname LIKE $like OR lastname LIKE $like OR CONCAT(firstname,' ',lastname) LIKE $like OR email LIKE $like)", null, false);
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);

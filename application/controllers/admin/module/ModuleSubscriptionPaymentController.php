@@ -137,7 +137,8 @@ class ModuleSubscriptionPaymentController extends CI_Controller
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
         if ($arg['searchValue']) {
-            $this->db->having("(utr_number LIKE '%" . $arg['searchValue'] . "%' OR payment_amount LIKE '%" . $arg['searchValue'] . "%' OR payment_date LIKE '%" . $arg['searchValue'] ."%')");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->having("(utr_number LIKE $like OR payment_amount LIKE $like OR payment_date LIKE $like)", null, false);
         }
         $this->db->order_by('id', 'DESC');
         $res = $this->db->get();

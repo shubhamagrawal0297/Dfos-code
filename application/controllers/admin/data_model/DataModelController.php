@@ -72,9 +72,15 @@ class DataModelController extends CI_Controller
             redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
             return;
         }
+        $columnMessage = $this->invalidDataModelColumnMessage($data_tag_column);
+        if ($data_model_id && $columnMessage !== '') {
+            $this->session->set_flashdata('error', $columnMessage);
+            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+            return;
+        }
         if($data_model_id && !empty($data_tag_name)){
 
-            $tbl_name = "data_model_" . $data_model_id;
+            $tbl_name = 'data_model_' . (int) $data_model_id;
             
             foreach ($data_tag_name as $key => $value) {
                 $size = "";
@@ -116,8 +122,14 @@ class DataModelController extends CI_Controller
                     }
                     if(!empty($id[$key]) && $id[$key] > 0){
                         $old_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$id[$key],"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+                        $oldColumn = isset($old_name->data_tag_column) ? (string) $old_name->data_tag_column : '';
+                        if ($this->isValidColumnName($oldColumn) !== 1) {
+                            $this->session->set_flashdata('error', 'Use only letters, numbers, and underscore, starting with a letter.');
+                            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+                            return;
+                        }
                         // For existing columns, we modify them
-                        $changed = $this->runDataModelQuery("ALTER TABLE $tbl_name CHANGE COLUMN  `" . $old_name->data_tag_column . "`  `" . $tbl_col_name . "`  " . $size . " ");
+                        $changed = $this->runDataModelQuery("ALTER TABLE `" . $tbl_name . "` CHANGE COLUMN  `" . $oldColumn . "`  `" . $tbl_col_name . "`  " . $size . " ");
                         if ($changed === false) {
                             $this->session->set_flashdata('error', 'Unable to save the parameter. Please try again.');
                             redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
@@ -531,6 +543,23 @@ class DataModelController extends CI_Controller
     {
         // Must start with a letter, contain only letters, numbers, and underscore
         return preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $name);
+    }
+
+    private function invalidDataModelColumnMessage($columns)
+    {
+        if (!is_array($columns)) {
+            $columns = array($columns);
+        }
+        foreach ($columns as $column) {
+            $column = trim((string) $column);
+            if ($column === '') {
+                continue;
+            }
+            if ($this->isValidColumnName($column) !== 1) {
+                return 'Use only letters, numbers, and underscore, starting with a letter.';
+            }
+        }
+        return '';
     }
 
     //@Nilesh@15102026## - Columns created with every data model table
@@ -1276,17 +1305,22 @@ class DataModelController extends CI_Controller
     }
     public function indexStatusChange(){
         $status = $this->input->post("status");
-        $data_tag_column = $this->input->post("data_tag_column");
-        $data_model_id = $this->input->post("data_model_id");
+        $data_tag_column = trim((string) $this->input->post("data_tag_column"));
+        $data_model_id = (int) $this->input->post("data_model_id");
 
-        $tablename = "data_model_" . $data_model_id;
+        if ($this->isValidColumnName($data_tag_column) !== 1) {
+            echo json_encode('Column name is not valid.');
+            return;
+        }
+
+        $tablename = 'data_model_' . $data_model_id;
         if($this->db->table_exists($tablename)){
-            $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE '" . $data_tag_column . "' ");
+            $rCheck = $this->db->query('SHOW COLUMNS FROM `' . $tablename . '` LIKE ' . $this->db->escape($data_tag_column));
             // echo $this->db->last_query();exit;
             if ($rCheck->num_rows() > 0) {
-                $index_name = "idx_" . $data_tag_column;
+                $index_name = 'idx_' . $data_tag_column;
                 if($status == 1){
-                    $this->db->query("CREATE INDEX ".$index_name." ON ".$tablename."(".$data_tag_column.")");
+                    $this->db->query('CREATE INDEX `' . $index_name . '` ON `' . $tablename . '` (`' . $data_tag_column . '`)');
                     echo json_encode("Index created successfully on " . $data_tag_column);
                 }else{
                     $indexExists = $this->db->query("SHOW INDEX FROM `{$tablename}` WHERE Key_name = " . $this->db->escape($index_name));

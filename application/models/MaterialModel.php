@@ -697,19 +697,20 @@ class MaterialModel extends CI_Model {
 
         // Apply search filter if provided
         if ($arg['searchValue']) {
-            $this->db->having("(ms.material_sub_sku_code LIKE '%" . $arg['searchValue'] . "%' 
-                OR ms.material_sub_sku LIKE '%" . $arg['searchValue'] . "%' 
-                OR mt.material_sku_code LIKE '%" . $arg['searchValue'] . "%' 
-                OR md.material_id LIKE '%" . $arg['searchValue'] . "%' 
-                OR mt.material_type LIKE '%" . $arg['searchValue'] . "%'
-                OR mt.material_unit LIKE '%" . $arg['searchValue'] . "%'
-                OR ms.material_sub_sku_unit LIKE '%" . $arg['searchValue'] . "%'
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->having("(ms.material_sub_sku_code LIKE $like 
+                OR ms.material_sub_sku LIKE $like 
+                OR mt.material_sku_code LIKE $like 
+                OR md.material_id LIKE $like 
+                OR mt.material_type LIKE $like
+                OR mt.material_unit LIKE $like
+                OR ms.material_sub_sku_unit LIKE $like
                 OR (CASE 
                     WHEN ms.material_sub_sku_type = '1' THEN 'RM' 
                     WHEN ms.material_sub_sku_type = '2' THEN 'PM' 
                     ELSE '' 
-                END) LIKE '%" . $arg['searchValue'] . "%'
-            )");
+                END) LIKE $like
+            )", null, false);
         }
 
         // Apply pagination if needed

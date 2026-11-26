@@ -9,13 +9,16 @@ Class ThingsConnectReportModel extends CI_Model
 	public function get_shift_wise_downtime_data($arg){
 		$wh = "";
         if(!empty($arg['shift_id'])){
-            $wh = " AND sf.shift_id = ".$arg['shift_id']." ";
+            $wh = " AND sf.shift_id = ".(int) $arg['shift_id']." ";
         }
-        $fromdate = $arg['fromdate'] ?? '';
-        $location_id = $arg['location_id'] ?? 0;
-        $tag_id = $arg['tag_id'] ?? 0;
-        $company_id = $arg['company_id'] ?? 0;
-        $tablename = $arg["tablename"] ?? "";
+        $fromdate = $this->db->escape_str((string) ($arg['fromdate'] ?? ''));
+        $location_id = (int) ($arg['location_id'] ?? 0);
+        $tag_id = (int) ($arg['tag_id'] ?? 0);
+        $company_id = (int) ($arg['company_id'] ?? 0);
+        $tablename = $this->reportTableName($arg["tablename"] ?? "");
+        if ($tablename === '') {
+            return array();
+        }
        
         $res = $this->db->query("SELECT q.hour_id,q.shift_id,q.shift_name,q.hour_start_time,q.hour_end_time,q.starttime,q.endtime,q.npa_time,(ceil(TIMESTAMPDIFF(SECOND, q.starttime, q.endtime) / 60) - q.npa_time) as available_minutes,tp.model_id,tp.id AS production_id,tp.ict_frequency,(SELECT COUNT(t1.tag".$tag_id.") FROM ".$tablename." t1 WHERE t1.tag".$tag_id." = 1 AND (t1.created_at BETWEEN q.starttime AND q.endtime)) AS uptime,(SELECT COUNT(t1.tag".$tag_id.") FROM ".$tablename." t1 WHERE t1.tag".$tag_id." = 0 AND (t1.created_at BETWEEN q.starttime AND q.endtime)) AS downtime FROM (SELECT sh.id AS hour_id,sf.shift_id,sf.shift_name,sh.npa_time,sh.hour_start_time,sh.hour_end_time,(CASE WHEN (SELECT HOUR(start_time) AS start_hour FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC LIMIT 1) > HOUR(sh.hour_start_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_start_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_start_time) END) AS starttime,(CASE WHEN (SELECT HOUR(st.hour_end_time) AS start_hour FROM tbl_shift_hours AS st WHERE st.shift_id IN(SELECT shift_id FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC) AND st.deleted_at = '0000-00-00 00:00:00' ORDER BY st.id ASC LIMIT 1) > HOUR(sh.hour_end_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_end_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_end_time) END) AS endtime FROM tbl_shift AS sf JOIN tbl_shift_hours AS sh ON sh.shift_id = sf.shift_id WHERE sf.company_id = ".$company_id." ".$wh." AND sf.deleted_at = '0000-00-00 00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' ORDER BY sf.shift_id ASC ) AS q LEFT JOIN tbl_production_planning_data AS tp ON (tp.resource_id = ".$location_id." AND DATE(tp.report_date) = '".$fromdate."' AND tp.starttime_working >= q.starttime AND tp.endtime_working <= q.endtime)");
 
@@ -26,13 +29,17 @@ Class ThingsConnectReportModel extends CI_Model
 
         $wh = "";
         if(!empty($arg['shift_id'])){
-            $wh = " AND sf.shift_id = ".$arg['shift_id']." ";
+            $wh = " AND sf.shift_id = ".(int) $arg['shift_id']." ";
         }
-        $fromdate = $arg['fromdate'] ?? '';
-        $location_id = $arg['location_id'] ?? 0;
-        $tag_id = !empty($arg['tag_id']) ? 'tag'.$arg['tag_id'] : "";
-        $company_id = $arg['company_id'] ?? 0;
-        $tablename = $arg["tablename"] ?? "";
+        $fromdate = $this->db->escape_str((string) ($arg['fromdate'] ?? ''));
+        $location_id = (int) ($arg['location_id'] ?? 0);
+        $tagNumber = (int) ($arg['tag_id'] ?? 0);
+        $tag_id = $tagNumber > 0 ? 'tag' . $tagNumber : '';
+        $company_id = (int) ($arg['company_id'] ?? 0);
+        $tablename = $this->reportTableName($arg["tablename"] ?? "");
+        if ($tablename === '') {
+            return array();
+        }
 
         $res = $this->db->query("SELECT q.hour_id,q.shift_id,q.shift_name,q.hour_start_time,q.hour_end_time,q.starttime,q.endtime,q.npa_time,(ceil(TIMESTAMPDIFF(SECOND, q.starttime, q.endtime) / 60) - q.npa_time) as available_minutes,tp.model_id,tp.id AS production_id,(CASE WHEN tp.ict_frequency IS NOT NULL AND tp.ict_frequency > 0 THEN tp.ict_frequency ELSE 1 END) AS ict_frequency FROM (SELECT sh.id AS hour_id,sf.shift_id,sf.shift_name,sh.npa_time,sh.hour_start_time,sh.hour_end_time,(CASE WHEN (SELECT HOUR(start_time) AS start_hour FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC LIMIT 1) > HOUR(sh.hour_start_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_start_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_start_time) END) AS starttime,(CASE WHEN (SELECT HOUR(st.hour_end_time) AS start_hour FROM tbl_shift_hours AS st WHERE st.shift_id IN(SELECT shift_id FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC) AND st.deleted_at = '0000-00-00 00:00:00' ORDER BY st.id ASC LIMIT 1) > HOUR(sh.hour_end_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_end_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_end_time) END) AS endtime FROM tbl_shift AS sf JOIN tbl_shift_hours AS sh ON sh.shift_id = sf.shift_id WHERE sf.company_id = ".$company_id." ".$wh." AND sf.deleted_at = '0000-00-00 00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' ORDER BY sf.shift_id ASC ) AS q LEFT JOIN tbl_production_planning_data AS tp ON (tp.resource_id = '".$location_id."' AND DATE(tp.report_date) = '".$fromdate."' AND tp.starttime_working >= q.starttime AND tp.endtime_working <= q.endtime) ORDER BY q.hour_id ASC");
 
@@ -96,7 +103,7 @@ Class ThingsConnectReportModel extends CI_Model
             $this->db->where("p.shift", $arg['shift']);
         }
         if($arg['searchValue']){
-            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -199,7 +206,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -285,7 +292,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -363,7 +370,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -414,7 +421,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -499,7 +506,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
 
         if($arg['searchValue']){
-            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR l.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -591,7 +598,7 @@ Class ThingsConnectReportModel extends CI_Model
         $this->db->where("l.planning_required_status",'1');
 
         if($arg['searchValue']){
-            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR l.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -753,7 +760,7 @@ Class ThingsConnectReportModel extends CI_Model
         // end
 
         if($arg['searchValue']){
-            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -869,7 +876,7 @@ Class ThingsConnectReportModel extends CI_Model
         $this->db->having("(hour_minutes > 0)");
 
         if($arg['searchValue']){
-            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -890,7 +897,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -957,7 +964,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1018,7 +1025,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1086,7 +1093,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1132,7 +1139,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1223,7 +1230,7 @@ Class ThingsConnectReportModel extends CI_Model
     
         // Apply search filter if applicable
         if (!empty($arg['searchValue'])) {
-            $this->db->having("(p.shift LIKE '%{$arg['searchValue']}%' OR p.machine_name LIKE '%{$arg['searchValue']}%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
     
         // Apply pagination if needed
@@ -2930,5 +2937,20 @@ SQL;
         }
         return $data;
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
+    private function reportTableName($name)
+    {
+        $name = (string) $name;
+        if (preg_match('/^[A-Za-z0-9_]+$/', $name) !== 1 || !$this->db->table_exists($name)) {
+            return '';
+        }
+        return $name;
+    }
+
 }
 ?>
