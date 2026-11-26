@@ -1423,7 +1423,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
         }
     }
     ?>
-    <div class="pqcs-page-head">
+    <div class="pqcs-page-head pt-3 px-3">
         <div class="pqcs-page-head__title">
             <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
             <?php if ($pqcsPartNumber !== '' && $pqcsPartName !== '') { ?>

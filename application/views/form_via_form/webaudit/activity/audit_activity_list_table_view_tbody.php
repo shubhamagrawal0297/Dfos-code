@@ -53,28 +53,28 @@
                         <?php if(isset($dynamic_labels->submission_duration_list)): ?>
                             <div class="tbl-meta-item">
                                 <span class="meta-label"><?=$dynamic_labels->submission_duration_list?></span>
-                                <span class="meta-value mono"><?=$data->audit_duration?></span>
+                                <span class="meta-value mono"><?=$data->audit_duration ?? 'N/A'?></span>
                             </div>
                         <?php endif; ?>
 
                         <?php if(isset($dynamic_labels->proxy_date_list)): ?>
                             <div class="tbl-meta-item">
                                 <span class="meta-label"><?=$dynamic_labels->proxy_date_list?></span>
-                                <span class="meta-value"><?=$data->proxyDate?></span>
+                                <span class="meta-value"><?=$data->proxyDate ?? 'N/A'?></span>
                             </div>
                         <?php endif; ?>
 
                         <?php if(isset($dynamic_labels->tag_serial_id_list) && isset($data->tag_serial_id) && $data->tag_serial_id): ?>
                             <div class="tbl-meta-item">
                                 <span class="meta-label"><?=$dynamic_labels->tag_serial_id_list?></span>
-                                <span class="meta-value"><?=$data->tag_serial_id?></span>
+                                <span class="meta-value"><?=$data->tag_serial_id ?? 'N/A'?></span>
                             </div>
                         <?php endif; ?>
 
                         <?php if($data->resource_label && $data->resource_name): ?>
                             <div class="tbl-meta-item">
                                 <span class="meta-label"><?=$data->resource_label?></span>
-                                <span class="meta-value"><?=$data->resource_name?></span>
+                                <span class="meta-value"><?=$data->resource_name ?? 'N/A'?></span>
                             </div>
                         <?php endif; ?>
                     </div>
