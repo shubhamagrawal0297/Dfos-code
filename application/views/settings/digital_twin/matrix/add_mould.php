@@ -54,6 +54,23 @@ $this->load->view("layout/header");
 	#sample_2 .form-control.error {
 		border-color: #f4516c !important;
 	}
+	/* Listing grid fills the card. table-responsive display:block kept columns content-sized and left a gap after Status. */
+	#sample_1_wrapper {
+		width: 100%;
+		max-width: 100%;
+	}
+	#sample_1.table-responsive {
+		display: table !important;
+		width: 100% !important;
+		max-width: 100%;
+		table-layout: auto;
+		overflow: visible;
+	}
+	#sample_1.table-responsive th,
+	#sample_1.table-responsive td {
+		white-space: normal;
+		vertical-align: middle;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -245,6 +262,7 @@ $this->load->view("layout/header");
     $('#sample_1').dataTable({
 		"bSort":false,
         "ordering": false,
+        "autoWidth": false,
         order: [],
         dom: 'fBrtlip',
         buttons: [

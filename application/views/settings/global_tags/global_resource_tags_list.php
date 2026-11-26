@@ -161,7 +161,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         <td><?=$module_data ? $module_data->module_name : "";?></td>
                         <td>
                             <a href="<?=site_url();?>admin/global/resource/tag/list?global_tag_id=<?=$value->global_tag_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                            <a href="<?=site_url();?>admin/global/resource/tag/delete/<?=$value->global_tag_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                            <a class="dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?=site_url();?>admin/global/resource/tag/delete/<?=$value->global_tag_id;?>"><i class="fa fa-trash-o deleteIcon"></i></a>
                         </td>
                     </tr>
                     <?php
@@ -176,6 +176,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 </div>
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/kendoui/KendoDatatableJsCss");?>
 <?php $this->load->view("layout/kendoui/KendoDatatableIntialize");?>
 

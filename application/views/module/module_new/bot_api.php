@@ -65,7 +65,7 @@ $nameLabel = "BOT";
     /* end */
 </style>
 <div class="m-content">
-
+    <?php $this->load->view("layout/flash_messages"); ?>
 
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
@@ -80,7 +80,6 @@ $nameLabel = "BOT";
                 </div>
             </div>
         </div>
-        <?php $this->load->view("layout/flash_messages"); ?>
 
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot-api/store" id="module_url_forms" enctype="multipart/form-data" autocomplete="off">
@@ -240,7 +239,7 @@ $nameLabel = "BOT";
                                         <a class="dropdown-item" href="<?= site_url(); ?>admin/bot-api/add?modules_url_id=<?= $data->modules_url_id ?>">
                                             <img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="Edit"> Edit
                                         </a>
-                                        <a class="dropdown-item" href="<?= site_url(); ?>admin/bot-api/delete/<?= $data->modules_url_id ?>" onclick="return confirm('Are you sure want to delete?')">
+                                        <a class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url(); ?>admin/bot-api/delete/<?= $data->modules_url_id ?>">
                                             <img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" class="deleteIcon ml-0"> Delete
                                         </a>
                                     </div>
@@ -257,6 +256,7 @@ $nameLabel = "BOT";
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <!-- @Nilesh@28012026#responsive ui design for mobile screen -->

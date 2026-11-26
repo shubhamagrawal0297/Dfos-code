@@ -13,6 +13,7 @@ $this->load->view("layout/header");
     }
 </style>
 <div class="m-content">
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
@@ -24,7 +25,6 @@ $this->load->view("layout/header");
 				</div>
             </div>
         </div>
-		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/model/insert/csv" id="userInsert" novalidate enctype="multipart/form-data">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">

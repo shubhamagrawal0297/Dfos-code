@@ -837,12 +837,26 @@ class DataApiController extends CI_Controller
                 }
             ";
 
-            // Trigger bot if bot URL is provided
+            // Trigger bot if bot URL is provided. Credentials are read when the API runs.
             if(!empty($botUrl)) {
-                $botEngineCreds = $this->getBotEngineCredentials();
                 $botTrigger = "
-                    \$apiUser = " . var_export($botEngineCreds['username'], true) . ";
-                    \$apiPass = " . var_export($botEngineCreds['password'], true) . ";
+                    \$this->ci->load->library('integrations');
+                    \$botEngineCreds = \$this->ci->integrations->botEngine();
+                    \$apiUser = (isset(\$botEngineCreds['username']) && is_string(\$botEngineCreds['username'])) ? \$botEngineCreds['username'] : '';
+                    \$apiPass = (isset(\$botEngineCreds['password']) && is_string(\$botEngineCreds['password'])) ? \$botEngineCreds['password'] : '';
+
+                    if (\$apiUser === '' || \$apiPass === '') {
+                        log_message('error', 'Bot engine credentials are not configured.');
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Failed to trigger bot: bot engine credentials are not configured.',
+                            'error' => 'Bot engine credentials are not configured.',
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
 
                     \$ch = curl_init('{$botUrl}');
                     curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
