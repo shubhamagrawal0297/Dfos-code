@@ -402,7 +402,8 @@ $this->load->view("layout/header");
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));
 
     $("#line_ids").select2({
-        closeOnSelect: false
+        closeOnSelect: false,
+        placeholder:"Select Line"
     })
     .on('select2:selecting', e => $(e.currentTarget).data('scrolltop', $('.select2-results__options').scrollTop()))
     .on('select2:select', e => $('.select2-results__options').scrollTop($(e.currentTarget).data('scrolltop')));

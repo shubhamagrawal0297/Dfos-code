@@ -712,6 +712,19 @@
 		return true;
 	}
 
+	function highlightScheduleSidebar(path) {
+		var $link = $('.fvfschedule-menu > a.m-menu__link').first();
+		if (!$link.length) {
+			return false;
+		}
+		var linkPath = sidebarMenuPath($link.attr('href'));
+		if (!sidebarPathMatches(path, linkPath)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvfschedule-menu');
+		return true;
+	}
+
 	function highlightActiveSubmenuParents() {
 		$('.m-menu__nav > .m-menu__item').each(function () {
 			var $item = $(this);
@@ -805,6 +818,7 @@
 		highlightWorkflowSidebar(sidebarPath);
 		highlightDigitalTwinSidebar(sidebarPath);
 		highlightTaskToMeSidebar(sidebarPath);
+		highlightScheduleSidebar(sidebarPath);
 		highlightActiveSubmenuParents();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
