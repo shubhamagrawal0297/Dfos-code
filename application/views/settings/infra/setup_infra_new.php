@@ -141,12 +141,36 @@ if($user_role == 2){
     .modal-lg {
         max-width: 500px;
     }
+    .m-content > .m-portlet > .m-portlet__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: auto;
+        min-height: 5.1rem;
+    }
+    .m-content > .m-portlet > .m-portlet__head .m-portlet__head-caption {
+        display: flex;
+        align-items: center;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .m-content > .m-portlet > .m-portlet__head .m-portlet__head-title {
+        float: none;
+        display: block;
+        height: auto;
+    }
+    .m-content > .m-portlet > .m-portlet__head .m-portlet__head-text {
+        width: auto;
+    }
     .add-site-icon:hover{
         cursor: pointer;
     }
     button.add-site-icon {
-        position: absolute;
-        right: 40px;
+        position: static;
+        right: auto;
+        margin: 0;
+        flex: 0 0 auto;
         z-index: 1;
         height: 38px;
         padding: 0 16px;
@@ -189,6 +213,14 @@ if($user_role == 2){
         z-index: 1070;
     }
     @media (max-width: 991px) {
+        .m-content > .m-portlet > .m-portlet__head {
+            flex-wrap: wrap;
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+        button.add-site-icon {
+            margin-left: auto;
+        }
         #com_border .m-accordion__item-head {
             display: flex;
             align-items: center;

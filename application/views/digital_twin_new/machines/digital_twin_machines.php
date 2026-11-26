@@ -231,6 +231,14 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         position: relative;
     }
     body > .dropdown-menu.machine-row-menu {
+        position: fixed !important;
+        right: auto !important;
+        bottom: auto !important;
+        float: none !important;
+        transform: none !important;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        overscroll-behavior: contain;
         z-index: 1070;
     }
     #sample_1_wrapper .machine-toolbar .dataTables_filter input {
@@ -1367,33 +1375,157 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         $(".select2-search__field").css("padding-left", 10 + "px");
     });
 
-    function findMachineActionMenu(dropdownEl) {
-        var nested = dropdownEl.querySelector('.dropdown-menu');
-        var menus;
-        var index;
-        var parent;
+    var machineMenuGuardUntil = 0;
 
-        if (nested) {
-            return nested;
+    function machineMenuOwner(menu) {
+        var parent = $(menu).data('parent');
+        if (!parent) {
+            return null;
         }
-        menus = document.body.children;
-        for (index = 0; index < menus.length; index++) {
-            if (!menus[index].classList || !menus[index].classList.contains('dropdown-menu')) {
-                continue;
-            }
-            parent = $(menus[index]).data('parent');
-            if (parent && parent[0] === dropdownEl) {
-                return menus[index];
-            }
+        if (parent.jquery) {
+            return parent[0] || null;
+        }
+        if (parent.nodeType === 1) {
+            return parent;
         }
         return null;
     }
 
+    function isMachineActionMenu(menu) {
+        return !!(menu.querySelector && menu.querySelector('.editMachineBtn'));
+    }
+
+    function rowMachineId(dropdownEl) {
+        var row = dropdownEl.closest('tr');
+        var box = row ? row.querySelector('.rowCheckbox') : null;
+        return box ? box.getAttribute('rel') || '' : '';
+    }
+
+    function menuMachineId(menu) {
+        var link = menu.querySelector('.editMachineBtn');
+        return link ? link.getAttribute('rel') || '' : '';
+    }
+
+    function removeMachineMenuNode(menu) {
+        if (menu && menu.parentNode) {
+            menu.parentNode.removeChild(menu);
+        }
+    }
+
+    // A redraw can leave the previous row menu on the body. Drop it so the first machine does not keep those actions.
+    function removeStaleMachineMenus(keepMenu) {
+        var nodes = document.body.children;
+        var index;
+        var menu;
+        var owner;
+        var nested;
+        for (index = nodes.length - 1; index >= 0; index--) {
+            menu = nodes[index];
+            if (!menu.classList || !menu.classList.contains('dropdown-menu') || menu === keepMenu || !isMachineActionMenu(menu)) {
+                continue;
+            }
+            owner = machineMenuOwner(menu);
+            if (!owner || !document.documentElement.contains(owner)) {
+                removeMachineMenuNode(menu);
+                continue;
+            }
+            nested = owner.querySelector('.dropdown-menu');
+            if (nested && nested !== menu) {
+                removeMachineMenuNode(menu);
+            }
+        }
+    }
+
+    function removeOtherMenusForMachine(dropdownEl, machineId, keepMenu) {
+        var nodes = document.body.children;
+        var index;
+        var menu;
+        var owner;
+        for (index = nodes.length - 1; index >= 0; index--) {
+            menu = nodes[index];
+            if (!menu.classList || !menu.classList.contains('dropdown-menu') || menu === keepMenu || !isMachineActionMenu(menu)) {
+                continue;
+            }
+            owner = machineMenuOwner(menu);
+            if (owner === dropdownEl || (machineId !== '' && menuMachineId(menu) === machineId)) {
+                removeMachineMenuNode(menu);
+            }
+        }
+    }
+
+    function findMachineActionMenu(dropdownEl) {
+        var nested = dropdownEl.querySelector('.dropdown-menu');
+        var machineId = rowMachineId(dropdownEl);
+        var nodes;
+        var index;
+        var menu;
+        var owner;
+        var found = null;
+
+        if (nested) {
+            removeOtherMenusForMachine(dropdownEl, machineId, nested);
+            return nested;
+        }
+        nodes = document.body.children;
+        for (index = nodes.length - 1; index >= 0; index--) {
+            menu = nodes[index];
+            if (!menu.classList || !menu.classList.contains('dropdown-menu') || !isMachineActionMenu(menu)) {
+                continue;
+            }
+            owner = machineMenuOwner(menu);
+            if (owner === dropdownEl || (machineId !== '' && menuMachineId(menu) === machineId)) {
+                found = menu;
+                break;
+            }
+        }
+        if (found) {
+            removeOtherMenusForMachine(dropdownEl, machineId, found);
+        }
+        return found;
+    }
+
+    function hideMachineActionMenu(menu) {
+        menu.classList.remove('show');
+        menu.style.setProperty('display', 'none', 'important');
+    }
+
+    function machineMenuIsBeside(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var menuRect = menu.getBoundingClientRect();
+        if (window.getComputedStyle(menu).display === 'none' || menuRect.height < 1) {
+            return false;
+        }
+        return Math.abs(menuRect.right - rect.right) < 30
+            && (Math.abs(menuRect.top - (rect.bottom + 4)) < 28 || Math.abs(menuRect.bottom - (rect.top - 4)) < 28);
+    }
+
+    function bindMachineMenuScroll(menu) {
+        if (menu.getAttribute('data-machine-scroll-bound') === '1') {
+            return;
+        }
+        menu.setAttribute('data-machine-scroll-bound', '1');
+        menu.addEventListener('wheel', function (event) {
+            var maxScroll = menu.scrollHeight - menu.clientHeight;
+            var next;
+            if (maxScroll <= 0) {
+                event.preventDefault();
+                return;
+            }
+            next = menu.scrollTop + event.deltaY;
+            if (next < 0) {
+                next = 0;
+            } else if (next > maxScroll) {
+                next = maxScroll;
+            }
+            menu.scrollTop = next;
+            event.preventDefault();
+        }, { passive: false });
+    }
+
     function placeMachineActionMenu(toggle, menu) {
         var rect = toggle.getBoundingClientRect();
-        var table = document.getElementById('sample_1');
-        var tableLeft = table ? table.getBoundingClientRect().left : 8;
         var margin = 8;
+        var headerClearance = 88;
         var menuWidth;
         var menuHeight;
         var left;
@@ -1402,11 +1534,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         var spaceAbove;
         var available;
 
-        menu.style.display = 'block';
-        menu.style.position = 'fixed';
-        menu.style.right = 'auto';
-        menu.style.bottom = 'auto';
-        menu.style.transform = 'none';
+        menu.style.setProperty('position', 'fixed', 'important');
+        menu.style.setProperty('right', 'auto', 'important');
+        menu.style.setProperty('bottom', 'auto', 'important');
+        menu.style.setProperty('float', 'none', 'important');
+        menu.style.setProperty('transform', 'none', 'important');
+        menu.style.setProperty('width', 'max-content', 'important');
+        menu.style.setProperty('display', 'block', 'important');
         menu.style.margin = '0';
         menu.style.zIndex = '1070';
         menu.style.maxHeight = 'none';
@@ -1415,21 +1549,21 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         menuWidth = menu.offsetWidth;
         menuHeight = menu.offsetHeight;
         left = rect.right - menuWidth;
-        if (left < Math.max(margin, tableLeft)) {
-            left = rect.left;
+        if (left < margin) {
+            left = margin;
         }
-        if (left + menuWidth > window.innerWidth - margin) {
-            left = Math.max(margin, window.innerWidth - menuWidth - margin);
+        if (left + menuWidth > document.documentElement.clientWidth - margin) {
+            left = Math.max(margin, document.documentElement.clientWidth - menuWidth - margin);
         }
 
         spaceBelow = window.innerHeight - rect.bottom - margin;
-        spaceAbove = rect.top - margin;
+        spaceAbove = rect.top - headerClearance;
         top = rect.bottom + 4;
         if (menuHeight > spaceBelow && spaceAbove > spaceBelow) {
             top = rect.top - menuHeight - 4;
         }
-        if (top < margin) {
-            top = margin;
+        if (top < headerClearance) {
+            top = headerClearance;
         }
         available = window.innerHeight - top - margin;
         if (available < menuHeight) {
@@ -1438,15 +1572,34 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         }
         menu.style.left = left + 'px';
         menu.style.top = top + 'px';
+        menu.style.overscrollBehavior = 'contain';
+        bindMachineMenuScroll(menu);
+        machineMenuGuardUntil = Date.now() + 200;
     }
+
+    $('#sample_1').on('draw.dt', function () {
+        removeStaleMachineMenus(null);
+    });
+
+    window.addEventListener('scroll', function () {
+        var menus;
+        var index;
+        if (Date.now() < machineMenuGuardUntil || document.querySelector('.dropdown-menu.machine-row-menu:hover')) {
+            return;
+        }
+        menus = document.querySelectorAll('.dropdown-menu.machine-row-menu');
+        for (index = 0; index < menus.length; index++) {
+            hideMachineActionMenu(menus[index]);
+        }
+    }, true);
 
     // The shared dropdown placer pins a tall first-row menu to the top of the page, which hides that machine's actions.
     document.addEventListener('click', function (e) {
         var toggle;
         var dropdownEl;
         var menu;
-        var $menu;
-        var isOpen;
+        var others;
+        var index;
 
         if (!e.target || typeof e.target.closest !== 'function') {
             return;
@@ -1470,11 +1623,20 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             $(menu).detach().appendTo(document.body).data('parent', $(dropdownEl));
         }
         menu.classList.add('machine-row-menu');
-        $menu = $(menu);
-        isOpen = $menu.is(':visible');
-        $('.dropdown-menu').not($menu).hide().removeClass('show');
-        if (isOpen) {
-            $menu.hide().removeClass('show');
+        others = document.body.querySelectorAll('.dropdown-menu');
+        for (index = 0; index < others.length; index++) {
+            if (others[index] === menu) {
+                continue;
+            }
+            if (others[index].classList.contains('machine-row-menu')) {
+                hideMachineActionMenu(others[index]);
+                continue;
+            }
+            others[index].classList.remove('show');
+            others[index].style.display = 'none';
+        }
+        if (machineMenuIsBeside(toggle, menu)) {
+            hideMachineActionMenu(menu);
             return;
         }
         placeMachineActionMenu(toggle, menu);
