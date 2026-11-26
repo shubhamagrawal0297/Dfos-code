@@ -1205,6 +1205,52 @@ if (!function_exists('append_dashboard_auth_token')) {
     }
 }
 
+if (!function_exists('dfos_dashboard_auth_token')) {
+    function dfos_dashboard_auth_token($userId = null)
+    {
+        $CI =& get_instance();
+        if ($userId === null || $userId === '') {
+            $sessionUser = $CI->session->userdata('is_user_logged_in');
+            if (is_array($sessionUser) && isset($sessionUser['USER_ID']) && $sessionUser['USER_ID'] !== '') {
+                $userId = $sessionUser['USER_ID'];
+            }
+        }
+        if ($userId === null || $userId === '') {
+            return '';
+        }
+        $token = $CI->AuditDashModel->getUserAuthToken($userId);
+        if (!is_string($token)) {
+            return '';
+        }
+        return trim($token);
+    }
+}
+
+if (!function_exists('is_vish_bi_report_url')) {
+    function is_vish_bi_report_url($reporturl)
+    {
+        $parts = parse_url((string) $reporturl);
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = isset($parts['scheme']) ? strtolower((string) $parts['scheme']) : '';
+        $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+        $path = isset($parts['path']) ? (string) $parts['path'] : '';
+        return $scheme === 'https' && $host === 'ai.dfos.co' && strpos($path, '/vish-bi/') === 0;
+    }
+}
+
+if (!function_exists('bold_report_view_url')) {
+    function bold_report_view_url($reportUrl, $userId = null)
+    {
+        $reportUrl = (string) $reportUrl;
+        if (is_vish_bi_report_url($reportUrl)) {
+            $reportUrl = append_dashboard_auth_token($reportUrl, dfos_dashboard_auth_token($userId));
+        }
+        return site_url() . 'admin/bold-report/view?reporturl=' . urlencode($reportUrl);
+    }
+}
+
 if (!function_exists('browser_tab_page_name')) {
     function browser_tab_page_name()
     {
