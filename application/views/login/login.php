@@ -44,7 +44,7 @@ $login_logo = $logo_data['login_logo'];
 					</div>
 				<?php endif; ?>
 				<div class="login-signin-view" id="signinView">
-					<h2 class="login-welcome-title">Welcome back</h2>
+					<h2 class="login-welcome-title">Welcome back </h2>
 					<p class="login-welcome-subtitle">Sign in to your Df-OS account.</p>
 
 					<div class="login-flash-wrap">

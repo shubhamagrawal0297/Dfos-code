@@ -958,6 +958,7 @@ class DataModelController extends CI_Controller
             'limit' => $limit,
             'offset' => $offset,
             'search' => $search,
+            'multi_print' => $this->isDataModelMultiPrintEnabled($data_model) ? 1 : 0,
         ]);
 
     }
@@ -986,6 +987,7 @@ class DataModelController extends CI_Controller
             'columns_list' => $listData['columns_list'],
             'data_model_id' => $data_model_id,
             'assignee_delete' => $listData['assignee_delete'],
+            'multi_print' => $this->isDataModelMultiPrintEnabled($data_model_id) ? 1 : 0,
         ], true);
 
         echo json_encode([
@@ -1906,5 +1908,197 @@ class DataModelController extends CI_Controller
             'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
         ];
+    }
+
+    //@bhavesh@03112026 - One sticker payload per selected row, same fields as the detail modal print
+    public function multiPrintChange()
+    {
+        $data_model_id = (int) $this->input->post('data_model_id');
+        $status = ((int) $this->input->post('multi_print') === 1) ? 1 : 0;
+        if ($data_model_id < 1 || !$this->db->field_exists('multi_print', 'data_model')) {
+            echo json_encode(['status' => 'error', 'message' => 'Multi print is not available.']);
+            return;
+        }
+        $model = $this->db->select('data_model_id')
+            ->from('data_model')
+            ->where('data_model_id', $data_model_id)
+            ->where('company_id', $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        if (!$model) {
+            echo json_encode(['status' => 'error', 'message' => 'Data model not found.']);
+            return;
+        }
+        $this->db->where('data_model_id', $data_model_id)
+            ->update('data_model', array('multi_print' => $status, 'updated_at' => CURRENT_DATETIME));
+        echo json_encode(['status' => 'success']);
+    }
+
+    public function dataModelPrintLabels()
+    {
+        $data_model_id = (int) $this->input->get('data_model_id');
+        if (!$this->isDataModelMultiPrintEnabled($data_model_id)) {
+            echo json_encode(['status' => 'error', 'message' => 'Multi print is not enabled for this data model.']);
+            return;
+        }
+        $payload = $this->dataModelStickerLabels($data_model_id, $this->input->get('ids'));
+        if ($payload === null) {
+            echo json_encode(['status' => 'error', 'message' => 'Select at least one row to print.']);
+            return;
+        }
+        echo json_encode($payload);
+    }
+
+    private function isDataModelMultiPrintEnabled($dataModel)
+    {
+        if (is_object($dataModel)) {
+            return isset($dataModel->multi_print) && (int) $dataModel->multi_print === 1;
+        }
+        $data_model_id = (int) $dataModel;
+        if ($data_model_id < 1 || !$this->db->field_exists('multi_print', 'data_model')) {
+            return false;
+        }
+        $row = $this->db->select('multi_print')
+            ->from('data_model')
+            ->where('data_model_id', $data_model_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        return $row && (int) $row->multi_print === 1;
+    }
+
+    private function dataModelStickerLabels($data_model_id, $idsRaw)
+    {
+        $ids = $this->dataModelPrintIds($idsRaw);
+        if ($data_model_id < 1 || $ids === []) {
+            return null;
+        }
+        $table = 'data_model_' . $data_model_id;
+        if (!$this->db->table_exists($table)) {
+            return ['status' => 'error', 'message' => 'Data model table not found.'];
+        }
+        $rows = $this->db->where_in('id', $ids)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get($table)
+            ->result();
+        $byId = [];
+        foreach ($rows as $row) {
+            $byId[(int) $row->id] = $row;
+        }
+        return $this->dataModelStickerLabelList($ids, $byId, $this->dataModelQrColumns($data_model_id));
+    }
+
+    private function dataModelStickerLabelList(array $ids, array $byId, array $qrColumns)
+    {
+        $labels = [];
+        $skipped = 0;
+        foreach ($ids as $id) {
+            if (!isset($byId[$id])) {
+                $skipped++;
+                continue;
+            }
+            $label = $this->dataModelStickerPayload($byId[$id], $qrColumns);
+            if ($label['qrString'] === '') {
+                $skipped++;
+                continue;
+            }
+            $labels[] = $label;
+        }
+        return ['status' => 'success', 'labels' => $labels, 'skipped' => $skipped];
+    }
+
+    private function dataModelPrintIds($idsRaw)
+    {
+        $parts = is_array($idsRaw) ? $idsRaw : explode(',', (string) $idsRaw);
+        $ids = [];
+        foreach ($parts as $part) {
+            $id = (int) $part;
+            if ($id < 1 || isset($ids[$id]) || count($ids) >= 50) {
+                continue;
+            }
+            $ids[$id] = $id;
+        }
+        return array_values($ids);
+    }
+
+    private function dataModelQrColumns($data_model_id)
+    {
+        $rows = $this->db->select('data_tag_column')
+            ->from('data_model_tags')
+            ->where('data_model_id', (int) $data_model_id)
+            ->where('qr_string', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result_array();
+        $columns = [];
+        foreach ($rows as $row) {
+            $name = (string) ($row['data_tag_column'] ?? '');
+            if (preg_match('/^[A-Za-z0-9_]+$/', $name) === 1) {
+                $columns[] = $name;
+            }
+        }
+        return $columns;
+    }
+
+    private function dataModelStickerPayload($row, array $qrColumns)
+    {
+        $tare = (float) $this->dataModelRowField($row, 'tare_Used');
+        $net = (float) $this->dataModelRowField($row, 'Quantity_Required');
+        return [
+            'qrString' => $this->dataModelQrString($row, $qrColumns),
+            'materialDesc' => $this->dataModelRowField($row, 'Material_Description'),
+            'po' => $this->dataModelRowField($row, 'Process_Order_No'),
+            'materialCode' => $this->dataModelRowField($row, 'Material_Code'),
+            'batch' => $this->dataModelRowField($row, 'Batch_No'),
+            'tare' => number_format($tare, 4, '.', ''),
+            'net' => number_format($net, 4, '.', ''),
+            'unit' => $this->dataModelRowField($row, 'Unit'),
+            'productName' => $this->dataModelLabelField($row, ['parent_material_description', 'parant_material_description']),
+            'productBatch' => $this->dataModelLabelField($row, ['parental_batch_no', 'parent_batch_no', 'parant_batch_no', 'parental_batch_number', 'parent_batch_number', 'parant_batch_number']),
+            'batchSize' => $this->dataModelLabelField($row, ['batch_size']),
+            'skuName' => $this->dataModelLabelField($row, ['sku_name']),
+            'skuCode' => $this->dataModelLabelField($row, ['sku_code']),
+            'batchNumber' => $this->dataModelLabelField($row, ['batch_number']),
+            'grnNumber' => $this->dataModelLabelField($row, ['grn_number', 'grn_no']),
+            'mfgDate' => $this->dataModelLabelField($row, ['mfg_date']),
+            'expDate' => $this->dataModelLabelField($row, ['exp_date']),
+            'testQuantity' => $this->dataModelLabelField($row, ['test_quantity']),
+            'testType' => $this->dataModelLabelField($row, ['test_type']),
+        ];
+    }
+
+    private function dataModelQrString($row, array $qrColumns)
+    {
+        $parts = [];
+        foreach ($qrColumns as $column) {
+            $parts[] = $this->dataModelRowField($row, $column);
+        }
+        return implode('/', $parts);
+    }
+
+    private function dataModelRowField($row, $column)
+    {
+        if (!is_object($row)) {
+            return '';
+        }
+        foreach (get_object_vars($row) as $name => $value) {
+            if (strcasecmp((string) $name, (string) $column) === 0) {
+                return (string) $value;
+            }
+        }
+        return '';
+    }
+
+    private function dataModelLabelField($row, array $columnNames)
+    {
+        $wanted = array_map('strtolower', $columnNames);
+        foreach (get_object_vars($row) as $name => $value) {
+            if (in_array(strtolower((string) $name), $wanted, true)) {
+                return (string) $value;
+            }
+        }
+        return '';
     }
 }

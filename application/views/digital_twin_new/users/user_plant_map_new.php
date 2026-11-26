@@ -156,7 +156,7 @@
             </table>
             <div class="addNewRowDiv">
                 <!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow">Add New Value</strong> -->
-                 <button type="button" class="btn btn-add addNewRow"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+                 <button type="button" class="btn btn-add addNewRow"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;" alt="">Add New</button>
             </div>
         </div>
     </div>
