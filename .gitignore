@@ -70,6 +70,7 @@ build/
 
 #@Nilesh@10062026
 .editorconfig
+.env
 
 #@bhavesh280726
 application/config/firebase.php
