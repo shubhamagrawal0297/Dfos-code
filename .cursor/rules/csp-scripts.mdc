@@ -1,0 +1,26 @@
+---
+description: Keep new JavaScript out of inline script blocks so CSP unsafe-inline is not extended
+alwaysApply: true
+---
+
+# New JavaScript stays in external files
+
+Apply this on every edit. Do not wait for the user to repeat it.
+
+New page behavior goes in a file under `assets/js` and is loaded with `src`. Do not add a `<script>` block that has no `src`. Do not add `onclick`, `onchange`, `onsubmit`, `onkeyup`, or any other inline event attribute. Do not add `javascript:` links. Do not add `eval()` or `new Function()`.
+
+Pass PHP values with a `data-` attribute or `json_encode`. Escape every value written into HTML with `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`.
+
+```php
+<body data-site-url="<?= htmlspecialchars(site_url(), ENT_QUOTES, 'UTF-8'); ?>">
+<script src="<?= site_url(); ?>assets/js/login-page.js"></script>
+```
+
+```javascript
+var siteUrl = document.body.getAttribute('data-site-url');
+document.getElementById('togglePassword').addEventListener('click', function () {
+    // existing click behavior
+});
+```
+
+Leave `'unsafe-inline'` and `'unsafe-eval'` in the existing `.htaccess` Content-Security-Policy. Current pages, Google Charts, and Bold Reports still depend on them. Do not move old inline scripts unless the user asks to migrate that page.
