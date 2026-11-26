@@ -9,6 +9,7 @@
 	#user_csv { padding: 8px;}
 </style>
 <div class="m-content">
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -26,7 +27,6 @@
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>/admin/reason_master/ReasonMasterController/rejectionReasonInsertCSV" id="userInsert" novalidate enctype="multipart/form-data">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<div class="m-portlet__body">

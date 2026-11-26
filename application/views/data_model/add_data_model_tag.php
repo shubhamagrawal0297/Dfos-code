@@ -225,7 +225,7 @@ if ($columnJsonText === false) {
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-right">
                                         <a title="Edit" class="dropdown-item" href="javascript:void(0)" onclick="showSweetAlertForEdit('<?= site_url();?>admin/data/model/tags/add/<?=$data_model_id;?>?tag_id=<?=$value->data_tag_id; ?>')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                        <a title="Delete" class="dropdown-item" href="javascript:void(0)" onclick="showSweetAlert('<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <a title="Delete" class="dropdown-item dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="You won't be able to revert this!" data-confirm-button="Yes, delete it!" href="<?= site_url(); ?>admin/data/model/tag/delete/<?= $value->data_tag_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 										<!-- //@bhavesh-02032026 assign user for editing data -->
 										<a class="dropdown-item mapUser" rel="<?=$value->data_tag_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Assign User"> Assign User </a>
 										<!-- //@bhavesh-02032026 assign user for editing data end -->
@@ -600,8 +600,12 @@ if ($columnJsonText === false) {
             },
             success: function (data) {
 				var alert_message = JSON.parse(data);
-				alert(alert_message);
-				// console.log(data);
+				var message = alert_message == null ? '' : String(alert_message);
+				if (message.indexOf('Index created') === 0 || message.indexOf('Index dropped') === 0) {
+					showDtResultSwal('Index', 'Success', message);
+					return;
+				}
+				showDtNoticeSwal('Index', 'Please review', message);
 			}
         });
     });

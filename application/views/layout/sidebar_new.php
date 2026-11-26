@@ -329,7 +329,7 @@ if($module_id){
 
             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
                 <?php if (!$hideDigitalTwinSidebar) : ?>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <li class="m-menu__item dashboardMenu js-digital-twin-menu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="m-menu__link ">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/digital-twin.svg" alt="<?= isset($dynamicLabelsData['digital_twin']) ? $dynamicLabelsData['digital_twin'] : 'Digital Twin' ?>" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
@@ -1108,7 +1108,7 @@ if($module_id){
                                     //@kiran@24032025#boldreportindfos
                                     $boldReportViewURL = $e_row->report_url;
                                     if ($e_row->is_display_in_new_tab == 2):
-                                        $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url);
+                                        $boldReportViewURL = bold_report_view_url($e_row->report_url);
                                         $target = "target='_blank' rel='noopener noreferrer'";
                                     endif;
                                     //end
@@ -1945,7 +1945,7 @@ if($module_id){
                                         //@kiran@24092024#boldreportindfos
                                         $boldReportViewURL = $e_row->report_url;
                                         if ($e_row->is_display_in_new_tab == 2):
-                                            $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+                                            $boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
                                             $target = "target='_blank' rel='noopener noreferrer'";
                                         endif;
                                         //end

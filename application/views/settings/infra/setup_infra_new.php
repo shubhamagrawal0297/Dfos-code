@@ -174,6 +174,101 @@ if($user_role == 2){
     .toggleImg { float: right; margin-top: 7px;}
     .toggleImg img { width: 26px; height: 26px; margin-right: 3px !important; }
     .dropdown img { width: 20px; height: 20px; margin-top: 6px}
+    @media (max-width: 991px) {
+        #com_border .m-accordion__item-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 8px;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+        #com_border .m-accordion__item-head .m-accordion__item-title {
+            display: flex;
+            align-items: center;
+            flex: 1 1 auto;
+            min-width: 0;
+            width: auto;
+            padding-left: 0;
+            gap: 8px;
+        }
+        #com_border .m-accordion__item-head .m-accordion__item-title > img {
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+        }
+        #com_border .infra-row-label {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        #com_border .infra-row-text {
+            display: inline-block;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        #com_border .infra-row-label.is-marquee .infra-row-text {
+            animation: infra-row-marquee 8s linear infinite;
+        }
+        @keyframes infra-row-marquee {
+            0%, 12% { transform: translateX(0); }
+            88%, 100% { transform: translateX(calc(-1 * var(--infra-shift, 0px))); }
+        }
+        #com_border .toggleImg,
+        #com_border .dropdown > a.m-btn {
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            max-width: 26px;
+            flex: 0 0 26px;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        #com_border .toggleImg {
+            float: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #com_border .toggleImg img,
+        #com_border .dropdown > a.m-btn img {
+            width: 26px !important;
+            height: 26px !important;
+            margin: 0 !important;
+        }
+        #com_border .dropdown > a.m-btn img {
+            display: block;
+        }
+        #com_border .dropdown > a.m-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        #com_border .comp_txt,
+        #com_border .plant_txt,
+        #com_border .area_txt,
+        #com_border .line_txt {
+            display: flex;
+            align-items: center;
+            flex: 0 0 auto;
+            scale: 1;
+            margin: 0;
+            padding: 0;
+        }
+        #com_border .dropdown {
+            display: flex;
+            align-items: center;
+        }
+        #com_border .dropdown > a img {
+            margin-top: 0;
+        }
+    }
 </style>
 
 <input type="hidden" id="old_site_id" name="old_site_id" value="<?= htmlspecialchars((string) (!empty($_GET['site_id']) ? $_GET['site_id'] : ''), ENT_QUOTES, 'UTF-8') ?>" />
@@ -216,7 +311,7 @@ if($user_role == 2){
                                             <div class="m-accordion__item-head collapsed"
                                                 role="tab" id="m_accordion_5_item__s_head_<?=$row->site_id;?>" data-toggle="collapse"
                                                 href="#m_accordion_5_item__s_body_<?=$row->site_id;?>" aria-expanded="false">
-                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)"><img src="<?= site_url(); ?>assets/image_used/site_infra.svg" />(ID : <?=$row->site_id;?>) &nbsp;<?=$siteDisplayName;?> <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
+                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)"><img src="<?= site_url(); ?>assets/image_used/site_infra.svg" alt="" /><span class="infra-row-label"><span class="infra-row-text">(ID : <?=$row->site_id;?>) &nbsp;<?=$siteDisplayName;?></span></span><span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" alt="" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" alt="" /></span></span>
                                                 <span class="comp_txt"> 
                                                     <!-- @maulik @30082024 ##userpersona -->
                                                         <!-- <i class="fa fa-plus-circle" aria-hidden="true" data-toggle="modal" data-target=".site_model_<?=$row->site_id;?>"  title="Add Plant"></i> -->
@@ -575,7 +670,7 @@ if($user_role == 2){
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_plant_head_${plant.plant_id}" data-toggle="collapse" 
                                             href="#m_accordion_plant_body_${plant.plant_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getDepartmentData(${plant.plant_id},${site_id})"><img src="<?= site_url(); ?>assets/image_used/plant_infra.svg" />(ID : ${plant.plant_id}) &nbsp; ${plant.plant_name} <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
+                                            <span class="m-accordion__item-title" onclick="getDepartmentData(${plant.plant_id},${site_id})"><img src="<?= site_url(); ?>assets/image_used/plant_infra.svg" alt="" /><span class="infra-row-label"><span class="infra-row-text">(ID : ${plant.plant_id}) &nbsp; ${plant.plant_name}</span></span><span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" alt="" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" alt="" /></span></span>
                                             <span class="plant_txt">
                                             ${dropdownOption}
                                             `;
@@ -680,7 +775,7 @@ if($user_role == 2){
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_dept_head_${department.department_id}" data-toggle="collapse" 
                                             href="#m_accordion_dept_body_${department.department_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getLineData(${department.department_id})"><img src="<?= site_url(); ?>assets/image_used/area_infra.svg" />(ID : ${department.department_id}) &nbsp; ${department.department_name} <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
+                                            <span class="m-accordion__item-title" onclick="getLineData(${department.department_id})"><img src="<?= site_url(); ?>assets/image_used/area_infra.svg" alt="" /><span class="infra-row-label"><span class="infra-row-text">(ID : ${department.department_id}) &nbsp; ${department.department_name}</span></span><span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" alt="" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" alt="" /></span></span>
                                             <span class="area_txt">
                                                 ${dropdownOption}
                                             </span>
@@ -766,7 +861,7 @@ if($user_role == 2){
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_line_head_${line.line_id}" data-toggle="collapse" 
                                             href="#m_accordion_line_body_${line.line_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getLocationMapLine(${line.line_id})"><img src="<?= site_url(); ?>assets/image_used/line_infra.svg" />(ID : ${line.line_id}) &nbsp; ${line.line_name} <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
+                                            <span class="m-accordion__item-title" onclick="getLocationMapLine(${line.line_id})"><img src="<?= site_url(); ?>assets/image_used/line_infra.svg" alt="" /><span class="infra-row-label"><span class="infra-row-text">(ID : ${line.line_id}) &nbsp; ${line.line_name}</span></span><span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" alt="" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" alt="" /></span></span>
                                             <span class="line_txt">
                                                 ${dropdownOption}
                                             </span>
@@ -816,7 +911,7 @@ if($user_role == 2){
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_resource_head_${locationMap.line_id}" data-toggle="collapse" 
                                             href="#m_accordion_resource_body_${locationMap.line_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title"><img src="<?= site_url(); ?>assets/image_used/machine_infra.svg" />(ID : ${locationMap.location_id}) &nbsp;&nbsp; ${locationMap.location_name} </span>
+                                            <span class="m-accordion__item-title"><img src="<?= site_url(); ?>assets/image_used/machine_infra.svg" alt="" /><span class="infra-row-label"><span class="infra-row-text">(ID : ${locationMap.location_id}) &nbsp;&nbsp; ${locationMap.location_name}</span></span></span>
                                         </div>
                                         <div id="m_accordion_resource_body_${locationMap.line_id}" class="collapse" 
                                             data-parent="#m_accordion_line_body_${line_id}">
@@ -919,7 +1014,72 @@ if($user_role == 2){
             var targetAccordion = $(this).closest('.m-accordion__item-head').attr('href');
             $(targetAccordion).collapse('toggle');
         });
+
+        syncInfraRowMarquee();
+        watchInfraRowMarquee();
+        $(window).on('resize.infraRowMarquee', syncInfraRowMarquee);
+        $(document).on('shown.bs.collapse.infraRowMarquee', '#com_border', syncInfraRowMarquee);
     });
+
+    function infraRowText(label) {
+        var text = label.querySelector('.infra-row-text');
+        if (text) {
+            return text;
+        }
+        text = document.createElement('span');
+        text.className = 'infra-row-text';
+        while (label.firstChild) {
+            text.appendChild(label.firstChild);
+        }
+        label.appendChild(text);
+        return text;
+    }
+
+    function clearInfraRowMarquee(label, text) {
+        label.classList.remove('is-marquee');
+        text.style.removeProperty('--infra-shift');
+    }
+
+    function applyInfraRowMarquee(label, narrow) {
+        var text = infraRowText(label);
+        var shift;
+        var nextShift;
+        if (!narrow || label.clientWidth <= 0) {
+            clearInfraRowMarquee(label, text);
+            return;
+        }
+        shift = text.scrollWidth - label.clientWidth;
+        if (shift <= 1) {
+            clearInfraRowMarquee(label, text);
+            return;
+        }
+        nextShift = shift + 'px';
+        if (label.classList.contains('is-marquee') && text.style.getPropertyValue('--infra-shift') === nextShift) {
+            return;
+        }
+        text.style.setProperty('--infra-shift', nextShift);
+        label.classList.add('is-marquee');
+    }
+
+    function syncInfraRowMarquee() {
+        var narrow = window.matchMedia('(max-width: 991px)').matches;
+        var labels = document.querySelectorAll('#com_border .infra-row-label');
+        var index;
+        for (index = 0; index < labels.length; index++) {
+            applyInfraRowMarquee(labels[index], narrow);
+        }
+    }
+
+    function watchInfraRowMarquee() {
+        var root = document.getElementById('com_border');
+        if (!root || typeof MutationObserver !== 'function') {
+            return;
+        }
+        var observer = new MutationObserver(function () {
+            window.requestAnimationFrame(syncInfraRowMarquee);
+        });
+        observer.observe(root, { childList: true, subtree: true });
+    }
 </script>
 
 <script type="text/javascript">

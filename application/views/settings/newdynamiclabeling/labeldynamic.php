@@ -15,6 +15,7 @@ $this->load->view("layout/header");
 <?php } ?>
 <div class="m-content">
     <?php $this->load->view('settings/dynamiclabeling/new/dynamic_label_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">

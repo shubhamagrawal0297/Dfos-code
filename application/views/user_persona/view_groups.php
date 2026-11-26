@@ -69,7 +69,7 @@ $this->load->view("layout/header");
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a title="Edit" class="dropdown-item editUserGroupBtn" rel="<?= $group->id ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                                <a title="Delete" class="dropdown-item delete-group" data-id="<?= $group->id ?>" href="<?= site_url()?>admin/user-persona/group/delete/<?= $group->id ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                <a title="Delete" class="dropdown-item delete-group dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete" data-id="<?= $group->id ?>" href="<?= site_url()?>admin/user-persona/group/delete/<?= $group->id ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             </div>
                                         </div>
                                     </td>
@@ -103,6 +103,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 

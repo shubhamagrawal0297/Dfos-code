@@ -61,7 +61,7 @@ class ExternalReportApiController extends REST_Controller
             foreach($external_reports as $row)
             {   
                 if ($row->is_display_in_new_tab == 2):
-                    $row->report_url = site_url() . "admin/bold-report/view?reporturl=" . urlencode($row->report_url);
+                    $row->report_url = bold_report_view_url($row->report_url, $input['user_id']);
                 endif;
 
                 // Check if '?' is already in the URL

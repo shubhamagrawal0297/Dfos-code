@@ -237,6 +237,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
 </style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -328,7 +329,6 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                             </select>
                         </div>
                     </div>
-                    <?php $this->load->view("layout/flash_messages"); ?>
                     <form class="m-form m-form--fit m-form--label-align-right" method="post"
                         action="<?= site_url(); ?>admin/module/ttm/dynamic-button/store" id="module_url_forms"
                         enctype="multipart/form-data">

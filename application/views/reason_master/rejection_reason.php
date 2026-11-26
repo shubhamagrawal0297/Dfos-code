@@ -101,9 +101,72 @@ $this->load->view("layout/header");
 		margin-bottom: 0 !important;
 	}
 
+	@media (max-width: 991px) {
+		#registerForm .table-responsive,
+		#sample_2_wrapper {
+			overflow: visible;
+			width: 100%;
+			max-width: 100%;
+		}
+		#sample_2,
+		#sample_2 tbody,
+		#sample_2 tr,
+		#sample_2 td {
+			display: block !important;
+			width: 100% !important;
+			max-width: 100% !important;
+			box-sizing: border-box;
+		}
+		#sample_2 {
+			table-layout: auto !important;
+			border: 0 !important;
+		}
+		#sample_2 thead {
+			display: none !important;
+		}
+		#sample_2 tr {
+			margin: 0 0 12px;
+			border: 1px solid #E1E2E9;
+			border-radius: 8px;
+			padding: 8px 8px 4px;
+			background: #fff;
+		}
+		#sample_2 td {
+			border: 0 !important;
+			padding: 8px 4px !important;
+			text-align: left !important;
+		}
+		#sample_2 td::before {
+			display: block;
+			margin-bottom: 6px;
+			font-size: 13px;
+			font-weight: 500;
+			color: #2C2D33;
+			white-space: normal;
+		}
+		#sample_2 td:nth-child(1)::before { content: "Reason"; }
+		#sample_2 td:nth-child(2)::before { content: "Planned/Unplanned Rejection"; }
+		#sample_2 td:nth-child(3)::before { content: "Module"; }
+		#sample_2 td:nth-child(4)::before { content: "Resources"; }
+		#sample_2 td:nth-child(5)::before { content: "Action"; }
+		#sample_2 .select2-container--default .select2-selection--single,
+		#sample_2 .select2-container--default .select2-selection--multiple {
+			height: auto !important;
+			min-height: 38px;
+		}
+		#sample_2 .select2-container--default .select2-selection--single .select2-selection__rendered,
+		#sample_2 .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+			white-space: normal;
+			text-overflow: unset;
+			overflow: visible;
+			line-height: 1.4;
+		}
+	}
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -116,7 +179,6 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">

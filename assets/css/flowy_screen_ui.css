@@ -1442,20 +1442,148 @@ body.flowy-panel-open .swal2-container {
 }
 
 @media only screen and (max-width: 768px) {
-    .flowy-screen-new .col {
-        flex: 0 0 64px !important;
-        width: 64px !important;
-        max-width: 64px !important;
-        min-width: 64px;
+    /* Phone header stacks to two rows and paints over the 80px offset. */
+    .flowy-screen-new.wrapper {
+        margin-top: 120px !important;
+        height: calc(100vh - 120px);
+        height: calc(100dvh - 120px);
     }
-    .flowy-screen-new .col .drag-drawflow span,
-    .flowy-screen-new .flowy-lib-text small,
+    .flowy-screen-new.wrapper:fullscreen,
+    .flowy-screen-new.wrapper:-webkit-full-screen,
+    .flowy-screen-new.wrapper:-moz-full-screen,
+    .flowy-screen-new.wrapper.is-fullscreen {
+        margin-top: 0 !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+    }
+
+    .flowy-screen-new .flowy-workspace {
+        flex-direction: column;
+    }
+
+    .flowy-screen-new .col {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid #c5cdd8;
+        box-shadow: none;
+    }
+
+    .flowy-screen-new .col-right {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        border-left: 0;
+    }
+
+    #flowy-right-panel:not(.is-open) {
+        position: absolute;
+        width: 0;
+        height: 0;
+        flex: 0 0 0;
+        overflow: hidden;
+    }
+
+    .flowy-screen-new .TabDiv {
+        padding: 0;
+    }
+
+    .flowy-screen-new .TabDiv ul {
+        display: flex;
+        width: 100%;
+    }
+
+    .flowy-screen-new .TabDiv ul > li {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        height: 44px;
+        line-height: 44px;
+    }
+
+    .flowy-screen-new .TabDiv ul > li > a {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 0 4px;
+    }
+
     .flowy-screen-new .TabDiv ul > li > a span {
+        display: inline;
+    }
+
+    .flowy-screen-new .ListIcons:not(.hideTab) {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+        height: auto;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 10px 10px !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .flowy-screen-new .drag-drawflow {
+        flex: 0 0 auto;
+        width: auto;
+        margin-bottom: 0;
+    }
+
+    .flowy-screen-new .drag-drawflow .title-box,
+    .flowy-screen-new .flowy-lib-card {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .flowy-screen-new .flowy-lib-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .flowy-screen-new .flowy-lib-icon img,
+    .flowy-screen-new .drag-drawflow img {
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    .flowy-screen-new .flowy-lib-text small {
         display: none;
     }
+
+    .flowy-screen-new .flowy-lib-text span,
+    .flowy-screen-new .drag-drawflow .title-box > span {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .flowy-toolbar {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .flowy-toolbar-title {
+        position: static;
+        left: auto;
+        transform: none;
+        flex: 1 1 auto;
+        max-width: none;
+        justify-content: flex-start;
+        min-width: 0;
+    }
+
     .flowy-toolbar-title h1 {
-        max-width: 140px;
+        max-width: 100%;
         font-size: 13px;
+    }
+
+    .flowy-toolbar__left {
+        gap: 8px;
     }
     #flowy-right-panel.is-open {
         width: 100%;

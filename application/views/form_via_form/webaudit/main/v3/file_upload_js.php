@@ -721,8 +721,13 @@
                 $("#loading_ajax").hide();
             },
             success: function(res) {
-                var data = JSON.parse(res);
-                if ($.trim(data)) {
+                var data = null;
+                try {
+                    data = JSON.parse(res);
+                } catch (e) {
+                    data = null;
+                }
+                if (data && data.audit_temp_file) {
                     updateAuditCsrfToken(data.csrf_token);
                     //$("#audit_temp_file_id_" + questionSelector).val(data.audit_temp_file);
 
@@ -754,8 +759,11 @@
                     // $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url).show();
                     $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url);
                 } else {
+                    if (data && data.csrf_token) {
+                        updateAuditCsrfToken(data.csrf_token);
+                    }
                     console.log('Error 8');
-                    showFileUploadError();
+                    showFileUploadError(data && data.message ? data.message : '');
                     //@kiran@03032026#newvapt2026
                     let fileInput = $("#answer_attachment_file_" + questionSelector);
                     fileInput.val(""); // clear selected file
@@ -810,8 +818,12 @@
         });
     }
 
-    function showFileUploadError() {
-        swal.fire("There is some issue with uploaded file! Please check and try again");
+    function showFileUploadError(message) {
+        var text = "There is some issue with uploaded file! Please check and try again";
+        if (message) {
+            text = String(message);
+        }
+        swal.fire(text);
     }
 
     function deleteMedia(thiselement, auditTempImageSelector, questionSelector, answerFileSelector, callFrom, answerId = null, columnType = null) {

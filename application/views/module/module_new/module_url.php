@@ -59,6 +59,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -85,8 +86,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                     </span>
                 </div> -->
                 <div class="m-portlet__body">
-                    <?php $this->load->view("layout/flash_messages"); ?>
-
                     <div class="row col-md-12">
                         <div class="col-md-3 mt-20 ml-1">
                             <label class="form-label">Module</label>
@@ -244,6 +243,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
@@ -303,12 +303,13 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     });
     $(document).on('click', '.removeURL', function() {
         var id = $(this).attr("data-rel");
-        // alert(id)
-        // if($('.urlSection').length > 1){
+        var $row = $(this).parents('.urlSection');
         if (typeof id != 'undefined') {
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                $(this).parents('.urlSection').remove();
+            showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
+                if (!(result.isConfirmed || result.value)) {
+                    return;
+                }
+                $row.remove();
                 $.ajax({
                     type: 'get',
                     url: site_url + "admin/module/ModuleController/ModuleURLDelete",
@@ -319,14 +320,11 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                         // window.location.reload(); // @maulik@25-07-2024 - prevent page reload after removing current row
                     }
                 });
-            } else {
-                return false;
-            }
-        } else {
-            if($('.urlSection').length > 1) {
-                $(this).parents('.urlSection').remove();
-            }
+            });
+            return;
         }
-        // }
+        if ($('.urlSection').length > 1) {
+            $row.remove();
+        }
     });
 </script>
