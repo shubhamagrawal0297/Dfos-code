@@ -680,13 +680,8 @@ if (!function_exists('isWebDfosPhpFpmPath')) {
             return false;
         }
 
-        $paths = ['workspace', 'ppap', 'naturepearl'];
-        foreach ($paths as $path) {
-            if (strpos($_SERVER['REQUEST_URI'], $path) !== false) {
-                return true;
-            }
-        }
-        return false;
+        //@mitesh@27112026 - These web.dfos.co endpoints process jobs via php-fpm
+        return webDfosUriMatchesWorkspacePath($_SERVER['REQUEST_URI']);
     }
 }
 
@@ -736,7 +731,30 @@ if (!function_exists('isConditionalWorkspaceUrl')) {
 if (!function_exists('webDfosUriMatchesWorkspacePath')) {
     function webDfosUriMatchesWorkspacePath($uri)
     {
-        $paths = ['itc', 'ppap', 'naturepearl', 'sandbox', 'hri'];
+        $paths = [
+            'app',
+            'badshah_masala',
+            'blank_dfos',
+            'ceat',
+            'comtel',
+            'dellorto',
+            'hri',
+            'inox',
+            'itc', 
+            'mondelez',
+            'naturepearl',
+            'picl',
+            'ppap', 
+            'pravartaka',
+            'radiant',
+            'sandbox',
+            'sidwal',
+            'skh',
+            'solex',
+            'sunplast', 
+            'thewholetruth',
+            'workspace'
+            ];
         foreach ($paths as $path) {
             if (strpos($uri, $path)) {
                 return true;
