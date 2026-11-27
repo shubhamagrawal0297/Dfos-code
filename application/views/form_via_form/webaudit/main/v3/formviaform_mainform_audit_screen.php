@@ -78,9 +78,31 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                         $backUrl = site_url('admin/alarmMail/details/') . $alarm_id;
                     }
 
+                    //@Nilesh@27112026## - Section form fields should return to the section list, not skip it.
+                    if ((string) $redirect === 'tasktome_secondary'
+                        && !empty($fvf_section_id_audit)
+                        && !empty($linked_mainaudit_id)
+                        && (empty($alarm_id) || (int) $alarm_id <= 0)
+                        && strpos((string) $backUrl, '/main/section/') === false) {
+                        $sectionFormId = !empty($fvf_main_form_id) ? (int) $fvf_main_form_id : (int) ($other_data->fvf_main_form_id ?? 0);
+                        if ($sectionFormId > 0) {
+                            $sectionQuery = array(
+                                'linked_mainaudit_id' => $linked_mainaudit_id,
+                                'redirect' => 'tasktome_secondary',
+                            );
+                            if (!empty($is_detailbtn_form)) {
+                                $sectionQuery['is_detailbtn_form'] = 1;
+                            }
+                            if (!empty($_GET['backbtn'])) {
+                                $sectionQuery['backbtn'] = $_GET['backbtn'];
+                            }
+                            $backUrl = site_url('admin/web/formviaform/main/section/' . $sectionFormId) . '?' . http_build_query($sectionQuery);
+                        }
+                    }
+
                 ?>
-                    <button data-backurl="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
+                    <button type="button" data-backurl="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>"
+                        class="audit-flow-back-btn open_url_back_btn"><span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>Back</button>
                 <?php } ?>
                 <!-- end@maulik -->
                 <?php

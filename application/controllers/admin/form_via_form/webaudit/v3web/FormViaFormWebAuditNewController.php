@@ -2418,7 +2418,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isDraft) {
                     // $responseRedirection = "admin/web/formviaform/main/auditedforms?is_draft=1";
                     //@mitesh@10112025#RedirectUserFromWhereItCame-ActivityList-TabularView Or Card View
-                    $responseRedirection = $activity_list_url."?is_draft=1";
+                    //@Nilesh@27112026## - A draft save returns to My Draft's own view, not Activity's.
+                    $draftListUrl = "admin/web/formviaform/main/auditedforms";
+                    if ($this->session->userdata('draft_view_type') === 'table_view') {
+                        $draftListUrl = "admin/web/formviaform/main/auditedforms-table-view";
+                    }
+                    $responseRedirection = $draftListUrl."?is_draft=1";
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $successMessage;

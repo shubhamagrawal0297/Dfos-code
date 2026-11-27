@@ -1310,8 +1310,9 @@ if($module_id){
                         $draftMenuLabel = $draftDynamicName->label_name;
                     }
                     $showDraftMenu = !is_object($draftDynamicName) || !isset($draftDynamicName->is_display) || (string) $draftDynamicName->is_display !== '0';
+                    $draft_view_type = $this->session->userdata('draft_view_type');
                     $draft_url = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
-                    if ($activity_view_type && $activity_view_type == 'table_view') {
+                    if ($draft_view_type && $draft_view_type == 'table_view') {
                         $draft_url = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
                     }
                     if ($showDraftMenu) {

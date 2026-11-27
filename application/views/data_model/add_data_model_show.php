@@ -96,8 +96,10 @@
 	var $dataModelAddForm = $("#dataModelAddForm");
 	//@Nilesh@19102026## - True only while the Submit button is being pressed, so blur does not steal that click
 	var dataModelSubmitPressed = false;
-	$dataModelAddForm.off("mousedown.dataModelSubmit").on("mousedown.dataModelSubmit", ":submit", function () {
+	$dataModelAddForm.off("mousedown.dataModelSubmit").on("mousedown.dataModelSubmit", ":submit", function (event) {
 		dataModelSubmitPressed = true;
+		//@Nilesh@27112026## - Leave the name field focused. Moving focus runs its blur check and Chrome drops this click.
+		event.preventDefault();
 	});
 	$(document).off("mouseup.dataModelSubmit").on("mouseup.dataModelSubmit", function () {
 		setTimeout(function () {

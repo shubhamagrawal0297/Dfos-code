@@ -168,7 +168,7 @@
                             <?php endforeach; ?>
                         <?php else : ?>
                             <tr>
-                                <td colspan="7" align="center">No record found</td>
+                                <td colspan="7" align="center"><?= !empty($invalid_group) ? htmlspecialchars((string) ($group_error ?? 'The selected group is not valid.'), ENT_QUOTES, 'UTF-8') : 'No record found'; ?></td>
                             </tr>
                         <?php endif; ?>
 
@@ -205,7 +205,7 @@
                 <div class="m-form__actions">
                     <div class="row">
                         <div class="col-md-12">
-                            <button type="submit" class="btn btn-success">Submit</button>
+                            <button type="submit" class="btn btn-success" <?= !empty($invalid_group) ? 'disabled' : '' ?>>Submit</button>
                             <button type="button" onclick="window.location.href='<?=site_url();?>admin/user-persona/manage-controls'" class="btn btn-secondary">Cancel</button>
                         </div>
                     </div>

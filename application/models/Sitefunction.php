@@ -2754,6 +2754,10 @@ class SiteFunction extends CI_Model
             if($session_key == 'activity_view_type'){
                 $table_view_url = "admin/web/formviaform/main/auditedforms-table-view";
             }
+            //@Nilesh@27112026## - My Draft keeps its own table preference and must not open Activity.
+            if($session_key == 'draft_view_type'){
+                $table_view_url = "admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+            }
             redirect(site_url($table_view_url));
             exit;
         }
