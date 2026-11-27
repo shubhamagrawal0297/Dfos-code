@@ -969,9 +969,32 @@ class User extends CI_Model
     }
 
     // @shiv.shankar - 23/11/26 - Added the function to get fix the filteration issue for the users list from digital twin man
+    // Same search fields as before. Module names are matched by id, and totals use COUNT(*),
+    // so a search does not build every user's module list before it can filter.
 
     public function usersListDigitalTwinNewFilter($arg) {
+        $this->applyDigitalTwinUserListFilters($arg);
+
+        if (!empty($arg['is_total'])) {
+            return (int) $this->db->count_all_results('users');
+        }
+
         $this->db->select("*, (SELECT GROUP_CONCAT(module_name) FROM modules WHERE find_in_set(module_id, users.user_modules) AND deleted_at = '0000-00-00 00:00:00') as user_modules_name", false);
+        if (!empty($arg['is_limit'])) {
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+        $this->db->order_by('user_id', 'DESC');
+        $res = $this->db->get('users');
+
+        if ($res->num_rows() === 0) {
+            return array();
+        }
+
+        return $this->mapDigitalTwinUserListRows($res->result());
+    }
+
+    private function applyDigitalTwinUserListFilters($arg)
+    {
         $this->db->where("company_id", $arg['company_id']);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
 
@@ -988,48 +1011,92 @@ class User extends CI_Model
         }
 
         $this->db->where("user_role >", 2);
+        $this->applyDigitalTwinUserListSearch($arg);
+    }
 
-        if (isset($arg['searchValue']) && trim($arg['searchValue']) !== '') {
-            $search = $this->db->escape(mb_strtolower(trim($arg['searchValue']), 'UTF-8'));
-
-            $this->db->having(
-                "(INSTR(LOWER(COALESCE(firstname, '')), {$search}) > 0
-                OR INSTR(LOWER(COALESCE(lastname, '')), {$search}) > 0
-                OR INSTR(LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, ''))), {$search}) > 0
-                OR INSTR(LOWER(COALESCE(email, '')), {$search}) > 0
-                OR INSTR(LOWER(COALESCE(employee_id, '')), {$search}) > 0
-                OR INSTR(LOWER(COALESCE(user_modules_name, '')), {$search}) > 0
-                OR INSTR(LOWER(COALESCE(user_type, '')), {$search}) > 0)",
-                null,
-                false
-            );
+    private function applyDigitalTwinUserListSearch($arg)
+    {
+        if (!isset($arg['searchValue']) || trim((string) $arg['searchValue']) === '') {
+            return;
         }
 
-        if (!empty($arg['is_limit'])) {
-            $this->db->limit($arg['rowperpage'], $arg['start']);
+        $search = $this->db->escape(mb_strtolower(trim((string) $arg['searchValue']), 'UTF-8'));
+        $moduleMatchSql = $this->digitalTwinModuleNameMatchSql($search);
+        $this->db->where(
+            "(INSTR(LOWER(COALESCE(firstname, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(lastname, '')), {$search}) > 0
+            OR INSTR(LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, ''))), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(email, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(employee_id, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(user_type, '')), {$search}) > 0"
+            . $moduleMatchSql
+            . ")",
+            null,
+            false
+        );
+    }
+
+    private function digitalTwinModuleNameMatchSql($escapedSearch)
+    {
+        $moduleQuery = $this->db->query(
+            "SELECT module_id FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND INSTR(LOWER(COALESCE(module_name, '')), {$escapedSearch}) > 0"
+        );
+        if (!is_object($moduleQuery)) {
+            return '';
         }
 
-        $this->db->order_by('user_id', 'DESC');
-        $res = $this->db->get('users');
-
-        if ($res->num_rows() === 0) {
-            return !empty($arg['is_total']) ? 0 : array();
+        $parts = array();
+        foreach ($moduleQuery->result() as $moduleRow) {
+            $moduleId = (int) $moduleRow->module_id;
+            if ($moduleId > 0) {
+                $parts[] = 'FIND_IN_SET(' . $moduleId . ', user_modules)';
+            }
         }
-        $result = $res->result();
-
-        if (!empty($arg['is_total'])) {
-            return count($result);
+        if (count($parts) === 0) {
+            return '';
         }
 
+        return ' OR (' . implode(' OR ', $parts) . ')';
+    }
+
+    private function mapDigitalTwinUserListRows($result)
+    {
+        $roleNames = $this->digitalTwinUserRoleNames($result);
         $data = array();
         foreach ($result as $value):
+            $roleId = (int) $value->user_role;
             $value->name = $value->firstname . " " . $value->lastname;
-            $value->user_role_name = $this->Sitefunction->fetchData("user_role", array("role_id" => $value->user_role), "role_name")[0]->role_name ?? "";
+            $value->user_role_name = $roleNames[$roleId] ?? "";
             $value->user_qrcode_url = $value->user_qrcode && file_exists(QR_CODE_PATH . "users/" . $value->user_qrcode) ? site_url() . QR_CODE_PATH . "users/" . $value->user_qrcode : "";
             $data[] = $value;
         endforeach;
 
         return $data;
+    }
+
+    private function digitalTwinUserRoleNames($result)
+    {
+        $roleIds = array();
+        foreach ($result as $value) {
+            $roleId = (int) $value->user_role;
+            if ($roleId > 0) {
+                $roleIds[$roleId] = $roleId;
+            }
+        }
+        if (count($roleIds) === 0) {
+            return array();
+        }
+
+        $roleRows = $this->db->select('role_id, role_name')->where_in('role_id', array_values($roleIds))->get('user_role')->result();
+        $roleNames = array();
+        foreach ($roleRows as $roleRow) {
+            $roleId = (int) $roleRow->role_id;
+            if (!isset($roleNames[$roleId])) {
+                $roleNames[$roleId] = $roleRow->role_name;
+            }
+        }
+
+        return $roleNames;
     }
 
     public function resourcesFromUserModules($arg)
