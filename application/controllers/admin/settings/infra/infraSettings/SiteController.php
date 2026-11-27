@@ -46,7 +46,8 @@ class SiteController extends CI_Controller {
         $url = $baseUrl;
 
         $id= $this->input->post("site_id"); //update
-        $spaceOnlyMessage = $this->siteNameSpaceOnlyMessage($site_name);
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $spaceOnlyMessage = dfos_text_error($site_name, 'Site name', 100);
         if ($spaceOnlyMessage !== '') {
             $this->session->set_flashdata('error', $spaceOnlyMessage);
             redirect($url);die();
@@ -195,18 +196,6 @@ class SiteController extends CI_Controller {
         redirect($url);
     }
 
-    private function siteNameSpaceOnlyMessage($siteName)
-    {
-        $name = is_string($siteName) ? trim($siteName) : '';
-        if ($name === '') {
-            return 'Site name cannot contain only spaces.';
-        }
-        $length = function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name);
-        if ($length > 100) {
-            return 'Site name cannot be longer than 100 characters.';
-        }
-        return '';
-    }
 }
 
 ?>

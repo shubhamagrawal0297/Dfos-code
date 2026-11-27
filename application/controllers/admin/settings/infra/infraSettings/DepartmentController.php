@@ -98,7 +98,8 @@ class DepartmentController extends CI_Controller {
         unset($insertData['ci_csrf_token']);
         $insertData['user_id'] = $user_id_login;
         $departmentName = isset($_POST['department_name']) ? trim((string) $_POST['department_name']) : '';
-        $nameError = $this->infraNameError($departmentName, 'Name');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameError = dfos_text_error($departmentName, 'Name', 100);
         if ($nameError !== '') {
             $this->session->set_flashdata('error', $nameError);
             redirect($url, 'refresh');
@@ -379,18 +380,5 @@ class DepartmentController extends CI_Controller {
         $data['approver_3'] = $approver_3->user_id ?? "";
 
         $this->load->view("settings/digital_twin/area_approver_map",$data);
-    }
-
-    private function infraNameError($name, $label)
-    {
-        $clean = is_string($name) ? trim($name) : '';
-        if ($clean === '') {
-            return $label . ' cannot contain only spaces.';
-        }
-        $length = function_exists('mb_strlen') ? mb_strlen($clean, 'UTF-8') : strlen($clean);
-        if ($length > 100) {
-            return $label . ' cannot be longer than 100 characters.';
-        }
-        return '';
     }
 }

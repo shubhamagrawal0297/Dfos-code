@@ -97,7 +97,8 @@ class ReasonMasterController extends CI_Controller
 
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
-        $nameCheck = $this->trimTextList($master_name, 'Name');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($master_name, 'Name');
         if ($nameCheck['error'] !== '') {
             $this->session->set_flashdata('error', $nameCheck['error']);
             redirect('admin/department/master/add', 'refresh');
@@ -147,7 +148,8 @@ class ReasonMasterController extends CI_Controller
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
         $location_ids = $this->input->post("location_ids");
-        $nameCheck = $this->trimTextList($master_name, 'Name');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($master_name, 'Name');
         if ($nameCheck['error'] !== '') {
             $this->session->set_flashdata('error', $nameCheck['error']);
             redirect('admin/station/master/add', 'refresh');
@@ -260,7 +262,8 @@ class ReasonMasterController extends CI_Controller
         }else{
             $url = "admin/reason/master/downtime/reason/add";
         }
-        $reasonCheck = $this->trimTextList($rejection_reason, 'Reason');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $reasonCheck = dfos_text_list_check($rejection_reason, 'Reason');
         if ($reasonCheck['error'] !== '') {
             $this->session->set_flashdata('error', $reasonCheck['error']);
             redirect($url, 'refresh');
@@ -985,7 +988,8 @@ class ReasonMasterController extends CI_Controller
         * get list of model parameter
         */
         $mould_name = $this->input->post("mould_name");
-        $nameCheck = $this->trimTextList($mould_name, 'Model name');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($mould_name, 'Model name');
         if ($nameCheck['error'] !== '') {
             $this->session->set_flashdata('error', $nameCheck['error']);
             redirect('admin/model/add', 'refresh');
@@ -999,7 +1003,7 @@ class ReasonMasterController extends CI_Controller
         $cavity_weight = $this->input->post("cavity_weight");
         $energy_multipler = $this->input->post("energy_multipler");
         $sap_code = $this->input->post("sap_code");
-        $sapCheck = $this->trimTextList($sap_code, 'FG/SAP code');
+        $sapCheck = dfos_text_list_check($sap_code, 'FG/SAP code');
         if ($sapCheck['error'] !== '') {
             $this->session->set_flashdata('error', $sapCheck['error']);
             redirect('admin/model/add', 'refresh');
@@ -1218,14 +1222,15 @@ class ReasonMasterController extends CI_Controller
         $location_id = $this->input->post("location_id");
         $model_name = $this->input->post("model_name");
         $id = $this->input->post('id');
-        $nameCheck = $this->trimTextList($model_name, 'Model name');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($model_name, 'Model name');
         if ($nameCheck['error'] !== '') {
             $this->session->set_flashdata('error', $nameCheck['error']);
             redirect('admin/model/interlock-mapping', 'refresh');
             return;
         }
         $model_name = $nameCheck['values'];
-        $partCheck = $this->trimTextList($part_no, 'Part No.');
+        $partCheck = dfos_text_list_check($part_no, 'Part No.');
         if ($partCheck['error'] !== '') {
             $this->session->set_flashdata('error', $partCheck['error']);
             redirect('admin/model/interlock-mapping', 'refresh');
@@ -1246,7 +1251,8 @@ class ReasonMasterController extends CI_Controller
                     "company_id" => $this->company_id,
                     "location_id" => $location_id[$key] ?? '',
                     "model_name" => $name,
-                    "part_no" => $part_no[$key],
+                    // "part_no" => $part_no[$key],
+                    "part_no" => $part_no[$key] ?? NULL,
                     "updated_at" => CURRENT_DATETIME,
                 );
                 // edit id then edit existing model mapping
@@ -1675,22 +1681,6 @@ class ReasonMasterController extends CI_Controller
             );
             $q++;
         }
-    }
-
-    private function trimTextList($values, $label)
-    {
-        if (!is_array($values)) {
-            return array('error' => $label . ' cannot contain only spaces.', 'values' => array());
-        }
-        $clean = array();
-        foreach ($values as $key => $value) {
-            $trimmed = is_string($value) ? trim($value) : '';
-            if ($trimmed === '') {
-                return array('error' => $label . ' cannot contain only spaces.', 'values' => array());
-            }
-            $clean[$key] = $trimmed;
-        }
-        return array('error' => '', 'values' => $clean);
     }
 
     private function mappingBatchDuplicateMessage($modelNames, $partNumbers, $locationIds, $ids)

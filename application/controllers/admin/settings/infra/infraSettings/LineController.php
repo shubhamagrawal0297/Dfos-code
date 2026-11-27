@@ -46,7 +46,8 @@ class LineController extends CI_Controller {
         // Build the new URL
         $url = $baseUrl . '?' . http_build_query($newParams);
         $lineName = isset($_POST['line_name']) ? trim((string) $_POST['line_name']) : '';
-        $nameError = $this->infraNameError($lineName, 'Name');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameError = dfos_text_error($lineName, 'Name', 100);
         if ($nameError !== '') {
             $this->session->set_flashdata('error', $nameError);
             redirect($url, 'refresh');
@@ -193,18 +194,5 @@ class LineController extends CI_Controller {
         $line_list = $this->LineModel->lineListAreaWise($area_id);
         // echo $this->db->last_query();exit();
         echo json_encode($line_list);
-    }
-
-    private function infraNameError($name, $label)
-    {
-        $clean = is_string($name) ? trim($name) : '';
-        if ($clean === '') {
-            return $label . ' cannot contain only spaces.';
-        }
-        $length = function_exists('mb_strlen') ? mb_strlen($clean, 'UTF-8') : strlen($clean);
-        if ($length > 100) {
-            return $label . ' cannot be longer than 100 characters.';
-        }
-        return '';
     }
 }
