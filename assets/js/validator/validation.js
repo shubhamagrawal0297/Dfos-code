@@ -662,13 +662,13 @@
 				return picked.getTime() <= today.getTime();
 			}, "Enter a valid date of joining.");
 
-			//@Nilesh@15102026## - Landline is optional, but a value must be digits only
+			//@Nilesh@15102026## - Landline is optional; a value must be 8 to 12 digits
 			$.validator.addMethod("landlineDigits", function(value, element) {
 				if (this.optional(element)) {
 					return true;
 				}
-				return /^[0-9]+$/.test($.trim(value));
-			}, "Enter a valid landline number.");
+				return /^[0-9]{8,12}$/.test($.trim(value));
+			}, "Enter a landline number of 8 to 12 digits.");
 
 			$("#userInsertNew").validate({
 				rules:{
@@ -698,6 +698,7 @@
 					//@Nilesh@15102026## - Still checked when the input type is changed away from number
 					land_line_no1: {
 						landlineDigits: true,
+						minlength: 8,
 						maxlength: 12,
 						normalizer: function(value) {
 							return $.trim(value);
@@ -727,7 +728,8 @@
 						required: "Employee ID is required."
 					},
 					land_line_no1: {
-						landlineDigits: "Enter a valid landline number.",
+						landlineDigits: "Enter a landline number of 8 to 12 digits.",
+						minlength: "Land Line Number should be at least 8 digits.",
 						maxlength: "Land Line Number should not be greater than 12 digits."
 					},
 					date_of_joining: {
@@ -748,6 +750,346 @@
 		        },
 			});
 
+			bindLandlineDigits();
+			if (!window.dfosFormGuardsBound) {
+				window.dfosFormGuardsBound = true;
+				bindInfraNameGuard();
+				bindTrimTextGuard();
+				bindShiftWindowGuard();
+			}
+
 		}
 	});
+
+	function bindLandlineDigits() {
+		var landline = document.getElementById('LandLineNo1');
+		if (!landline || landline.getAttribute('data-digits-bound') === '1') {
+			return;
+		}
+		landline.setAttribute('data-digits-bound', '1');
+		keepLandlineDigits(landline);
+		landline.addEventListener('input', function () {
+			keepLandlineDigits(landline);
+		});
+	}
+
+	function keepLandlineDigits(input) {
+		var digits = String(input.value || '').replace(/\D/g, '').slice(0, 12);
+		if (input.value !== digits) {
+			input.value = digits;
+		}
+	}
+
+	function bindInfraNameGuard() {
+		var nameMax = 100;
+
+		function infraLabel(input) {
+			return input.getAttribute('data-infra-label') || 'Name';
+		}
+
+		function infraMessage(input, value) {
+			var label = infraLabel(input);
+			if (value === '') {
+				return label + ' cannot contain only spaces.';
+			}
+			if (value.length > nameMax) {
+				return label + ' cannot be longer than ' + nameMax + ' characters.';
+			}
+			return '';
+		}
+
+		function showInfraError(form, text) {
+			var error = form.querySelector('.infra-name-error');
+			if (!error) {
+				return;
+			}
+			error.textContent = text;
+			error.style.display = text === '' ? 'none' : 'block';
+		}
+
+		document.addEventListener('submit', function (event) {
+			var form = event.target;
+			var input;
+			var value;
+			var message;
+			if (!form || form.getAttribute('data-infra-name') !== '1') {
+				return;
+			}
+			input = form.querySelector('[data-infra-field="1"]');
+			if (!input) {
+				return;
+			}
+			value = String(input.value || '').trim();
+			input.value = value;
+			message = infraMessage(input, value);
+			showInfraError(form, message);
+			if (message === '') {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+		}, true);
+
+		document.addEventListener('input', function (event) {
+			var input = event.target;
+			if (!input || input.getAttribute('data-infra-field') !== '1' || !input.form) {
+				return;
+			}
+			if (infraMessage(input, String(input.value || '').trim()) === '') {
+				showInfraError(input.form, '');
+			}
+		}, true);
+	}
+
+	function bindTrimTextGuard() {
+		function trimLabel(input) {
+			var explicit = input.getAttribute('data-trim-label');
+			var placeholder;
+			if (explicit) {
+				return explicit;
+			}
+			placeholder = input.getAttribute('placeholder') || 'Name';
+			return placeholder.replace(/\.\.\.$/, '').trim() || 'Name';
+		}
+
+		function matchesPrefix(name, prefixes) {
+			var index;
+			for (index = 0; index < prefixes.length; index++) {
+				if (prefixes[index] !== '' && name.indexOf(prefixes[index]) === 0) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		function trimFields(form) {
+			var prefixes = (form.getAttribute('data-trim-fields') || '').split(',');
+			var inputs = form.querySelectorAll('input[type="text"]');
+			var found = [];
+			var index;
+			for (index = 0; index < prefixes.length; index++) {
+				prefixes[index] = prefixes[index].trim();
+			}
+			for (index = 0; index < inputs.length; index++) {
+				if (matchesPrefix(inputs[index].name || '', prefixes)) {
+					found.push(inputs[index]);
+				}
+			}
+			return found;
+		}
+
+		function showTrimError(input, message) {
+			var error = input.parentNode.querySelector('.js-trim-error');
+			if (!error) {
+				error = document.createElement('p');
+				error.className = 'js-trim-error error';
+				input.parentNode.appendChild(error);
+			}
+			error.textContent = message;
+			if (message === '') {
+				input.classList.remove('error');
+				return;
+			}
+			input.classList.add('error');
+		}
+
+		function mappingSignature(form, rowKey) {
+			var nameInput = form.querySelector('[name="model_name[' + rowKey + ']"]');
+			var partInput = form.querySelector('[name="part_no[' + rowKey + ']"]');
+			var locationInput = form.querySelector('[name="location_id[' + rowKey + ']"]');
+			var name = nameInput ? String(nameInput.value || '').trim().toLowerCase() : '';
+			var part = partInput ? String(partInput.value || '').trim().toLowerCase() : '';
+			var location = locationInput ? String(locationInput.value || '').trim() : '';
+			return name + '|' + part + '|' + location;
+		}
+
+		function mappingDuplicate(form) {
+			var names = form.querySelectorAll('input[name^="model_name"]');
+			var seen = {};
+			var index;
+			var match;
+			var signature;
+			var message = 'This model, part number, and resource mapping already exists.';
+			for (index = 0; index < names.length; index++) {
+				match = /\[([^\]]+)\]/.exec(names[index].name || '');
+				if (!match) {
+					continue;
+				}
+				signature = mappingSignature(form, match[1]);
+				if (seen[signature]) {
+					showTrimError(names[index], message);
+					return true;
+				}
+				seen[signature] = true;
+				showTrimError(names[index], '');
+			}
+			return false;
+		}
+
+		document.addEventListener('submit', function (event) {
+			var form = event.target;
+			var fields;
+			var index;
+			var value;
+			var message;
+			var invalid = false;
+			if (!form || !form.getAttribute('data-trim-fields')) {
+				return;
+			}
+			fields = trimFields(form);
+			for (index = 0; index < fields.length; index++) {
+				value = String(fields[index].value || '').trim();
+				fields[index].value = value;
+				message = value === '' ? trimLabel(fields[index]) + ' cannot contain only spaces.' : '';
+				showTrimError(fields[index], message);
+				if (message !== '') {
+					invalid = true;
+				}
+			}
+			if (invalid) {
+				event.preventDefault();
+				event.stopPropagation();
+				return;
+			}
+			if (form.getAttribute('data-unique-mapping') === '1' && mappingDuplicate(form)) {
+				event.preventDefault();
+				event.stopPropagation();
+			}
+		}, true);
+	}
+
+	function bindShiftWindowGuard() {
+		var daySeconds = 86400;
+
+		function clockSeconds(value) {
+			var parts = String(value || '').split(':');
+			var hour = parseInt(parts[0], 10);
+			var minute = parseInt(parts[1], 10);
+			var second = parseInt(parts[2], 10);
+			if (isNaN(hour) || isNaN(minute) || isNaN(second)) {
+				return null;
+			}
+			if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
+				return null;
+			}
+			return (hour * 3600) + (minute * 60) + second;
+		}
+
+		function shiftRange(startTime, endTime, startDay, endDay) {
+			var start = clockSeconds(startTime);
+			var end = clockSeconds(endTime);
+			if (start === null || end === null) {
+				return null;
+			}
+			if (String(startDay) === '1') {
+				start += daySeconds;
+			}
+			if (String(endDay) === '1') {
+				end += daySeconds;
+			}
+			if (end <= start) {
+				end += daySeconds;
+			}
+			return [start, end];
+		}
+
+		function rangesOverlap(startA, endA, startB, endB) {
+			return startA < endB && startB < endA;
+		}
+
+		function windowsOverlap(left, right) {
+			return rangesOverlap(left[0], left[1], right[0], right[1])
+				|| rangesOverlap(left[0], left[1], right[0] + daySeconds, right[1] + daySeconds)
+				|| rangesOverlap(left[0] + daySeconds, left[1] + daySeconds, right[0], right[1]);
+		}
+
+		function dayList(value) {
+			var days = [];
+			var parts;
+			var index;
+			var day;
+			if (!value) {
+				return days;
+			}
+			parts = String(value).split(',');
+			for (index = 0; index < parts.length; index++) {
+				day = parts[index].trim();
+				if (day !== '') {
+					days.push(day);
+				}
+			}
+			return days;
+		}
+
+		function daysOverlap(left, right) {
+			var index;
+			if (left.length === 0 || right.length === 0) {
+				return true;
+			}
+			for (index = 0; index < left.length; index++) {
+				if (right.indexOf(left[index]) !== -1) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		window.dtShiftSubmitError = function (form) {
+			var $form = form && form.jquery ? form : $(form);
+			var node = $form.get(0);
+			var days = [];
+			var startTime;
+			var endTime;
+			var startDay;
+			var endDay;
+			var nextRange;
+			var currentId;
+			var rows;
+			var index;
+			var otherRange;
+			var raw;
+			var parsed;
+			if (!node) {
+				return '';
+			}
+			$form.find('input[name="working_days[]"]:checked').each(function () {
+				days.push($(this).val());
+			});
+			if (days.length === 0) {
+				return 'Select at least one working day.';
+			}
+			startTime = $.trim($form.find('[name="start_time"]').val());
+			endTime = $.trim($form.find('[name="end_time"]').val());
+			startDay = $form.find('[name="start_day_status"]').val();
+			endDay = $form.find('[name="end_day_status"]').val();
+			if (startTime === '' || endTime === '') {
+				return '';
+			}
+			nextRange = shiftRange(startTime, endTime, startDay, endDay);
+			if (!nextRange) {
+				return 'Enter a valid start and end time.';
+			}
+			currentId = String($form.find('[name="shift_id"]').val() || '');
+			raw = node.getAttribute('data-existing-shifts') || '[]';
+			try {
+				parsed = JSON.parse(raw);
+				rows = Array.isArray(parsed) ? parsed : [];
+			} catch (ignore) {
+				rows = [];
+			}
+			for (index = 0; index < rows.length; index++) {
+				if (currentId !== '' && String(rows[index].shift_id) === currentId) {
+					continue;
+				}
+				if (!daysOverlap(days, dayList(rows[index].working_days))) {
+					continue;
+				}
+				otherRange = shiftRange(rows[index].start_time, rows[index].end_time, rows[index].start_day, rows[index].end_day);
+				if (otherRange && windowsOverlap(nextRange, otherRange)) {
+					return 'This shift overlaps an existing shift. No time is left in this window.';
+				}
+			}
+			return '';
+		};
+	}
 }) (jQuery);

@@ -33,7 +33,7 @@ if($user_role == 2){
 
 <?php $this->load->view("layout/header");?>
 <style type="text/css">
-    #site_form .site-name-error {
+    .infra-name-error {
         color: #f4516c;
         font-size: 12px;
         margin: 6px 0 0;
@@ -443,7 +443,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
+                <form class="m-form m-form--fit" id="site_form" method="post" action="<?=site_url();?>admin/site/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <div class="m-portlet__body">
                         <input type="hidden" name="site_id" value="">
@@ -453,8 +453,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Site Name <span class="required-star">*</span>
                                     </label>
-                                    <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="">
-                                    <p id="site_name_error" class="site-name-error">Site name cannot contain only spaces.</p>
+                                    <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Site name">
+                                    <p id="site_name_error" class="infra-name-error">Site name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>
@@ -489,7 +489,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
+                <form class="m-form m-form--fit" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="site_id" value="">
@@ -502,7 +502,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Name <span class="required-star">*</span>
                                     </label>
-                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="plant_name" required="">
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="plant_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Name">
+                                    <p class="infra-name-error">Name cannot contain only spaces.</p>
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -548,7 +549,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
+                <form class="m-form m-form--fit" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">
@@ -561,7 +562,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Name <span class="required-star">*</span>
                                     </label>
-                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="department_name" required="">
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="department_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Name">
+                                    <p class="infra-name-error">Name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>
@@ -596,7 +598,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
+                <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="line_id" value="">
                     <input type="hidden" name="site_id" value="">
@@ -609,7 +611,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Name <span class="required-star">*</span>
                                     </label>
-                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="line_name" required="">
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="line_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Name">
+                                    <p class="infra-name-error">Name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>

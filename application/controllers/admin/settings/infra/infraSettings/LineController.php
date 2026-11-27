@@ -45,6 +45,15 @@ class LineController extends CI_Controller {
         
         // Build the new URL
         $url = $baseUrl . '?' . http_build_query($newParams);
+        $lineName = isset($_POST['line_name']) ? trim((string) $_POST['line_name']) : '';
+        $nameError = $this->infraNameError($lineName, 'Name');
+        if ($nameError !== '') {
+            $this->session->set_flashdata('error', $nameError);
+            redirect($url, 'refresh');
+            die();
+        }
+        $insertData['line_name'] = $lineName;
+        $_POST['line_name'] = $lineName;
 
       
         // $insertData['line_id'];
@@ -53,7 +62,7 @@ class LineController extends CI_Controller {
        // echo "<pre>";print_r($insertData);exit();
 
         $insertData['user_id'] = $user_id_login;
-        $array_arg_check = array("table"=>"lines","fieldname"=>"line_name","id"=>$_POST['line_name'],"fieldname2"=>"department_id","id2"=>$_POST['department_id'],"fieldnotequal"=>"line_id","fieldnotid"=>isset($_POST['line_id']) ? $_POST['line_id'] : null);
+        $array_arg_check = array("table"=>"lines","fieldname"=>"line_name","id"=>$lineName,"fieldname2"=>"department_id","id2"=>$_POST['department_id'],"fieldnotequal"=>"line_id","fieldnotid"=>isset($_POST['line_id']) ? $_POST['line_id'] : null);
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
         
         if($already !='') {
@@ -186,5 +195,16 @@ class LineController extends CI_Controller {
         echo json_encode($line_list);
     }
 
-    
+    private function infraNameError($name, $label)
+    {
+        $clean = is_string($name) ? trim($name) : '';
+        if ($clean === '') {
+            return $label . ' cannot contain only spaces.';
+        }
+        $length = function_exists('mb_strlen') ? mb_strlen($clean, 'UTF-8') : strlen($clean);
+        if ($length > 100) {
+            return $label . ' cannot be longer than 100 characters.';
+        }
+        return '';
+    }
 }

@@ -39,6 +39,7 @@ class SiteController extends CI_Controller {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
 
         $site_name = $this->input->post("site_name");
+        $site_name = is_string($site_name) ? trim($site_name) : '';
         $referer = $_SERVER['HTTP_REFERER'];
 
         $baseUrl = strtok($referer, '?');
@@ -48,9 +49,6 @@ class SiteController extends CI_Controller {
         $spaceOnlyMessage = $this->siteNameSpaceOnlyMessage($site_name);
         if ($spaceOnlyMessage !== '') {
             $this->session->set_flashdata('error', $spaceOnlyMessage);
-            redirect($url);die();
-        }
-        if(!$site_name) {
             redirect($url);die();
         }
 
@@ -199,11 +197,13 @@ class SiteController extends CI_Controller {
 
     private function siteNameSpaceOnlyMessage($siteName)
     {
-        if (!is_string($siteName) || $siteName === '') {
-            return '';
-        }
-        if (trim($siteName) === '') {
+        $name = is_string($siteName) ? trim($siteName) : '';
+        if ($name === '') {
             return 'Site name cannot contain only spaces.';
+        }
+        $length = function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name);
+        if ($length > 100) {
+            return 'Site name cannot be longer than 100 characters.';
         }
         return '';
     }

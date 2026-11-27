@@ -70,8 +70,14 @@ class PlantController extends CI_Controller {
 
         $id= $this->input->post("plant_id"); //update
         $is_tracking_allowed= $this->input->post("is_tracking_allowed");
+        $plant_name = is_string($plant_name) ? trim($plant_name) : '';
+        $nameError = $this->infraNameError($plant_name, 'Name');
+        if ($nameError !== '') {
+            $this->session->set_flashdata('error', $nameError);
+            redirect($url);die();
+        }
 
-        if(!$plant_name || !$site_id)
+        if(!$site_id)
         {
             redirect($url);die();
         }
@@ -348,6 +354,19 @@ class PlantController extends CI_Controller {
             echo json_encode(array());die();
         }
         echo json_encode($res->result());
+    }
+
+    private function infraNameError($name, $label)
+    {
+        $clean = is_string($name) ? trim($name) : '';
+        if ($clean === '') {
+            return $label . ' cannot contain only spaces.';
+        }
+        $length = function_exists('mb_strlen') ? mb_strlen($clean, 'UTF-8') : strlen($clean);
+        if ($length > 100) {
+            return $label . ' cannot be longer than 100 characters.';
+        }
+        return '';
     }
 }
 

@@ -78,7 +78,7 @@
 	}
 </style>
 
-<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/digital-twin-new/shift-add-store" id="submit_shift">
+<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/digital-twin-new/shift-add-store" id="submit_shift" data-existing-shifts="<?= htmlspecialchars(isset($existing_shifts_json) ? $existing_shifts_json : '[]', ENT_QUOTES, 'UTF-8'); ?>">
 
     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
@@ -87,6 +87,7 @@
     <?php } ?>
 
     <div class="m-portlet__body">
+        <label class="error-message"></label>
         <div class="row">
             <div class="col-md-12">
                 <div class="form-group">
@@ -244,6 +245,11 @@
       if(!$(this).valid()){
         return;
       }
+      var shiftError = window.dtShiftSubmitError ? window.dtShiftSubmitError($(this)) : '';
+      if (shiftError) {
+        $(".error-message").text(shiftError);
+        return;
+      }
       if($(this).valid()){
         $.ajax({
           type: 'post',
@@ -251,13 +257,13 @@
           data: $(this).serialize(),
           success: function (data) {
             var data_ar = JSON.parse(data);
-            $(".error-message").html("");
+            $(".error-message").text("");
             if(data_ar.status == 1){
               $('#sample_1').DataTable().ajax.reload(null, false);
               $('#shiftAddEditView').modal('hide');
               return;
             }
-            $(".error-message").html(data_ar.message);
+            $(".error-message").text(data_ar.message || '');
           }
         });
       }

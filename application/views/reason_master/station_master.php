@@ -10,6 +10,15 @@ $this->load->view("layout/header");
 	div.dt-buttons{
 		right: 0 !important;
 	}
+	#samplenew_1 td .form-control,
+	#samplenew_1 .select2-container {
+		width: 100% !important;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	#samplenew_1 .select2-container {
+		display: block;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -28,7 +37,7 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/master_add'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/master_add'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="master_name">
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
@@ -127,7 +136,7 @@ $this->load->view("layout/header");
 								<td><?= $i; ?></td>
 								<td><?= (!empty($row) ? $row->master_name : ''); ?></td>
 								<td><?= $resources_name; ?></td>
-								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
+								<td><?= date('d/m/Y h:i A', strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a href="<?= site_url('admin/station/master/add'); ?>?master_id=<?= $row->id; ?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a> -->
 									<!-- <a class="btn action_btn" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_station_master/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a> -->
@@ -209,7 +218,8 @@ $this->load->view("layout/header");
 <!-- @end -->
 <script type="text/javascript">
 	$(".multiple_select").select2({
-		placeholder: "Select Resources"
+		placeholder: "Select Resources",
+		width: "100%"
 	});
 	$('#sample_1').dataTable({
 		order: [],
@@ -256,7 +266,7 @@ $this->load->view("layout/header");
 		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="master_name[' + q_countar + ']" placeholder="<?= $stationMasterDynamicLabel ?>"></td><td><select class="form-control m-select2 multiple_select" name="location_ids[' + q_countar + '][]" multiple><option value="">Select Resources</option><?php foreach ($locations as $key => $rrow) { ?><option value="<?= $rrow->location_id; ?>" ><?= $rrow->location_name ?? ''; ?></option><?php } ?></select></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="addNewKpiRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 
 		$("#samplenew_1").append(row_html);
-		$(".multiple_select").select2({placeholder : 'Select Resources'});
+		$(".multiple_select").select2({placeholder : 'Select Resources', width: "100%"});
 	});
 	$("#samplenew_1").on('click', '.addNewKpiRow', function() {
 		var id = $(this).attr("data-id");

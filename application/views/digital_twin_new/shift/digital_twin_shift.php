@@ -32,6 +32,11 @@ $this->load->view("layout/header");
         padding-left: 0px !important;
     }
     #sample_1 tr td:nth-child(7) { padding: 5px 30px; }
+    #shiftAddEditView .error-message {
+        color: #f4516c;
+        display: block;
+        margin: 0 0 12px;
+    }
     
 </style>
 <div class="m-content">

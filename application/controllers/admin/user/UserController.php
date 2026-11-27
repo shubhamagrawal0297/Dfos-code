@@ -3436,7 +3436,7 @@ class UserController extends CI_Controller
         //@end
 
         if (is_string($land_line_no1) && $land_line_no1 !== '' && !$this->isDigitsOnlyLandline($land_line_no1)) {
-            $response = array('success' => false, 'error' => 'Enter a valid landline number.');
+            $response = array('success' => false, 'error' => 'Enter a landline number of 8 to 12 digits.');
             echo json_encode($response);
             return false;
         }
@@ -5567,10 +5567,10 @@ class UserController extends CI_Controller
         return preg_match('/\.[A-Za-z]{2,}$/', $email) === 1;
     }
 
-    //@Nilesh@15102026## - A landline value, when present, is digits only
+    //@Nilesh@15102026## - A landline value, when present, is 8 to 12 digits
     private function isDigitsOnlyLandline($landline)
     {
-        return is_string($landline) && preg_match('/^[0-9]+$/', $landline) === 1;
+        return is_string($landline) && preg_match('/^[0-9]{8,12}$/', $landline) === 1;
     }
 
     //@Nilesh@15102026## - Joining date is optional; a value must be DD/MM/YYYY on or before today

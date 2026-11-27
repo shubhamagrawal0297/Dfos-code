@@ -29,7 +29,7 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/department_master_add'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/department_master_add'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="master_name">
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body">
@@ -138,7 +138,7 @@ $this->load->view("layout/header");
 							<tr>
 								<td><?= $i; ?></td>
 								<td><?= (!empty($row) ? $row->master_name : ''); ?></td>
-								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
+								<td><?= date('d/m/Y h:i A', strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a href="<?= site_url('admin/department/master/add'); ?>?master_id=<?= $row->id; ?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a> -->
 									<!-- <a class="btn action_btn" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_department_master/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a> -->
