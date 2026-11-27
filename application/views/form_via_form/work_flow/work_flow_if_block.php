@@ -1,6 +1,7 @@
 <?php 
 $this->load->view("layout/header");
 ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
 <style type="text/css">
     .alert-danger{
         font-size: 15px;
@@ -663,6 +664,38 @@ $this->load->view("layout/header");
         });//end
     });
 
+    function ifBlockStatusSwal(options) {
+        return Swal.fire({
+            html: '<div class="sf-status-popup">'
+                + '<div class="sf-status-popup__icon ' + options.iconClass + '">' + options.icon + '</div>'
+                + '<span class="sf-status-popup__badge ' + options.iconClass + '">' + options.badge + '</span>'
+                + '<h3 class="sf-status-popup__title">' + options.title + '</h3>'
+                + '<p class="sf-status-popup__text">' + options.text + '</p>'
+                + '</div>',
+            showCancelButton: options.showCancelButton === true,
+            confirmButtonText: options.confirmButtonText,
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: options.confirmButtonColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            customClass: { popup: 'sf-status-swal sf-status-swal-confirm' }
+        });
+    }
+
+    function ifBlockDeleteConfirmSwal() {
+        return ifBlockStatusSwal({
+            iconClass: 'is-disable',
+            icon: '&#9888;',
+            badge: 'Delete',
+            title: 'Are you sure?',
+            text: "You won't be able to revert this! Delete will be perfomed based on unique ID all the conditions added against unique id will be deleted.",
+            showCancelButton: true,
+            confirmButtonText: 'Yes, delete it!',
+            confirmButtonColor: '#ef4444'
+        });
+    }
+
     function deleteMultipleConditions() {
         if ($('.checkbox:checked').length > 0) {
             var checkbox_value = [];
@@ -670,15 +703,8 @@ $this->load->view("layout/header");
                 checkbox_value.push($(this).val());
             });
             console.log('checkbox_value',checkbox_value)
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "You won't be able to revert this! Delete will be perfomed based on unique ID all the conditions added against unique id will be deleted.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'Cancel',
-            }).then((result) => {
-                if (result.isConfirmed) {
+            ifBlockDeleteConfirmSwal().then((result) => {
+                if (result.isConfirmed || result.value) {
                     $.ajax({
                         url: site_url + 'admin/formviaform/ifblock/multipledelete',
                         method: "POST",
@@ -686,12 +712,16 @@ $this->load->view("layout/header");
                         success: function(res) {
                             $("#DelAuditBtn").html("Delete (0)");
                             // ajaxTableLoad();
-                            Swal.fire({
+                            ifBlockStatusSwal({
+                                iconClass: 'is-enable',
+                                icon: '&#10003;',
+                                badge: 'Deleted',
                                 title: 'Deleted!',
                                 text: 'Your ifblock conditions has been deleted.',
-                                icon: 'success'
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#10b981'
                             }).then((result) => {
-                                if (result.isConfirmed) {
+                                if (result.isConfirmed || result.value) {
                                     // Reload the page only after the user clicks "OK"
                                     location.reload();
                                 }
@@ -699,12 +729,16 @@ $this->load->view("layout/header");
                         }
                     });
                 } else if (result.dismiss === Swal.DismissReason.cancel) {
-                    Swal.fire({
+                    ifBlockStatusSwal({
+                        iconClass: 'is-disable',
+                        icon: '&#9888;',
+                        badge: 'Cancelled',
                         title: 'Cancelled',
                         text: 'Your ifblock conditions is safe :)',
-                        icon: 'error'
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#1E6BAD'
                     }).then((result) => {
-                        if (result.isConfirmed) {
+                        if (result.isConfirmed || result.value) {
                             // Reload the page only after the user clicks "OK"
                             location.reload();
                         }
@@ -713,10 +747,14 @@ $this->load->view("layout/header");
             });
 
         } else {
-            Swal.fire({
+            ifBlockStatusSwal({
+                iconClass: 'is-disable',
+                icon: '&#9888;',
+                badge: 'Delete',
                 title: 'No records selected',
                 text: 'Please select at least one record to delete.',
-                icon: "warning",
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#f59e0b'
             });
             return false;
         }
@@ -725,17 +763,8 @@ $this->load->view("layout/header");
     //@kiran@12112025#ifblocksoftdelete - Feature - 398248 - Add soft delete for if-block conditions
     function deleteRecord(event, deleteUrl) {
         event.preventDefault();
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this! Delete will be perfomed based on unique ID all the conditions added against unique id will be deleted.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
+        ifBlockDeleteConfirmSwal().then((result) => {
+            if (result.isConfirmed || result.value) {
                 window.location.href = deleteUrl;
             }
         });
