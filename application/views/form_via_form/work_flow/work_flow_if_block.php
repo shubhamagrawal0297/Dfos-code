@@ -221,6 +221,37 @@ $this->load->view("layout/header");
     .swal2-icon.swal2-warning {
         font-size: 15px !important;/* Adjust the icon size as needed */
     }
+    /* ##Nilesh@27112026##- - IF-block Logs sits on the right, separate from Delete All */
+    .ifb-list-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: 12px;
+    }
+    .ifb-logs-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        margin-left: auto;
+        background: #1E6BAD;
+        border: 1px solid #1E6BAD;
+        color: #fff;
+        font-weight: 600;
+    }
+    .ifb-logs-btn:hover,
+    .ifb-logs-btn:focus {
+        background: #185a92;
+        border-color: #185a92;
+        color: #fff;
+    }
+    .ifb-logs-btn img {
+        width: 16px;
+        height: 16px;
+        display: block;
+        filter: brightness(0) invert(1);
+    }
     
 </style>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/normalize.css" />
@@ -360,8 +391,12 @@ $this->load->view("layout/header");
                 <div class="m-portlet m-portlet--mobile">
                     <div class="m-portlet__body">
                         <!-- @maulik@22102024 - ## multi delete ifblock conditions -->
-                        <div>
+                        <div class="ifb-list-actions">
                             <button class="btn btn-primary" id="DelAuditBtn" onclick="deleteMultipleConditions()" name="Delete" style="margin-bottom: 5px;">Delete All</button>
+                            <?php if (!empty($if_block_activity_log_url)) { ?>
+                                <!-- ##Nilesh@27112026##- - Activity log for this IF block -->
+                                <a href="<?= htmlspecialchars((string) $if_block_activity_log_url, ENT_QUOTES, 'UTF-8'); ?>" class="btn ifb-logs-btn"><img src="<?= htmlspecialchars(site_url('assets/image_used/history.svg'), ENT_QUOTES, 'UTF-8'); ?>" alt="">Change History</a>
+                            <?php } ?>
                         </div>
                         <?php //@mitesh@19092026#IfBlockListMemory - removed dead duplicate table PHP (HTML-commented but still executed; caused OOM) ?>
                         <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
