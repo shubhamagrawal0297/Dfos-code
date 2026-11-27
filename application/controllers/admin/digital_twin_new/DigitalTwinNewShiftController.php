@@ -126,6 +126,7 @@ class DigitalTwinNewShiftController extends CI_Controller {
         //@end
 
         $shift_name = $this->input->post("shift_name");
+        $shift_name = is_string($shift_name) ? trim($shift_name) : '';
         //$shift_name = preg_replace('/[0-9+]/', '', $shift_name);
         $start_time = $this->input->post("start_time");
         $end_time = $this->input->post("end_time");
@@ -138,6 +139,12 @@ class DigitalTwinNewShiftController extends CI_Controller {
         $auto_population = $this->input->post("auto_population");
         $module_id = $this->input->post("module_id");
         $cleanDays = $this->allowedWorkingDays($working_days);
+        // [Shiv shankar - 27 Nov 2026 - reject a shift name that already exists in any letter case]
+        $duplicateName = $this->shiftNameDuplicateMessage($shift_name, $shift_id, $module_id);
+        if ($duplicateName !== '') {
+            echo json_encode(array("message" => $duplicateName, "status" => 0));
+            die();
+        }
         if (count($cleanDays) === 0) {
             echo json_encode(array("message" => "Select at least one working day.", "status" => 0));
             die();
@@ -309,13 +316,38 @@ class DigitalTwinNewShiftController extends CI_Controller {
 
     private function companyShiftWindows()
     {
-        $rows = $this->db->select('shift_id, start_time, end_time, start_day, end_day, working_days')
+        $rows = $this->db->select('shift_id, shift_name, start_time, end_time, start_day, end_day, working_days')
             ->from('tbl_shift')
             ->where('company_id', $this->company_id)
             ->where('deleted_at', '0000-00-00 00:00:00')
             ->get()
             ->result_array();
         return is_array($rows) ? $rows : array();
+    }
+
+    // [Shiv shankar - 27 Nov 2026 - same shift name in any letter case is a duplicate]
+    private function shiftNameDuplicateMessage($shiftName, $shiftId, $moduleId)
+    {
+        $name = is_string($shiftName) ? trim($shiftName) : '';
+        if ($name === '') {
+            return '';
+        }
+        $key = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+        $this->db->from('tbl_shift');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if (!empty($moduleId)) {
+            $this->db->where('module_id', $moduleId);
+        } else {
+            $this->db->where('company_id', $this->company_id);
+        }
+        if (!empty($shiftId)) {
+            $this->db->where('shift_id !=', (int) $shiftId);
+        }
+        $this->db->where('LOWER(TRIM(shift_name)) =', $key);
+        if ($this->db->get()->row() !== null) {
+            return 'This shift name already exists.';
+        }
+        return '';
     }
 
     private function allowedWorkingDays($workingDays)

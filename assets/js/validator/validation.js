@@ -1021,6 +1021,28 @@
 			return days;
 		}
 
+		function normalizedShiftName(value) {
+			return $.trim(String(value || '')).toLowerCase();
+		}
+
+		function duplicateShiftName(rows, name, currentId) {
+			var index;
+			var other;
+			if (name === '') {
+				return false;
+			}
+			for (index = 0; index < rows.length; index++) {
+				if (currentId !== '' && String(rows[index].shift_id) === currentId) {
+					continue;
+				}
+				other = normalizedShiftName(rows[index].shift_name);
+				if (other !== '' && other === name) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		function daysOverlap(left, right) {
 			var index;
 			if (left.length === 0 || right.length === 0) {
@@ -1052,6 +1074,17 @@
 			if (!node) {
 				return '';
 			}
+			currentId = String($form.find('[name="shift_id"]').val() || '');
+			raw = node.getAttribute('data-existing-shifts') || '[]';
+			try {
+				parsed = JSON.parse(raw);
+				rows = Array.isArray(parsed) ? parsed : [];
+			} catch (ignore) {
+				rows = [];
+			}
+			if (duplicateShiftName(rows, normalizedShiftName($form.find('[name="shift_name"]').val()), currentId)) {
+				return 'This shift name already exists.';
+			}
 			$form.find('input[name="working_days[]"]:checked').each(function () {
 				days.push($(this).val());
 			});
@@ -1068,14 +1101,6 @@
 			nextRange = shiftRange(startTime, endTime, startDay, endDay);
 			if (!nextRange) {
 				return 'Enter a valid start and end time.';
-			}
-			currentId = String($form.find('[name="shift_id"]').val() || '');
-			raw = node.getAttribute('data-existing-shifts') || '[]';
-			try {
-				parsed = JSON.parse(raw);
-				rows = Array.isArray(parsed) ? parsed : [];
-			} catch (ignore) {
-				rows = [];
 			}
 			for (index = 0; index < rows.length; index++) {
 				if (currentId !== '' && String(rows[index].shift_id) === currentId) {
