@@ -72,13 +72,18 @@
         border-color: #E1E2E9 !important;
         background-color: #F8FAFC !important;
     }
+	#submit_shift label.error {
+		display: block;
+	}
 	.note-text{
+		display: block;
 		font-size: 12px;
     	color: #6E7079;
 	}
 </style>
 
-<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/digital-twin-new/shift-add-store" id="submit_shift" data-existing-shifts="<?= htmlspecialchars(isset($existing_shifts_json) ? $existing_shifts_json : '[]', ENT_QUOTES, 'UTF-8'); ?>">
+<!-- [Shiv shankar - 27 Nov 2026 - skip the browser tooltip and keep jQuery validation] -->
+<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/digital-twin-new/shift-add-store" id="submit_shift" novalidate data-existing-shifts="<?= htmlspecialchars(isset($existing_shifts_json) ? $existing_shifts_json : '[]', ENT_QUOTES, 'UTF-8'); ?>">
 
     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
@@ -319,6 +324,18 @@
 	$("#end_day").select2({
 		placeholder: "Select End Day",
 		//dropdownParent: $("#shiftAddEditView")
+	});
+
+	// [Shiv shankar - 27 Nov 2026 - Start Day and End Day errors sit under the dropdown]
+	$("#submit_shift").validate({
+		errorPlacement: function (error, element) {
+			var select2 = element.next(".select2-container");
+			if (select2.length) {
+				error.insertAfter(select2);
+				return;
+			}
+			error.insertAfter(element);
+		}
 	});
 
 	// Add onchange event using jQuery
