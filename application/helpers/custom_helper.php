@@ -732,21 +732,27 @@ if (!function_exists('webDfosUriMatchesWorkspacePath')) {
     function webDfosUriMatchesWorkspacePath($uri)
     {
         $paths = [
+            'app',
             'badshah_masala',
+            'blank_dfos',
             'ceat',
             'comtel',
             'dellorto',
+            'hri',
             'inox',
             'itc', 
+            'mondelez',
             'naturepearl',
             'picl',
             'ppap', 
             'pravartaka',
+            'radiant',
             'sandbox',
+            'sidwal',
             'skh',
             'solex',
             'sunplast', 
-            'hri',
+            'thewholetruth',
             'workspace'
             ];
         foreach ($paths as $path) {
