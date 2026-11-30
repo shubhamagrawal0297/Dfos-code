@@ -378,7 +378,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         align-items: center;
         gap: 8px;
         width: auto;
-        max-width: 360px;
+        max-width: 420px;
         padding: 0 !important;
         z-index: 2;
     }
@@ -394,21 +394,121 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         height: auto;
     }
     #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
-        flex: 1 1 140px !important;
+        flex: 1 1 auto !important;
         width: auto !important;
-        max-width: 240px;
+        max-width: none;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .col-md-4 {
+        flex: 0 0 auto !important;
+        width: auto !important;
     }
     #sample_1_wrapper .user-toolbar .md-filter .select2-container {
         width: 100% !important;
         max-width: 100% !important;
     }
+    /* Same module dropdown as the Machine list: tags wrap inside the box, and the caret stays on the first row. */
     #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple {
+        position: relative;
         min-height: 38px !important;
-        height: 38px !important;
-        max-height: 38px !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible;
+        border: 1px solid #E1E2E9 !important;
+        border-radius: 4px;
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        line-height: normal !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-selection--multiple:before {
+        top: 16px;
+        right: 10px;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        width: 100%;
+        margin: 0;
+        padding: 4px 44px 4px 8px !important;
+        line-height: normal !important;
+        overflow: visible;
+        white-space: normal;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        float: none !important;
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        height: 26px;
+        margin: 2px 4px 2px 0 !important;
+        padding: 0 6px !important;
+        line-height: 24px !important;
+        font-size: 13px !important;
         overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__clear {
+        position: absolute !important;
+        right: 22px;
+        top: 8px;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 20px !important;
+        font-size: 16px !important;
+        font-weight: 400;
+        z-index: 2;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        position: static !important;
+        top: auto !important;
+        float: none;
+        margin: 0 4px 0 0 !important;
+        line-height: 1 !important;
+        font-family: inherit;
+        font-size: 14px !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline {
+        float: none !important;
+        flex: 1 1 90px;
+        width: auto;
+        min-width: 90px;
+        margin: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field {
+        margin: 0 !important;
+        width: 90px;
+        min-width: 90px;
+        height: 26px !important;
+        line-height: 26px !important;
+        font-size: 13px !important;
+        font-weight: 400;
+        padding: 0 !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-search--inline:only-child {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-search--inline:only-child .select2-search__field {
+        width: 100% !important;
+        min-width: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field::placeholder {
+        color: #6C7D91;
+        opacity: 1;
+    }
+    .machine-module-dropdown {
         border: 1px solid #E1E2E9;
         border-radius: 4px;
+    }
+    .machine-module-dropdown .select2-results__option {
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
     }
     #sample_1_wrapper .user-toolbar #btnFilterModule,
     #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
@@ -735,8 +835,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     $(document).ready(function() {
         //ajaxTableLoad();
         $("#moduleSelect").select2({
-            placeholder: "Select Module", // Placeholder text
-            allowClear: true
+            placeholder: "Search module",
+            allowClear: true,
+            width: "100%"
+        });
+        $('#moduleSelect').on('select2:open', function() {
+            $('.select2-container--open .select2-dropdown').addClass('machine-module-dropdown');
         });
 
         $('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
@@ -1639,23 +1743,9 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         $('#qrCodeModel').modal('toggle');
     });
 
-    // Use Select2's event to ensure the container exists
-    $('#moduleSelect').on('select2:select', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when selected:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-
-    });
-    $('#moduleSelect').on('select2:unselect', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when remove:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-        // Reset padding-left for search field
-        $(".select2-search__field").css("padding-left", 10 + "px");
+    // The module filter sits in the toolbar and grows with the selected tags. Extra top margin would push the user list down.
+    $('#moduleSelect').on('select2:select select2:unselect', function() {
+        $(".dataTables_scroll").css("margin-top", "0");
     });
 </script>
 
