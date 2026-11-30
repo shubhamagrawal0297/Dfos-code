@@ -70,7 +70,7 @@ $this->load->view("layout/header");
 	}
 	/* Column widths for sample_2 to ensure Start Date and End Date show full date without cutoff */
 	#sample_2 {
-		min-width: 1200px !important;
+		min-width: 1490px !important;
 		width: 100% !important;
 	}
 	#sample_2_wrapper {
@@ -78,7 +78,12 @@ $this->load->view("layout/header");
 		width: 100%;
 		overflow-x: auto;
 	}
-	#sample_2 th:nth-child(1), #sample_2 td:nth-child(1) { min-width: 150px; }
+	#sample_2 th:nth-child(1), #sample_2 td:nth-child(1) { min-width: 420px; width: 420px; }
+	#sample_2 td:nth-child(1) .select2-container { width: 100% !important; }
+	#sample_2 td:nth-child(1) .select2-selection__rendered {
+		white-space: nowrap;
+		text-overflow: clip;
+	}
 	#sample_2 th:nth-child(2), #sample_2 td:nth-child(2) { min-width: 130px; }
 	#sample_2 th:nth-child(3), #sample_2 td:nth-child(3) { min-width: 180px !important; width: 180px !important; }
 	#sample_2 th:nth-child(4), #sample_2 td:nth-child(4) { min-width: 125px; }
@@ -637,7 +642,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script type="text/javascript">
-	$(".model-id").select2({placeholder:'Select Model'});
+	$(".model-id").select2({placeholder:'Select Model', width:'100%', dropdownAutoWidth:true});
 	// console.log(moment().add(5, 'minutes').format('hh:mm:ss'));
     $('#sample_1').dataTable({
 		"bSort":false,
@@ -715,7 +720,7 @@ $this->load->view("layout/header");
     	// onchange="functionModelChange('+j+')"
     	var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-2"><div class="form-group"><input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->id : '');?>" name="id[]"><select class="form-control m-input model-id" id="modelId_'+j+'"   name="mould_id[]" onchange="functionClear('+j+')" ><option value="">Select Model</option><?php if(!empty($mould_list)) : ?><?php foreach ($mould_list as $key => $value) : ?><?php  ?><option value="<?=$value->mould_id;?>" ><?=($value->mould_id);?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2"><input type="number" class="form-control m-input" min="0" name="total_plan_production[]"  id="totalProduction_'+j+'" onmouseup="functionClear('+j+')" onkeyup="functionClear('+j+')"  value="0"  /></div><div class="col-md-2"><div class="input-group date datefilter" id="datefilter"><input type="text" name="start_date[]" onmouseup="functionClear('+j+')" onkeyup="functionClear('+j+')" class="form-control m-input startDate_'+j+'" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2" style="display:flex;"><div class="form-group"><input class="form-control m-input start_time startTime_'+j+'" id="start_time" type="text" onmouseup="functionClear('+j+')" onkeyup="functionClear('+j+')" value="" name="start_time[]" required="" placeholder="00:00:00" ></div><a href="javascript:void(0)" onclick="functionModelChange('+j+')" class="mt-1 ml-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;"></i></a></div><div class="col-md-2"><div class="input-group date"><input type="text" name="end_date[]" class="dateEnd form-control m-input endDate_'+j+'" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2"><div class="form-group" style="display: flex;" ><input class="timeEnd form-control m-input endTime_'+j+'" type="text" value="" name="end_time[]" required="" placeholder="00:00:00" readonly ><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('+j+')" data-id="" data-rel="checkboxOptionTable"></i></div></div></div>';
     	$(".boxList").append(rowHtml);
-    	$(".model-id").select2({placeholder:'Select Model'});
+    	$(".model-id").select2({placeholder:'Select Model', width:'100%', dropdownAutoWidth:true});
     	$('.start_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false,defaultTime: '11',});
     	$('.datefilter').datepicker({
 	        format: 'dd-mm-yyyy',
