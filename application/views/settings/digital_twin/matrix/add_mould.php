@@ -13,11 +13,6 @@ $this->load->view("layout/header");
     table#sample_1.dataTable.no-footer { border-bottom: none !important;}
 	#sample_2_wrapper { margin-top: 0;}
 	#sample_2 th:nth-child(8) { min-width: 115px; }
-	.model-plan-note {
-		margin: 0 0 12px;
-		font-size: 12px;
-		color: #7e8299;
-	}
 	.req-star {
 		color: #f4516c;
 		font-weight: 700;
@@ -99,7 +94,6 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/mouldStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
-				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
 				<div class="m-portlet__body">
 					<table id="sample_2" class="table table-bordered resourceTbl model-plan-table">
 						<thead>
