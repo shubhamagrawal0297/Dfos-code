@@ -1003,7 +1003,7 @@ class User extends CI_Model
         }
 
         if (!empty($arg['module'])) {
-            $this->db->where("FIND_IN_SET(" . $this->db->escape($arg['module']) . ", user_modules) >", 0, false);
+            $this->applyDigitalTwinModuleFilter($arg['module']);
         }
 
         if (!empty($arg['user_id'])) {
@@ -1012,6 +1012,22 @@ class User extends CI_Model
 
         $this->db->where("user_role >", 2);
         $this->applyDigitalTwinUserListSearch($arg);
+    }
+
+    private function applyDigitalTwinModuleFilter($module)
+    {
+        $parts = array();
+        foreach ((array) $module as $moduleId) {
+            $moduleId = (int) $moduleId;
+            if ($moduleId > 0) {
+                $parts[] = 'FIND_IN_SET(' . $moduleId . ', user_modules)';
+            }
+        }
+        if (count($parts) === 0) {
+            return;
+        }
+
+        $this->db->where('(' . implode(' OR ', $parts) . ')', null, false);
     }
 
     private function applyDigitalTwinUserListSearch($arg)
