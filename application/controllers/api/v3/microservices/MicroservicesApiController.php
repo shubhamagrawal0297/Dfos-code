@@ -291,6 +291,15 @@ class MicroservicesApiController extends REST_Controller
         $strictComplete = isset($_GET['strict_complete']) && (string) $_GET['strict_complete'] === '1';
         $requestedMainFormId = isset($_GET['form_id']) ? (int) $_GET['form_id'] : 0;
 
+        //@mitesh@30112026#PqcsGenerateNameAlreadyFlagged - flag already 1: success so confirmation can continue
+        if ($requestedMainFormId > 0 && $this->mainFormGenerateNameFlagIsSet($requestedMainFormId)) {
+            $this->response(array(
+                'status' => 'Success',
+                'message' => 'Form Name Appended Sucessfully',
+                'gn_api_flg' => 1,
+            ), 200);
+        }
+
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
         $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
