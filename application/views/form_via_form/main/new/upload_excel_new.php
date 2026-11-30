@@ -1447,7 +1447,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
             else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
                 //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-                if($isScpUser || $isScp2User)
+                //@mitesh@30112026#PqcsReuploadSameAsUpload - Re-Upload deletes PQCS; same user as the upload form ($isScpUser)
+                if($isScpUser)
                 {
             ?>
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
@@ -2360,6 +2361,10 @@ if (!function_exists('pqcs_render_upload_zone')) {
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
+<?php //@mitesh@30112026#PqcsLinkSelect2 - jquery reload drops vendors select2; load select2 again for the same init ?>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/select2/select2.min.css" type="text/css" />
+<script src="<?= site_url(); ?>assets/externaljscss/select2/select2.min.js"></script>
+<script src="<?= site_url(); ?>assets/js/pqcs-send-acceptance-loader.js"></script>
 <script>
 /* //@mitesh@11082026#PqcsUploadProgressFix - Upload bytes map to 0–90%; 100% only when AJAX finishes (server processing) */
 function pqcsShowUploadProgress(barId, percentComplete, options) {
