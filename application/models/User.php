@@ -969,8 +969,11 @@ class User extends CI_Model
     }
 
     // @shiv.shankar - 23/11/26 - Added the function to get fix the filteration issue for the users list from digital twin man
-    // Same search fields as before. Module names are matched by id, and totals use COUNT(*),
-    // so a search does not build every user's module list before it can filter.
+    // @Nilesh@30112026##Digital Twin > Man filter was returning the wrong users.
+    // The search box skipped user id, role name, designation, role type and department, and it also matched module names.
+    // Search now matches user id, first name, last name, full name, email, employee id, user type, department, designation, role type and role name.
+    // Module names stay on the Apply dropdown. A selected module matches when user_modules contains that module id.
+    // Role 5 and role 7 keep the same list scope as usersListDigitalTwinNew. users.* is selected so the role join does not replace user columns.
 
     public function usersListDigitalTwinNewFilter($arg) {
         $this->applyDigitalTwinUserListFilters($arg);
@@ -979,7 +982,8 @@ class User extends CI_Model
             return (int) $this->db->count_all_results('users');
         }
 
-        $this->db->select("*, (SELECT GROUP_CONCAT(module_name) FROM modules WHERE find_in_set(module_id, users.user_modules) AND deleted_at = '0000-00-00 00:00:00') as user_modules_name", false);
+        // users.* keeps role-table columns from replacing user columns after the role join.
+        $this->db->select("users.*, (SELECT GROUP_CONCAT(module_name) FROM modules WHERE find_in_set(module_id, users.user_modules) AND deleted_at = '0000-00-00 00:00:00') as user_modules_name", false);
         if (!empty($arg['is_limit'])) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
@@ -993,27 +997,82 @@ class User extends CI_Model
         return $this->mapDigitalTwinUserListRows($res->result());
     }
 
+    // @Nilesh@30112026##Company, deleted, role scope, module Apply and search are applied together so the Man list and its total use the same filters.
     private function applyDigitalTwinUserListFilters($arg)
     {
+        $this->applyDigitalTwinUserRoleScope($arg);
         $this->db->where("company_id", $arg['company_id']);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        $this->db->join('user_role', 'user_role.role_id = users.user_role', 'left');
 
-        if (!empty($arg['site_id']) && !empty($arg['user_role']) && $arg['user_role'] == 5) {
-            $this->db->where("site_id", $arg['site_id']);
-        }
-
-        if (!empty($arg['module'])) {
-            $this->db->where("FIND_IN_SET(" . $this->db->escape($arg['module']) . ", user_modules) >", 0, false);
+        $moduleIds = $this->digitalTwinFilterModuleIds($arg['module'] ?? null);
+        if (count($moduleIds) > 0) {
+            $this->db->group_start();
+            foreach ($moduleIds as $moduleId) {
+                $this->db->or_where('FIND_IN_SET(' . $moduleId . ', users.user_modules) >', 0);
+            }
+            $this->db->group_end();
         }
 
         if (!empty($arg['user_id'])) {
-            $this->db->where("user_id", $arg['user_id']);
+            $this->db->where("users.user_id", $arg['user_id']);
         }
 
-        $this->db->where("user_role >", 2);
+        $this->db->where("users.user_role >", 2);
         $this->applyDigitalTwinUserListSearch($arg);
     }
 
+    // @Nilesh@30112026##Restored the old Man list scope that this filter had dropped.
+    // Role 5 hides roles 5 and 7, then keeps the logged-in site or users who share one of that user's modules. Role 7 hides other role 7 users.
+    private function applyDigitalTwinUserRoleScope($arg)
+    {
+        $loggedInRole = (int) ($arg['user_role'] ?? 0);
+        if ($loggedInRole === 5) {
+            $this->applyDigitalTwinRoleFiveScope($arg);
+            return;
+        }
+        if ($loggedInRole === 7) {
+            $this->db->where('users.user_role <>', 7);
+        }
+    }
+
+    private function applyDigitalTwinRoleFiveScope($arg)
+    {
+        $adminModules = $this->digitalTwinLoggedInUserModuleIds();
+        $this->db->where_not_in('users.user_role', array(7, 5));
+        if (empty($arg['site_id']) && count($adminModules) === 0) {
+            return;
+        }
+
+        $this->db->group_start();
+        if (!empty($arg['site_id'])) {
+            $this->db->where('users.site_id', $arg['site_id']);
+        }
+        foreach ($adminModules as $moduleId) {
+            $this->db->or_where('FIND_IN_SET(' . $moduleId . ', users.user_modules) >', 0);
+        }
+        $this->db->group_end();
+    }
+
+    private function digitalTwinLoggedInUserModuleIds()
+    {
+        $adminUserId = (int) $this->user_id;
+        if ($adminUserId <= 0) {
+            return array();
+        }
+
+        $adminQuery = $this->db->query(
+            'SELECT user_modules FROM users WHERE user_id = ' . $adminUserId . ' LIMIT 1'
+        );
+        if (!is_object($adminQuery) || $adminQuery->num_rows() === 0) {
+            return array();
+        }
+
+        return $this->digitalTwinFilterModuleIds(explode(',', (string) $adminQuery->row()->user_modules));
+    }
+
+    // @Nilesh@30112026##Search was missing the columns shown on the Man list, so role, id, designation and department searches returned no match or the wrong rows.
+    // It now matches user id, name, email, employee id, user type, department, designation, role type and role name. Module names are left to the Apply dropdown.
     private function applyDigitalTwinUserListSearch($arg)
     {
         if (!isset($arg['searchValue']) || trim((string) $arg['searchValue']) === '') {
@@ -1021,42 +1080,34 @@ class User extends CI_Model
         }
 
         $search = $this->db->escape(mb_strtolower(trim((string) $arg['searchValue']), 'UTF-8'));
-        $moduleMatchSql = $this->digitalTwinModuleNameMatchSql($search);
         $this->db->where(
-            "(INSTR(LOWER(COALESCE(firstname, '')), {$search}) > 0
-            OR INSTR(LOWER(COALESCE(lastname, '')), {$search}) > 0
-            OR INSTR(LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, ''))), {$search}) > 0
-            OR INSTR(LOWER(COALESCE(email, '')), {$search}) > 0
-            OR INSTR(LOWER(COALESCE(employee_id, '')), {$search}) > 0
-            OR INSTR(LOWER(COALESCE(user_type, '')), {$search}) > 0"
-            . $moduleMatchSql
-            . ")",
+            "(INSTR(CAST(users.user_id AS CHAR), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.firstname, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.lastname, '')), {$search}) > 0
+            OR INSTR(LOWER(CONCAT(COALESCE(users.firstname, ''), ' ', COALESCE(users.lastname, ''))), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.email, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.employee_id, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.user_type, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.department, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.user_designation, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(users.role_type, '')), {$search}) > 0
+            OR INSTR(LOWER(COALESCE(user_role.role_name, '')), {$search}) > 0)",
             null,
             false
         );
     }
 
-    private function digitalTwinModuleNameMatchSql($escapedSearch)
+    // @Nilesh@30112026##Module Apply posts the selection as an array. Casting each id to int stops the query from searching the word Array and failing. An empty selection adds no module filter.
+    private function digitalTwinFilterModuleIds($module)
     {
-        $moduleQuery = $this->db->query(
-            "SELECT module_id FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND INSTR(LOWER(COALESCE(module_name, '')), {$escapedSearch}) > 0"
-        );
-        if (!is_object($moduleQuery)) {
-            return '';
-        }
-
-        $parts = array();
-        foreach ($moduleQuery->result() as $moduleRow) {
-            $moduleId = (int) $moduleRow->module_id;
+        $moduleIds = array();
+        foreach ((array) $module as $moduleId) {
+            $moduleId = (int) $moduleId;
             if ($moduleId > 0) {
-                $parts[] = 'FIND_IN_SET(' . $moduleId . ', user_modules)';
+                $moduleIds[] = $moduleId;
             }
         }
-        if (count($parts) === 0) {
-            return '';
-        }
-
-        return ' OR (' . implode(' OR ', $parts) . ')';
+        return $moduleIds;
     }
 
     private function mapDigitalTwinUserListRows($result)
