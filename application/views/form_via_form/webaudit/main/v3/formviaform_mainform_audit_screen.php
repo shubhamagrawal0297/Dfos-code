@@ -1058,6 +1058,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     formula = formula.split('}').join(')');
                     const result = math.evaluate(formula);
                     $("#numberidv_" + selector).val(result);
+                    var formulaInput = document.getElementById("numberidv_" + selector);
+                    if (formulaInput && formulaInput.setCustomValidity) {
+                        formulaInput.setCustomValidity('');
+                    }
 
                     // var current_val = $(thisa).val();
                     $("#numberidv_" + selector).attr('style', 'border-color:lightgray !important');
@@ -1977,6 +1981,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $("#is_process_termination_val").val(0);
     }
 
+    function keepEnteredNumberText(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (value === '' || value === '-' || value === '.' || value === '-.' || value === '+') {
+            return value;
+        }
+        if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) {
+            return value;
+        }
+        var negative = value.charAt(0) === '-';
+        var body = negative ? value.slice(1) : value;
+        body = body.replace(/[^\d.]/g, '');
+        var dotIndex = body.indexOf('.');
+        if (dotIndex !== -1) {
+            body = body.slice(0, dotIndex + 1) + body.slice(dotIndex + 1).replace(/\./g, '');
+        }
+        return (negative ? '-' : '') + body;
+    }
+
     function checkNumberRange(thiselement, range_object, cloneId = '', questionCounter = '0', callFrom = "", showRemark = false) {
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -2014,9 +2036,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
         }
 
-        var parts = current_val ? current_val.split('.') : [];
-        if (parts.length > 1 && parts[1].length > 4) {
-            $(thiselement).val(parts[0] + '.' + parts[1].substr(0, 4)); // Limit to 4 digits after decimal
+        current_val = keepEnteredNumberText(current_val);
+        if (current_val !== $(thiselement).val()) {
+            $(thiselement).val(current_val);
+        }
+        if (thiselement && thiselement.setCustomValidity) {
+            var enteredNumberComplete = current_val === '' || /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(current_val);
+            thiselement.setCustomValidity(enteredNumberComplete ? '' : 'Enter a valid number.');
         }
 
         if (range_object.is_number_range && (current_val < range_object.number_min_range || current_val > range_object

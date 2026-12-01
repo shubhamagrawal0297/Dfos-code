@@ -1101,8 +1101,8 @@ if (!function_exists('editAuditSelectOptionMeta')) {
                     <!-- <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control" step="any" required onkeyup="return checkNCworkflow(<?= $audit_data->fvf_main_field_id; ?>)"> -->
                     
                     <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added, id added, is_remark_outrange added  -->
-                    <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control"
-                        step="any" required
+                    <input type="text" inputmode="decimal" autocomplete="off" name="answer" value="<?= htmlspecialchars((string) $audit_data->answer, ENT_QUOTES, 'UTF-8'); ?>" class="form-control"
+                        required
                         id="numberidv_<?= $audit_data->fvf_main_field_id; ?>"
                         is_outrange_nc_enabled="<?= $audit_data->is_outrange_nc_enabled ?>"
                         is_remark_outrange="<?= $audit_data->is_remark_outrange ?>"
@@ -4313,9 +4313,34 @@ if ($audit_data->is_nc_marked){
         $('#fvf_main_field_option_value').val(selected_radiovalue);
     }
 
+    function keepEnteredNumberText(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (value === '' || value === '-' || value === '.' || value === '-.' || value === '+') {
+            return value;
+        }
+        if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) {
+            return value;
+        }
+        var negative = value.charAt(0) === '-';
+        var body = negative ? value.slice(1) : value;
+        body = body.replace(/[^\d.]/g, '');
+        var dotIndex = body.indexOf('.');
+        if (dotIndex !== -1) {
+            body = body.slice(0, dotIndex + 1) + body.slice(dotIndex + 1).replace(/\./g, '');
+        }
+        return (negative ? '-' : '') + body;
+    }
+
     function changeNumberAns(thiselement, json_object) {
         var question_id = json_object.question_id;
-        var current_val = $(thiselement).val();
+        var current_val = keepEnteredNumberText($(thiselement).val());
+        if (current_val !== $(thiselement).val()) {
+            $(thiselement).val(current_val);
+        }
+        if (thiselement && thiselement.setCustomValidity) {
+            var enteredNumberComplete = current_val === '' || /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(current_val);
+            thiselement.setCustomValidity(enteredNumberComplete ? '' : 'Enter a valid number.');
+        }
         
         // @mitesh@25042025#is_outrange_nc_enabled
         var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
