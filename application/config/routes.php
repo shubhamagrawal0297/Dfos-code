@@ -1677,6 +1677,9 @@ $route['admin/formviaform/sub/field/store/new/excelupload'] = 'admin/form_via_fo
 $route['admin/formviaform/workflow/ifblock/list/(:any)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockWorkflow/$1';
 $route['admin/formviaform/workflow/ifblock/store'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockWorkflowStoreNew';
 $route['admin/formviaform/workflow/ifblock/save_user'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockWorkflowSaveUser';
+// ##Nilesh@27112026##- - IF block condition activity log page and existence check
+$route['admin/formviaform/workflow/ifblock/activity-log/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockConditionActivityLog/$1/$2';
+$route['admin/formviaform/workflow/ifblock/activity-log-exists/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockConditionActivityLogExists/$1/$2';
 $route['admin/formviaform/ifBlockflow/delete/(:any)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockFlowDelete/$1';
 
 /*--------------------- Web Audit -----------------*/
