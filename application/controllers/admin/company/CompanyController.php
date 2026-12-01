@@ -13,8 +13,15 @@ class CompanyController extends CI_Controller {
         $this->load->model('LogModal');
         $this->load->model('CompanyModel');
         
-        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) || $this->session->userdata("is_user_logged_in")['USER_ROLE'] > 1){
-            redirect("login",'refresh');die();
+        $sessionUser = $this->session->userdata("is_user_logged_in");
+        $sessionUser = is_array($sessionUser) ? $sessionUser : array();
+        if (!isset($sessionUser['USER_ID'])) {
+            redirect("login");
+            die();
+        }
+        //@Nilesh@27112026## - A refresh redirect to login is an empty HTTP 200. Send a signed-in non-super-admin to the dashboard.
+        if (isset($sessionUser['USER_ROLE']) && $sessionUser['USER_ROLE'] > 1) {
+            $this->UrlAccessModel->allowAccessForSuperAdmin(array(1));
         }
 
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
