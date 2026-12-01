@@ -1363,7 +1363,9 @@ class Form_audit_model extends CI_Model
                 //@kiran@06022025 - Formula-based questions are showing too many extra values after the decimal. Please refer to screenshots.
                 // Format formula-based answers: show as integer if no decimals, else show up to 2 decimals.
                 // User-entered Number answers stay exactly as stored.
-                if (is_numeric($value->answer) && !$this->isUserEnteredNumberAnswer($value)) { //@mitesh@16072025 - To show number as decimal if 10.00 then 10, if 10.223 then 10.22
+                if ($this->isUserEnteredNumberAnswer($value)) {
+                    $value->answer = $this->trimTrailingDecimalZeros($value->answer);
+                } elseif (is_numeric($value->answer)) { //@mitesh@16072025 - To show number as decimal if 10.00 then 10, if 10.223 then 10.22
                     $floatVal = (float)$value->answer;
                     $intVal = (int)$floatVal;
                     $value->answer = ($floatVal == $intVal) ? (string)$intVal : number_format($floatVal, 2, '.', '');
@@ -1814,6 +1816,19 @@ class Form_audit_model extends CI_Model
             'section_score_max' => $sectionScoreMax,
             'section_score_display' => $this->formatSectionScoreDisplay($sectionScoreObtain, $sectionScoreMax),
         ];
+    }
+
+    private function trimTrailingDecimalZeros($answer)
+    {
+        $answer = trim((string) $answer);
+        if (!preg_match('/^[+-]?\d+\.\d+$/', $answer)) {
+            return $answer;
+        }
+        $trimmed = preg_replace('/(\.\d*?)0+$/', '$1', $answer);
+        if ($trimmed === null) {
+            return $answer;
+        }
+        return rtrim($trimmed, '.');
     }
 
     private function isUserEnteredNumberAnswer($value)

@@ -1999,6 +1999,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return (negative ? '-' : '') + body;
     }
 
+    function trimTrailingNumberZeros(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (!/^[+-]?\d+\.\d+$/.test(value)) {
+            return value;
+        }
+        return value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
+
+    $(document).on('blur', 'input[inputmode="decimal"]', function () {
+        var trimmedNumber = trimTrailingNumberZeros($(this).val());
+        if (trimmedNumber !== $(this).val()) {
+            $(this).val(trimmedNumber);
+        }
+    });
+
     function checkNumberRange(thiselement, range_object, cloneId = '', questionCounter = '0', callFrom = "", showRemark = false) {
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -2037,6 +2052,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
 
         current_val = keepEnteredNumberText(current_val);
+        if (callFrom === 'onload') {
+            current_val = trimTrailingNumberZeros(current_val);
+        }
         if (current_val !== $(thiselement).val()) {
             $(thiselement).val(current_val);
         }
@@ -3895,6 +3913,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 ? window.getCsrfHash()
                 : $("#fvfAuditForm input[name=csrf_token]").first().val();
             $("#fvfAuditForm input[name=csrf_token]").val(csrfToken);
+            $('#fvfAuditForm input[inputmode="decimal"]').each(function() {
+                var trimmedNumber = trimTrailingNumberZeros($(this).val());
+                if (trimmedNumber !== $(this).val()) {
+                    $(this).val(trimmedNumber);
+                }
+            });
             var formDataArray = $("#fvfAuditForm").serializeArray().filter(function(item) {
                 return item.name !== 'csrf_token';
             });

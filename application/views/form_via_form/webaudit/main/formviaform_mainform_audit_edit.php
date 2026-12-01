@@ -2236,6 +2236,13 @@ if (!function_exists('editAuditSelectOptionMeta')) {
     $("#submitQuestionForm").submit(function(event) {
         console.log("IN");
         let fieldType = $("input[name=fvf_main_field_type]").val();
+        if (fieldType == "Number") {
+            var $numberAnswer = $(this).find('input[name="answer"][inputmode="decimal"]');
+            var trimmedNumber = trimTrailingNumberZeros($numberAnswer.val());
+            if (trimmedNumber !== $numberAnswer.val()) {
+                $numberAnswer.val(trimmedNumber);
+            }
+        }
 
         if (fieldType == "Attachment") {
             let maxAttachment = $(".maxAttachment").val();
@@ -4330,6 +4337,21 @@ if ($audit_data->is_nc_marked){
         }
         return (negative ? '-' : '') + body;
     }
+
+    function trimTrailingNumberZeros(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (!/^[+-]?\d+\.\d+$/.test(value)) {
+            return value;
+        }
+        return value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
+
+    $(document).on('blur', 'input[name="answer"][inputmode="decimal"]', function () {
+        var trimmedNumber = trimTrailingNumberZeros($(this).val());
+        if (trimmedNumber !== $(this).val()) {
+            $(this).val(trimmedNumber);
+        }
+    });
 
     function changeNumberAns(thiselement, json_object) {
         var question_id = json_object.question_id;
