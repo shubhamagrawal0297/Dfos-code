@@ -1529,3 +1529,40 @@ if (!function_exists('browser_tab_is_entity_id')) {
         return $key === 'id' || substr($key, -3) === '_id';
     }
 }
+
+// [Shiv shankar - 27 Nov 2026 - shared trim, empty, spaces, and length check]
+if (!function_exists('dfos_text_error')) {
+    function dfos_text_error($value, $label, $maxLength = 0)
+    {
+        $clean = is_string($value) ? trim($value) : '';
+        if ($clean === '') {
+            return $label . ' cannot contain only spaces.';
+        }
+        if ($maxLength > 0) {
+            $length = function_exists('mb_strlen') ? mb_strlen($clean, 'UTF-8') : strlen($clean);
+            if ($length > $maxLength) {
+                return $label . ' cannot be longer than ' . $maxLength . ' characters.';
+            }
+        }
+        return '';
+    }
+}
+
+// [Shiv shankar - 27 Nov 2026 - shared trim and spaces check for a list of fields]
+if (!function_exists('dfos_text_list_check')) {
+    function dfos_text_list_check($values, $label, $maxLength = 0)
+    {
+        if (!is_array($values)) {
+            return array('error' => $label . ' cannot contain only spaces.', 'values' => array());
+        }
+        $clean = array();
+        foreach ($values as $key => $value) {
+            $error = dfos_text_error($value, $label, $maxLength);
+            if ($error !== '') {
+                return array('error' => $error, 'values' => array());
+            }
+            $clean[$key] = trim($value);
+        }
+        return array('error' => '', 'values' => $clean);
+    }
+}

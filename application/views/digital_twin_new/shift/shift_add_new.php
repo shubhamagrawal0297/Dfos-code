@@ -72,13 +72,18 @@
         border-color: #E1E2E9 !important;
         background-color: #F8FAFC !important;
     }
+	#submit_shift label.error {
+		display: block;
+	}
 	.note-text{
+		display: block;
 		font-size: 12px;
     	color: #6E7079;
 	}
 </style>
 
-<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/digital-twin-new/shift-add-store" id="submit_shift">
+<!-- [Shiv shankar - 27 Nov 2026 - skip the browser tooltip and keep jQuery validation] -->
+<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/digital-twin-new/shift-add-store" id="submit_shift" novalidate data-existing-shifts="<?= htmlspecialchars(isset($existing_shifts_json) ? $existing_shifts_json : '[]', ENT_QUOTES, 'UTF-8'); ?>">
 
     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 
@@ -87,13 +92,16 @@
     <?php } ?>
 
     <div class="m-portlet__body">
+        <label class="error-message"></label>
         <div class="row">
             <div class="col-md-12">
                 <div class="form-group">
                     <label for="example-email-input" class="form-label">
                         Shift Name <span class="required-star">*</span>
                     </label>
-                    <input class="form-control m-input" type="text" value="<?=(!empty($shift_edit) ? $shift_edit->shift_name : '');?>" name="shift_name" required="" placeholder="Shift Name*">
+                    <input class="form-control m-input" type="text" value="<?= htmlspecialchars((string) (!empty($shift_edit) ? $shift_edit->shift_name : ''), ENT_QUOTES, 'UTF-8'); ?>" name="shift_name" required="" placeholder="Shift Name*">
+                    <!-- [Shiv shankar - 27 Nov 2026 - duplicate shift name error under the field] -->
+                    <label id="shift_name_error"></label>
                 </div>
             </div>
         </div>
@@ -115,6 +123,12 @@
                         <!-- readonly -->
                     </div>
                 </div>
+        </div>
+        <!-- [Shiv shankar - 27 Nov 2026 - shift time error under start and end time] -->
+        <div class="row">
+            <div class="col-md-12">
+                <label id="shift_time_error"></label>
+            </div>
         </div>
         <div class="row">
             <div class="col-md-6">
@@ -171,6 +185,8 @@
 						}
 						?>
 					</div>
+					<!-- [Shiv shankar - 27 Nov 2026 - working day error under the day buttons] -->
+					<label id="shift_days_error"></label>
 				</div>
 			</div>
 		</div>
@@ -239,9 +255,47 @@
 //   }
 </script>
 <script type="text/javascript">
+  // [Shiv shankar - 27 Nov 2026 - place each shift error under the field that failed]
+  function setShiftErrorLabel(node, message) {
+    if (!node) {
+      return;
+    }
+    node.textContent = message;
+    node.className = message === '' ? '' : 'error-message';
+  }
+
+  function showShiftFieldError(message) {
+    var nameText = '';
+    var daysText = '';
+    var timeText = '';
+    var topText = '';
+    var topError = document.querySelector('#submit_shift .m-portlet__body > .error-message');
+    if (message === 'This shift name already exists.') {
+      nameText = message;
+    } else if (message === 'Select at least one working day.') {
+      daysText = message;
+    } else if (message === 'Enter a valid start and end time.' || message === 'This shift overlaps an existing shift. No time is left in this window.') {
+      timeText = message;
+    } else if (message) {
+      topText = message;
+    }
+    setShiftErrorLabel(document.getElementById('shift_name_error'), nameText);
+    setShiftErrorLabel(document.getElementById('shift_days_error'), daysText);
+    setShiftErrorLabel(document.getElementById('shift_time_error'), timeText);
+    if (topError) {
+      topError.textContent = topText;
+    }
+  }
+
   $("#submit_shift").submit(function(e) {
       e.preventDefault();
       if(!$(this).valid()){
+        showShiftFieldError('');
+        return;
+      }
+      var shiftError = window.dtShiftSubmitError ? window.dtShiftSubmitError($(this)) : '';
+      if (shiftError) {
+        showShiftFieldError(shiftError);
         return;
       }
       if($(this).valid()){
@@ -251,13 +305,13 @@
           data: $(this).serialize(),
           success: function (data) {
             var data_ar = JSON.parse(data);
-            $(".error-message").html("");
+            showShiftFieldError('');
             if(data_ar.status == 1){
               $('#sample_1').DataTable().ajax.reload(null, false);
               $('#shiftAddEditView').modal('hide');
               return;
             }
-            $(".error-message").html(data_ar.message);
+            showShiftFieldError(data_ar.message || '');
           }
         });
       }
@@ -272,9 +326,28 @@
 		//dropdownParent: $("#shiftAddEditView")
 	});
 
+	// [Shiv shankar - 27 Nov 2026 - Start Day and End Day errors sit under the dropdown]
+	$("#submit_shift").validate({
+		errorPlacement: function (error, element) {
+			var select2 = element.next(".select2-container");
+			if (select2.length) {
+				error.insertAfter(select2);
+				return;
+			}
+			error.insertAfter(element);
+		}
+	});
+
 	// Add onchange event using jQuery
 	$("#start_day, #end_day").on("change", function () {
 		calculatehour();
+		setShiftErrorLabel(document.getElementById('shift_time_error'), '');
+	});
+	$("#start_time, #end_time").on("change", function () {
+		setShiftErrorLabel(document.getElementById('shift_time_error'), '');
+	});
+	$('input[name="shift_name"]').on('input', function () {
+		setShiftErrorLabel(document.getElementById('shift_name_error'), '');
 	});
 
 	$(document).ready(function () {
@@ -285,6 +358,7 @@
 			const checkbox = $(this).find('input[type="checkbox"]');
 			checkbox.prop('checked', !checkbox.prop('checked'));
 			$(this).toggleClass('active', checkbox.prop('checked'));
+			setShiftErrorLabel(document.getElementById('shift_days_error'), '');
 		});
 
 		// Handle checkAll toggle
@@ -295,6 +369,7 @@
 				checkbox.prop('checked', isChecked);
 				$(this).toggleClass('active', isChecked);
 			});
+			setShiftErrorLabel(document.getElementById('shift_days_error'), '');
 		});
 	});
   

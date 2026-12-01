@@ -112,7 +112,7 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="mould_name,sap_code">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
 					<table id="sample_2" class="table table-bordered resourceTbl model-plan-table" style="width: 100%;">

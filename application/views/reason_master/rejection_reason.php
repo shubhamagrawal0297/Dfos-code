@@ -179,7 +179,7 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="rejection_reason">
 				<input type="hidden" name="reason_type" value="rejection">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
@@ -321,7 +321,7 @@ $this->load->view("layout/header");
 								<td><?=($row->planned_reason == 1 ? "Planned Rejection" : "Unplanned Rejection");?></td>
 								<td><?=$module_name;?></td>
 								<td><?= $location_name; ?></td>
-								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
+								<td><?= date('d/m/Y h:i A', strtotime($row->created_at)); ?></td>
 								<td>
 									<div class="dropdown">
 										<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">

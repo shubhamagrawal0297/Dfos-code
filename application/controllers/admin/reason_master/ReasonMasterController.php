@@ -97,6 +97,14 @@ class ReasonMasterController extends CI_Controller
 
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($master_name, 'Name');
+        if ($nameCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $nameCheck['error']);
+            redirect('admin/department/master/add', 'refresh');
+            return;
+        }
+        $master_name = $nameCheck['values'];
         if(!empty($master_name)){
             foreach ($master_name as $key => $master) {
                 // @maulik@03122024 Check for existing record with the same company_id and master_name
@@ -140,6 +148,14 @@ class ReasonMasterController extends CI_Controller
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
         $location_ids = $this->input->post("location_ids");
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($master_name, 'Name');
+        if ($nameCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $nameCheck['error']);
+            redirect('admin/station/master/add', 'refresh');
+            return;
+        }
+        $master_name = $nameCheck['values'];
         if(!empty($master_name) && !empty($master_name[1]) && !empty($location_ids)){
             foreach ($master_name as $key => $master) {
                 $dataArray = array(
@@ -246,6 +262,14 @@ class ReasonMasterController extends CI_Controller
         }else{
             $url = "admin/reason/master/downtime/reason/add";
         }
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $reasonCheck = dfos_text_list_check($rejection_reason, 'Reason');
+        if ($reasonCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $reasonCheck['error']);
+            redirect($url, 'refresh');
+            return;
+        }
+        $rejection_reason = $reasonCheck['values'];
         if(!empty($rejection_reason) && count($rejection_reason) > 0){
             foreach ($rejection_reason as $key => $reason) {
                 $dataArray = array(
@@ -964,6 +988,14 @@ class ReasonMasterController extends CI_Controller
         * get list of model parameter
         */
         $mould_name = $this->input->post("mould_name");
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($mould_name, 'Model name');
+        if ($nameCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $nameCheck['error']);
+            redirect('admin/model/add', 'refresh');
+            return;
+        }
+        $mould_name = $nameCheck['values'];
         $no_of_cavities = $this->input->post("no_of_cavities");
         $active_cavities = $this->input->post("active_cavities");
         $ideal_cycle_time = $this->input->post("ideal_cycle_time");
@@ -971,6 +1003,13 @@ class ReasonMasterController extends CI_Controller
         $cavity_weight = $this->input->post("cavity_weight");
         $energy_multipler = $this->input->post("energy_multipler");
         $sap_code = $this->input->post("sap_code");
+        $sapCheck = dfos_text_list_check($sap_code, 'FG/SAP code');
+        if ($sapCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $sapCheck['error']);
+            redirect('admin/model/add', 'refresh');
+            return;
+        }
+        $sap_code = $sapCheck['values'];
         $resource_id = $this->input->post("resource_id");
         $model_qrcode = $this->input->post("model_qrcode");
         $id = $this->input->post('id');
@@ -1183,6 +1222,27 @@ class ReasonMasterController extends CI_Controller
         $location_id = $this->input->post("location_id");
         $model_name = $this->input->post("model_name");
         $id = $this->input->post('id');
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameCheck = dfos_text_list_check($model_name, 'Model name');
+        if ($nameCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $nameCheck['error']);
+            redirect('admin/model/interlock-mapping', 'refresh');
+            return;
+        }
+        $model_name = $nameCheck['values'];
+        $partCheck = dfos_text_list_check($part_no, 'Part No.');
+        if ($partCheck['error'] !== '') {
+            $this->session->set_flashdata('error', $partCheck['error']);
+            redirect('admin/model/interlock-mapping', 'refresh');
+            return;
+        }
+        $part_no = $partCheck['values'];
+        $duplicateMessage = $this->mappingBatchDuplicateMessage($model_name, $part_no, $location_id, $id);
+        if ($duplicateMessage !== '') {
+            $this->session->set_flashdata('error', $duplicateMessage);
+            redirect('admin/model/interlock-mapping', 'refresh');
+            return;
+        }
 
         if(!empty($model_name) && !empty($location_id)){
             // get one by one row data and insert
@@ -1191,6 +1251,7 @@ class ReasonMasterController extends CI_Controller
                     "company_id" => $this->company_id,
                     "location_id" => $location_id[$key] ?? '',
                     "model_name" => $name,
+                    // "part_no" => $part_no[$key],
                     "part_no" => $part_no[$key] ?? NULL,
                     "updated_at" => CURRENT_DATETIME,
                 );
@@ -1620,5 +1681,37 @@ class ReasonMasterController extends CI_Controller
             );
             $q++;
         }
+    }
+
+    private function mappingBatchDuplicateMessage($modelNames, $partNumbers, $locationIds, $ids)
+    {
+        $seen = array();
+        if (!is_array($modelNames)) {
+            return '';
+        }
+        foreach ($modelNames as $key => $name) {
+            $part = isset($partNumbers[$key]) ? (string) $partNumbers[$key] : '';
+            $location = isset($locationIds[$key]) ? trim((string) $locationIds[$key]) : '';
+            $currentId = (is_array($ids) && isset($ids[$key])) ? (int) $ids[$key] : 0;
+            $signature = strtolower($name) . '|' . strtolower($part) . '|' . $location;
+            if (isset($seen[$signature]) || $this->mappingAlreadyStored($name, $part, $location, $currentId)) {
+                return 'This model, part number, and resource mapping already exists.';
+            }
+            $seen[$signature] = true;
+        }
+        return '';
+    }
+
+    private function mappingAlreadyStored($modelName, $partNo, $locationId, $currentId)
+    {
+        $this->db->from('tbl_model_mapping');
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('LOWER(model_name) =', strtolower($modelName));
+        $this->db->where('LOWER(part_no) =', strtolower($partNo));
+        $this->db->where('location_id', $locationId);
+        if ($currentId > 0) {
+            $this->db->where('id !=', $currentId);
+        }
+        return $this->db->get()->row() !== null;
     }
 }

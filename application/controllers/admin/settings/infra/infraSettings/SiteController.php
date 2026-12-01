@@ -39,18 +39,17 @@ class SiteController extends CI_Controller {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
 
         $site_name = $this->input->post("site_name");
+        $site_name = is_string($site_name) ? trim($site_name) : '';
         $referer = $_SERVER['HTTP_REFERER'];
 
         $baseUrl = strtok($referer, '?');
         $url = $baseUrl;
 
         $id= $this->input->post("site_id"); //update
-        $spaceOnlyMessage = $this->siteNameSpaceOnlyMessage($site_name);
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $spaceOnlyMessage = dfos_text_error($site_name, 'Site name', 100);
         if ($spaceOnlyMessage !== '') {
             $this->session->set_flashdata('error', $spaceOnlyMessage);
-            redirect($url);die();
-        }
-        if(!$site_name) {
             redirect($url);die();
         }
 
@@ -197,16 +196,6 @@ class SiteController extends CI_Controller {
         redirect($url);
     }
 
-    private function siteNameSpaceOnlyMessage($siteName)
-    {
-        if (!is_string($siteName) || $siteName === '') {
-            return '';
-        }
-        if (trim($siteName) === '') {
-            return 'Site name cannot contain only spaces.';
-        }
-        return '';
-    }
 }
 
 ?>

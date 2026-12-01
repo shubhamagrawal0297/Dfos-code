@@ -148,7 +148,7 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="rejection_reason">
 				<input type="hidden" name="reason_type" value="downtime">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
@@ -288,7 +288,7 @@ $this->load->view("layout/header");
 								<td><?=($row->planned_reason == 1 ? "Planned Downtime" : "Unplanned Downtime");?></td>
 								<td><?=$module_name;?></td>
 								<td><?= !empty($location_name) ? str_replace(',', ', ', $location_name) : ''; ?></td>
-								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
+								<td><?= date('d/m/Y h:i A', strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a class="" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?= $row->id; ?>" title="Add SubReason" ><i class="fa fa fa-tag deleteIcon control_icons"></i></a> -->
 

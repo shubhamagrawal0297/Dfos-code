@@ -45,6 +45,16 @@ class LineController extends CI_Controller {
         
         // Build the new URL
         $url = $baseUrl . '?' . http_build_query($newParams);
+        $lineName = isset($_POST['line_name']) ? trim((string) $_POST['line_name']) : '';
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameError = dfos_text_error($lineName, 'Name', 100);
+        if ($nameError !== '') {
+            $this->session->set_flashdata('error', $nameError);
+            redirect($url, 'refresh');
+            die();
+        }
+        $insertData['line_name'] = $lineName;
+        $_POST['line_name'] = $lineName;
 
       
         // $insertData['line_id'];
@@ -53,7 +63,7 @@ class LineController extends CI_Controller {
        // echo "<pre>";print_r($insertData);exit();
 
         $insertData['user_id'] = $user_id_login;
-        $array_arg_check = array("table"=>"lines","fieldname"=>"line_name","id"=>$_POST['line_name'],"fieldname2"=>"department_id","id2"=>$_POST['department_id'],"fieldnotequal"=>"line_id","fieldnotid"=>isset($_POST['line_id']) ? $_POST['line_id'] : null);
+        $array_arg_check = array("table"=>"lines","fieldname"=>"line_name","id"=>$lineName,"fieldname2"=>"department_id","id2"=>$_POST['department_id'],"fieldnotequal"=>"line_id","fieldnotid"=>isset($_POST['line_id']) ? $_POST['line_id'] : null);
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
         
         if($already !='') {
@@ -185,6 +195,4 @@ class LineController extends CI_Controller {
         // echo $this->db->last_query();exit();
         echo json_encode($line_list);
     }
-
-    
 }

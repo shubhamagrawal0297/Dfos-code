@@ -215,7 +215,7 @@
             <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Land Line No</label> 
-                    <input id="LandLineNo1" class="form-control m-input" type="number" value="<?= $user_data->landline1 ?? ''; ?>" name="land_line_no1" placeholder="Land Line No" title="Land Line No">
+                    <input id="LandLineNo1" class="form-control m-input" type="text" inputmode="numeric" minlength="8" maxlength="12" value="<?= htmlspecialchars((string) ($user_data->landline1 ?? ''), ENT_QUOTES, 'UTF-8'); ?>" name="land_line_no1" placeholder="Land Line No" autocomplete="off">
                 </div>
             </div>
 
@@ -369,8 +369,8 @@
     </div>
 </form>
 
-<script src="<?= site_url(); ?>assets/js/validator/validation.js?<?= time(); ?>" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
+<script src="<?= site_url(); ?>assets/js/validator/validation.js?<?= time(); ?>" type="text/javascript"></script>
 
 <script type="text/javascript">
     $(".user_module_select").select2({
