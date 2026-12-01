@@ -2790,7 +2790,35 @@ if (!function_exists('editAuditSelectOptionMeta')) {
             return;
         }
 
+        // Same notice as the Attachment answer type. Image block and 10 MB check stay above this.
+        if (!isEditAttachmentExtensionAllowed(file.name)) {
+            notifyEditRejectedAttachmentExtension(id, file.name);
+            input.value = '';
+            return;
+        }
+
         uploadEnableAttachmentAnswer(input, file, id);
+    }
+
+    function editAttachmentAllowedExtensions() {
+        return ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt', 'mp4'];
+    }
+
+    function isEditAttachmentExtensionAllowed(fileName) {
+        var extension = String(fileName || '').split('.').pop().toLowerCase();
+        return editAttachmentAllowedExtensions().indexOf(extension) !== -1;
+    }
+
+    function notifyEditRejectedAttachmentExtension(id, fileName) {
+        var allowed = editAttachmentAllowedExtensions().join(', ');
+        var safeName = String(fileName || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        $('#error_msg' + id).html('<strong>Note : </strong>Invalid file type: ' + safeName + '. Allowed formats: ' + allowed);
+        if (typeof swal !== 'undefined') {
+            swal.fire('❌ Invalid file type: ' + safeName + '\n\nAllowed formats: ' + allowed);
+        }
     }
 
     function isEnableAttachmentImageBlocked(input, file) {
@@ -2814,12 +2842,27 @@ if (!function_exists('editAuditSelectOptionMeta')) {
             processData: false,
             contentType: false,
             success: function(res) {
-                var data = JSON.parse(res);
-                console.log('data=>', data)
-                $("#csrf_token_id").val(data.csrf_token);
-                //  #M01@maulik@01072024 - hide error msg after valid file upload
-                $('#error_msg' + id).html('');
-                $(thisa).closest('div').find("#audit_temp_file_id" + id).val(data.audit_temp_image);
+                var data = null;
+                try {
+                    data = (typeof res === 'string') ? JSON.parse(res) : res;
+                } catch (e) {
+                    data = null;
+                }
+                if (data && data.csrf_token) {
+                    $("#csrf_token_id").val(data.csrf_token);
+                }
+                if (data && data.audit_temp_image) {
+                    //  #M01@maulik@01072024 - hide error msg after valid file upload
+                    $('#error_msg' + id).html('');
+                    $(thisa).closest('div').find("#audit_temp_file_id" + id).val(data.audit_temp_image);
+                    return;
+                }
+                $(thisa).val('');
+                $('#error_msg' + id).html('<strong>Note : </strong>There is some issue with uploaded file. Please check and try again.');
+            },
+            error: function() {
+                $(thisa).val('');
+                $('#error_msg' + id).html('<strong>Note : </strong>There is some issue with uploaded file. Please check and try again.');
             }
         });
     }
