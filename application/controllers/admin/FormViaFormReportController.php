@@ -1,13 +1,12 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
-// ini_set('display_errors', 1);
-// error_reporting(E_ALL);
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class FormViaFormReportController extends CI_Controller {
 
     public function __construct()
     {
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model("FormViaFormMainModel");
@@ -142,7 +141,7 @@ class FormViaFormReportController extends CI_Controller {
             $excel_row++;
         }
         //download code
-        $name = "Consolidated_Report_".substr(md5(uniqid(rand(1,6))), 0, 10);
+        $name = "Consolidated_Report_".substr(bin2hex(random_bytes(5)), 0, 10);
         $object_writer = PHPExcel_IOFactory::createWriter($object, 'Excel5');
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="'.$name.'.xls"');
@@ -885,7 +884,7 @@ class FormViaFormReportController extends CI_Controller {
        
        $date = date('Y-m-d H:i:s');
        
-       $multipartSep = '-----'.md5($date).'-----'; 
+       $multipartSep = '-----'.bin2hex(random_bytes(8)).'-----'; 
        
        $headers =  array(
                          "From: $from",
@@ -1129,7 +1128,7 @@ class FormViaFormReportController extends CI_Controller {
               $y2 = $date2[2];
               $end_date = $y2.'-'.$m2.'-'.$d2;
 
-             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audits` WHERE `fvf_main_form_id` = ".$form_id." AND `deleted_at` = '0000-00-00 00:00:00' AND created_at between '".$start_date."' AND '".$end_date."' ORDER BY `created_at` DESC")->result();
+             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audits` WHERE `fvf_main_form_id` = ? AND `deleted_at` = '0000-00-00 00:00:00' AND created_at between ? AND ? ORDER BY `created_at` DESC", array($form_id, $start_date, $end_date))->result();
               $this->data['str_date'] = $start_date;
               $this->data['end_date'] = $end_date; 
           }
@@ -1199,7 +1198,7 @@ class FormViaFormReportController extends CI_Controller {
               $m2 = $date2[1];
               $y2 = $date2[2];
               $end_date = $y2.'-'.$m2.'-'.$d2;
-             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audit_answers` WHERE `fvf_main_form_id` = ".$form_id." AND task_status = '1' AND  date(created_at) between '".$start_date."' AND '".$end_date."' ORDER BY `created_at` DESC")->result();
+             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audit_answers` WHERE `fvf_main_form_id` = ? AND task_status = '1' AND  date(created_at) between ? AND ? ORDER BY `created_at` DESC", array($form_id, $start_date, $end_date))->result();
             $this->data['str_date'] = $start_date;
            $this->data['end_date'] = $end_date; 
          }
@@ -1270,7 +1269,7 @@ class FormViaFormReportController extends CI_Controller {
               $m2 = $date2[1];
               $y2 = $date2[2];
               $end_date = $y2.'-'.$m2.'-'.$d2;
-             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audit_answers` WHERE `fvf_main_form_id` = ".$form_id." AND task_status = '2' AND  date(created_at) between '".$start_date."' AND '".$end_date."' ORDER BY `created_at` DESC")->result();
+             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audit_answers` WHERE `fvf_main_form_id` = ? AND task_status = '2' AND  date(created_at) between ? AND ? ORDER BY `created_at` DESC", array($form_id, $start_date, $end_date))->result();
             $this->data['str_date'] = $start_date;
            $this->data['end_date'] = $end_date; 
          }
@@ -1341,7 +1340,7 @@ class FormViaFormReportController extends CI_Controller {
               $m2 = $date2[1];
               $y2 = $date2[2];
               $end_date = $y2.'-'.$m2.'-'.$d2;
-             $this->data['formaudits'] = $this->db->query("SELECT * FROM `sview_form_subform_data` WHERE `fvf_main_form_id` = ".$form_id." AND time_duration > 120 AND  date(created_at) between '".$start_date."' AND '".$end_date."' ORDER BY `created_at` DESC")->result();
+             $this->data['formaudits'] = $this->db->query("SELECT * FROM `sview_form_subform_data` WHERE `fvf_main_form_id` = ? AND time_duration > 120 AND  date(created_at) between ? AND ? ORDER BY `created_at` DESC", array($form_id, $start_date, $end_date))->result();
             $this->data['str_date'] = $start_date;
            $this->data['end_date'] = $end_date; 
          }
@@ -1428,7 +1427,7 @@ class FormViaFormReportController extends CI_Controller {
               $y2 = $date2[2];
               $end_date = $y2.'-'.$m2.'-'.$d2;
 
-             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audits` WHERE `fvf_main_form_id` = ".$form_id." AND `deleted_at` = '0000-00-00 00:00:00' AND created_at between '".$start_date."' AND '".$end_date."' ORDER BY `created_at` DESC")->result();
+             $this->data['formaudits'] = $this->db->query("SELECT * FROM `form_via_form_main_audits` WHERE `fvf_main_form_id` = ? AND `deleted_at` = '0000-00-00 00:00:00' AND created_at between ? AND ? ORDER BY `created_at` DESC", array($form_id, $start_date, $end_date))->result();
               $this->data['str_date'] = $start_date;
               $this->data['end_date'] = $end_date; 
           }

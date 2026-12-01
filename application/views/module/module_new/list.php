@@ -576,7 +576,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             <a class="btn action_btn" href="<?= site_url(); ?>admin/module/barcode-conditions/add/<?= $value->module_id; ?>">Barcode Conditions</a>
 
                                             <?php if ($value->module_type == 'form_via_form') : ?>
-                                                <a class="btn action_btn" href="<?= site_url(); ?>admin/formviaform/notification/template/<?= $value->module_id; ?>" target="_blank">Notify Templates</a>
+                                                <a class="btn action_btn" href="<?= site_url(); ?>admin/formviaform/notification/template/<?= $value->module_id; ?>" target="_blank" rel="noopener noreferrer">Notify Templates</a>
                                             <?php endif; ?>
 
                                             <?php if (isset($value->module_dashboard_status) && $value->module_dashboard_status == 0 && $value->module_type == 'audit') :  ?>

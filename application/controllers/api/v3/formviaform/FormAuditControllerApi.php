@@ -3,8 +3,6 @@
 if (!defined('BASEPATH'))
     exit('No direct script access allowed');
 require APPPATH . '/libraries/REST_Controller.php';
-//error_reporting(E_ALL);
-//ini_set('display_errors',1);
 
 class FormAuditControllerApi extends REST_Controller
 {
@@ -233,6 +231,12 @@ class FormAuditControllerApi extends REST_Controller
                 // #M0207@maulik@02072024 - hide and show audit clone option in mobile based on is_audit_clone_feature value
                 $audit->is_clone_icon = $audit->is_audit_clone_feature;
                 // end#M0207@maulik
+
+                //@kiran@02112026 - BUG - The Clone button is visible to IT Admins on activity cards for audits that were not audited by them.
+                if($audit->is_clone_icon == 1 && $audit->user_id != $user_id){
+                    $audit->is_clone_icon = '0';
+                }
+                //end@kiran@02112026
 
                 // @gunjan@13082024 - proxy date based on is_fvf_main_proxydate
                 $proxyDate = '';

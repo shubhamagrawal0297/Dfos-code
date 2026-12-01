@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
@@ -69,9 +72,15 @@ class DataModelController extends CI_Controller
             redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
             return;
         }
+        $columnMessage = $this->invalidDataModelColumnMessage($data_tag_column);
+        if ($data_model_id && $columnMessage !== '') {
+            $this->session->set_flashdata('error', $columnMessage);
+            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+            return;
+        }
         if($data_model_id && !empty($data_tag_name)){
 
-            $tbl_name = "data_model_" . $data_model_id;
+            $tbl_name = 'data_model_' . (int) $data_model_id;
             
             foreach ($data_tag_name as $key => $value) {
                 $size = "";
@@ -113,8 +122,14 @@ class DataModelController extends CI_Controller
                     }
                     if(!empty($id[$key]) && $id[$key] > 0){
                         $old_name = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$id[$key],"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+                        $oldColumn = isset($old_name->data_tag_column) ? (string) $old_name->data_tag_column : '';
+                        if ($this->isValidColumnName($oldColumn) !== 1) {
+                            $this->session->set_flashdata('error', 'Use only letters, numbers, and underscore, starting with a letter.');
+                            redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
+                            return;
+                        }
                         // For existing columns, we modify them
-                        $changed = $this->runDataModelQuery("ALTER TABLE $tbl_name CHANGE COLUMN  `" . $old_name->data_tag_column . "`  `" . $tbl_col_name . "`  " . $size . " ");
+                        $changed = $this->runDataModelQuery("ALTER TABLE `" . $tbl_name . "` CHANGE COLUMN  `" . $oldColumn . "`  `" . $tbl_col_name . "`  " . $size . " ");
                         if ($changed === false) {
                             $this->session->set_flashdata('error', 'Unable to save the parameter. Please try again.');
                             redirect('admin/data/model/tags/add/'.$data_model_id, 'refresh');
@@ -176,6 +191,17 @@ class DataModelController extends CI_Controller
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $id, $deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin data model tag delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "data_model_tags",
+                "table_id" => $id,
+                "log_type" => 'data_model_tag_delete',
+                "additional_data" => "Digital Twin Data Model tag delete, data_tag_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -303,6 +329,17 @@ class DataModelController extends CI_Controller
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->SitefunctionIot->updateData("data_model", "data_model_id", $id, $deleteUp);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin data model delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "data_model",
+                "table_id" => $id,
+                "log_type" => 'data_model_delete',
+                "additional_data" => "Digital Twin Data Model delete, data_model_id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -506,6 +543,23 @@ class DataModelController extends CI_Controller
     {
         // Must start with a letter, contain only letters, numbers, and underscore
         return preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $name);
+    }
+
+    private function invalidDataModelColumnMessage($columns)
+    {
+        if (!is_array($columns)) {
+            $columns = array($columns);
+        }
+        foreach ($columns as $column) {
+            $column = trim((string) $column);
+            if ($column === '') {
+                continue;
+            }
+            if ($this->isValidColumnName($column) !== 1) {
+                return 'Use only letters, numbers, and underscore, starting with a letter.';
+            }
+        }
+        return '';
     }
 
     //@Nilesh@15102026## - Columns created with every data model table
@@ -904,6 +958,7 @@ class DataModelController extends CI_Controller
             'limit' => $limit,
             'offset' => $offset,
             'search' => $search,
+            'multi_print' => $this->isDataModelMultiPrintEnabled($data_model) ? 1 : 0,
         ]);
 
     }
@@ -932,6 +987,7 @@ class DataModelController extends CI_Controller
             'columns_list' => $listData['columns_list'],
             'data_model_id' => $data_model_id,
             'assignee_delete' => $listData['assignee_delete'],
+            'multi_print' => $this->isDataModelMultiPrintEnabled($data_model_id) ? 1 : 0,
         ], true);
 
         echo json_encode([
@@ -1014,15 +1070,23 @@ class DataModelController extends CI_Controller
         if($id && $data_model_id){
             $tablename = "data_model_".$data_model_id;
             $this->SitefunctionIot->deleteData($tablename,"id",$id);
+            #ActivityLog-start @Nilesh@05112026 Digital Twin data model row delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => $tablename,
+                "table_id" => $id,
+                "log_type" => 'data_model_row_delete',
+                "additional_data" => "Digital Twin Data Model row delete, data_model_id = " . $data_model_id . ", id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             echo json_encode("success");
         }
     }
 
     public function exportRowTable()
     {
-
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
 
         $data_model_id = $this->input->get("data_model_id");
         if (!$data_model_id) {
@@ -1109,8 +1173,6 @@ class DataModelController extends CI_Controller
 
      public function uploadMachineData()
     {
-       // error_reporting(E_ALL);
-       // ini_set('display_errors', 1);
         $data = json_decode($this->input->post("data"));
         $data_model_id = $data->data_model_id ?? 0;
         if (!$data_model_id) {
@@ -1245,17 +1307,22 @@ class DataModelController extends CI_Controller
     }
     public function indexStatusChange(){
         $status = $this->input->post("status");
-        $data_tag_column = $this->input->post("data_tag_column");
-        $data_model_id = $this->input->post("data_model_id");
+        $data_tag_column = trim((string) $this->input->post("data_tag_column"));
+        $data_model_id = (int) $this->input->post("data_model_id");
 
-        $tablename = "data_model_" . $data_model_id;
+        if ($this->isValidColumnName($data_tag_column) !== 1) {
+            echo json_encode('Column name is not valid.');
+            return;
+        }
+
+        $tablename = 'data_model_' . $data_model_id;
         if($this->db->table_exists($tablename)){
-            $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE '" . $data_tag_column . "' ");
+            $rCheck = $this->db->query('SHOW COLUMNS FROM `' . $tablename . '` LIKE ' . $this->db->escape($data_tag_column));
             // echo $this->db->last_query();exit;
             if ($rCheck->num_rows() > 0) {
-                $index_name = "idx_" . $data_tag_column;
+                $index_name = 'idx_' . $data_tag_column;
                 if($status == 1){
-                    $this->db->query("CREATE INDEX ".$index_name." ON ".$tablename."(".$data_tag_column.")");
+                    $this->db->query('CREATE INDEX `' . $index_name . '` ON `' . $tablename . '` (`' . $data_tag_column . '`)');
                     echo json_encode("Index created successfully on " . $data_tag_column);
                 }else{
                     $indexExists = $this->db->query("SHOW INDEX FROM `{$tablename}` WHERE Key_name = " . $this->db->escape($index_name));
@@ -1305,7 +1372,7 @@ class DataModelController extends CI_Controller
         $s = 1;
         foreach ($section as $k => $v) {
             $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=" . $v['sort'] . " WHERE data_tag_id=" . $v['section']);
+            $sql = $this->db->query("UPDATE data_model_tags SET order_sequence=? WHERE data_tag_id=?", array($v['sort'], $v['section']));
         }
     }
 
@@ -1841,5 +1908,197 @@ class DataModelController extends CI_Controller
             'tags_list' => $tags_list,
             'pagination_links' => $pagination_links,
         ];
+    }
+
+    //@bhavesh@03112026 - One sticker payload per selected row, same fields as the detail modal print
+    public function multiPrintChange()
+    {
+        $data_model_id = (int) $this->input->post('data_model_id');
+        $status = ((int) $this->input->post('multi_print') === 1) ? 1 : 0;
+        if ($data_model_id < 1 || !$this->db->field_exists('multi_print', 'data_model')) {
+            echo json_encode(['status' => 'error', 'message' => 'Multi print is not available.']);
+            return;
+        }
+        $model = $this->db->select('data_model_id')
+            ->from('data_model')
+            ->where('data_model_id', $data_model_id)
+            ->where('company_id', $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        if (!$model) {
+            echo json_encode(['status' => 'error', 'message' => 'Data model not found.']);
+            return;
+        }
+        $this->db->where('data_model_id', $data_model_id)
+            ->update('data_model', array('multi_print' => $status, 'updated_at' => CURRENT_DATETIME));
+        echo json_encode(['status' => 'success']);
+    }
+
+    public function dataModelPrintLabels()
+    {
+        $data_model_id = (int) $this->input->get('data_model_id');
+        if (!$this->isDataModelMultiPrintEnabled($data_model_id)) {
+            echo json_encode(['status' => 'error', 'message' => 'Multi print is not enabled for this data model.']);
+            return;
+        }
+        $payload = $this->dataModelStickerLabels($data_model_id, $this->input->get('ids'));
+        if ($payload === null) {
+            echo json_encode(['status' => 'error', 'message' => 'Select at least one row to print.']);
+            return;
+        }
+        echo json_encode($payload);
+    }
+
+    private function isDataModelMultiPrintEnabled($dataModel)
+    {
+        if (is_object($dataModel)) {
+            return isset($dataModel->multi_print) && (int) $dataModel->multi_print === 1;
+        }
+        $data_model_id = (int) $dataModel;
+        if ($data_model_id < 1 || !$this->db->field_exists('multi_print', 'data_model')) {
+            return false;
+        }
+        $row = $this->db->select('multi_print')
+            ->from('data_model')
+            ->where('data_model_id', $data_model_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        return $row && (int) $row->multi_print === 1;
+    }
+
+    private function dataModelStickerLabels($data_model_id, $idsRaw)
+    {
+        $ids = $this->dataModelPrintIds($idsRaw);
+        if ($data_model_id < 1 || $ids === []) {
+            return null;
+        }
+        $table = 'data_model_' . $data_model_id;
+        if (!$this->db->table_exists($table)) {
+            return ['status' => 'error', 'message' => 'Data model table not found.'];
+        }
+        $rows = $this->db->where_in('id', $ids)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get($table)
+            ->result();
+        $byId = [];
+        foreach ($rows as $row) {
+            $byId[(int) $row->id] = $row;
+        }
+        return $this->dataModelStickerLabelList($ids, $byId, $this->dataModelQrColumns($data_model_id));
+    }
+
+    private function dataModelStickerLabelList(array $ids, array $byId, array $qrColumns)
+    {
+        $labels = [];
+        $skipped = 0;
+        foreach ($ids as $id) {
+            if (!isset($byId[$id])) {
+                $skipped++;
+                continue;
+            }
+            $label = $this->dataModelStickerPayload($byId[$id], $qrColumns);
+            if ($label['qrString'] === '') {
+                $skipped++;
+                continue;
+            }
+            $labels[] = $label;
+        }
+        return ['status' => 'success', 'labels' => $labels, 'skipped' => $skipped];
+    }
+
+    private function dataModelPrintIds($idsRaw)
+    {
+        $parts = is_array($idsRaw) ? $idsRaw : explode(',', (string) $idsRaw);
+        $ids = [];
+        foreach ($parts as $part) {
+            $id = (int) $part;
+            if ($id < 1 || isset($ids[$id]) || count($ids) >= 50) {
+                continue;
+            }
+            $ids[$id] = $id;
+        }
+        return array_values($ids);
+    }
+
+    private function dataModelQrColumns($data_model_id)
+    {
+        $rows = $this->db->select('data_tag_column')
+            ->from('data_model_tags')
+            ->where('data_model_id', (int) $data_model_id)
+            ->where('qr_string', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN data_tag_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result_array();
+        $columns = [];
+        foreach ($rows as $row) {
+            $name = (string) ($row['data_tag_column'] ?? '');
+            if (preg_match('/^[A-Za-z0-9_]+$/', $name) === 1) {
+                $columns[] = $name;
+            }
+        }
+        return $columns;
+    }
+
+    private function dataModelStickerPayload($row, array $qrColumns)
+    {
+        $tare = (float) $this->dataModelRowField($row, 'tare_Used');
+        $net = (float) $this->dataModelRowField($row, 'Quantity_Required');
+        return [
+            'qrString' => $this->dataModelQrString($row, $qrColumns),
+            'materialDesc' => $this->dataModelRowField($row, 'Material_Description'),
+            'po' => $this->dataModelRowField($row, 'Process_Order_No'),
+            'materialCode' => $this->dataModelRowField($row, 'Material_Code'),
+            'batch' => $this->dataModelRowField($row, 'Batch_No'),
+            'tare' => number_format($tare, 4, '.', ''),
+            'net' => number_format($net, 4, '.', ''),
+            'unit' => $this->dataModelRowField($row, 'Unit'),
+            'productName' => $this->dataModelLabelField($row, ['parent_material_description', 'parant_material_description']),
+            'productBatch' => $this->dataModelLabelField($row, ['parental_batch_no', 'parent_batch_no', 'parant_batch_no', 'parental_batch_number', 'parent_batch_number', 'parant_batch_number']),
+            'batchSize' => $this->dataModelLabelField($row, ['batch_size']),
+            'skuName' => $this->dataModelLabelField($row, ['sku_name']),
+            'skuCode' => $this->dataModelLabelField($row, ['sku_code']),
+            'batchNumber' => $this->dataModelLabelField($row, ['batch_number']),
+            'grnNumber' => $this->dataModelLabelField($row, ['grn_number', 'grn_no']),
+            'mfgDate' => $this->dataModelLabelField($row, ['mfg_date']),
+            'expDate' => $this->dataModelLabelField($row, ['exp_date']),
+            'testQuantity' => $this->dataModelLabelField($row, ['test_quantity']),
+            'testType' => $this->dataModelLabelField($row, ['test_type']),
+        ];
+    }
+
+    private function dataModelQrString($row, array $qrColumns)
+    {
+        $parts = [];
+        foreach ($qrColumns as $column) {
+            $parts[] = $this->dataModelRowField($row, $column);
+        }
+        return implode('/', $parts);
+    }
+
+    private function dataModelRowField($row, $column)
+    {
+        if (!is_object($row)) {
+            return '';
+        }
+        foreach (get_object_vars($row) as $name => $value) {
+            if (strcasecmp((string) $name, (string) $column) === 0) {
+                return (string) $value;
+            }
+        }
+        return '';
+    }
+
+    private function dataModelLabelField($row, array $columnNames)
+    {
+        $wanted = array_map('strtolower', $columnNames);
+        foreach (get_object_vars($row) as $name => $value) {
+            if (in_array(strtolower((string) $name), $wanted, true)) {
+                return (string) $value;
+            }
+        }
+        return '';
     }
 }

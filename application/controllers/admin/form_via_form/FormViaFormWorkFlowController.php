@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormWorkFlowController extends CI_Controller {
 
@@ -563,6 +566,12 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $data['assigned_users'] = $assigned_users_data;
         $data['subform_type'] = $connector_data->right_node_type;
         $data['next_connector_id'] = ($next_connector_id) ? $next_connector_id : '';
+        // ##Nilesh@27112026##- - Show the activity log button on the condition list only when logs exist
+        $data['if_block_activity_log_url'] = '';
+        $activityLogs = $this->ifBlockConditionActivityLogRows((int) $fvf_main_form_id, (int) $connector_id, 1);
+        if (!empty($activityLogs)) {
+            $data['if_block_activity_log_url'] = site_url('admin/formviaform/workflow/ifblock/activity-log/' . (int) $fvf_main_form_id . '/' . (int) $connector_id);
+        }
         // echo "<pre>";
         // print_r($data);die;
         $this->load->view("form_via_form/work_flow/work_flow_if_block",$data);
@@ -574,6 +583,13 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $ifBlockUsers = $_POST['if_block_users'];
         if($id)
         {
+            // ##Nilesh@27112026##- - Read the current IF block row so the activity log can store who updated the condition users
+            $existingRow = $this->db->select('id, form_id, unique_id, question_id, answer_value, operator, connector_id, if_block_users')
+                ->from('form_via_form_if_blocks')
+                ->where('id', $id)
+                ->limit(1)
+                ->get()
+                ->row();
             if($ifBlockUsers) {
                 $ifBlockUsers = implode(',',$ifBlockUsers);
             }
@@ -581,6 +597,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
                 $ifBlockUsers = "";
             }
             $this->db->update('form_via_form_if_blocks',array('if_block_users' => $ifBlockUsers),array('id' => $id));
+            // ##Nilesh@27112026##- - Store activity log for IF block condition user update, keyed by workflow id
+            $this->logIfBlockUserUpdate($existingRow, $ifBlockUsers);
             $this->session->set_flashdata('success', 'If block users updated successfully');
             $this->redirectToIfBlockList();
         }
@@ -690,6 +708,9 @@ class FormViaFormWorkFlowController extends CI_Controller {
              $right_form_type = 4;
         }
         $is_first_time = 0;
+        $unique_id = 0;
+        // ##Nilesh@27112026##- - Collect saved IF block conditions for the activity log
+        $loggedConditions = array();
         foreach($question_id as $key => $value){
             $question_id_ex1 = explode('####', $value);
             $array_insert = array(
@@ -720,7 +741,27 @@ class FormViaFormWorkFlowController extends CI_Controller {
                 $unique_id = $inserted;
 
             }
+            // ##Nilesh@27112026##- - Keep the inserted condition snapshot for the activity log
+            if ($inserted) {
+                $loggedConditions[] = array(
+                    'id' => (int) $inserted,
+                    'question_id' => $array_insert['question_id'],
+                    'answer_value' => $array_insert['answer_value'],
+                    'operator' => isset($array_insert['operator']) ? $array_insert['operator'] : '',
+                    'left_form_id' => $array_insert['left_form_id'],
+                    'left_form_type' => $array_insert['left_form_type'],
+                );
+            }
         }
+        // ##Nilesh@27112026##- - Store activity log for added IF block conditions, keyed by workflow id
+        $this->logIfBlockConditionInsert(
+            $connector_data->fvf_main_form_id,
+            $unique_id,
+            $connector_id,
+            $operator,
+            $if_block_users,
+            $loggedConditions
+        );
         $this->session->set_flashdata('success', 'Successfully assigned.');
         $this->redirectToIfBlockList();
     }
@@ -732,6 +773,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
     {
         //$this->Sitefunction->deleteData("form_via_form_if_blocks","unique_id",$id); //code commented @kiran@12112025#ifblocksoftdelete
         //@kiran@12112025#ifblocksoftdelete - soft delete
+        // ##Nilesh@27112026##- - Resolve workflow id so the delete activity log can be found by workflow
+        $workflowId = $this->ifBlockWorkflowIdByUniqueId($id);
         $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
         $this->Sitefunction->updateData("form_via_form_if_blocks","unique_id",$id,$deleted_at);
         #ActivityLog-start
@@ -740,7 +783,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
             "table_name" => "form_via_form_if_blocks",
             "table_id" => $id,
             "log_type" => 'if_block_condition_delete',
-            "additional_data" => "unique_id = $id",
+            // ##Nilesh@27112026##- - Include workflow id in the IF block condition delete log
+            "additional_data" => "unique_id = $id, workflow_id = ".$workflowId,
             "existing_entry" => null
         ];
         $this->ActivityLogModel->log_activity($logData);
@@ -1151,6 +1195,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
             //$this->Sitefunction->deleteData("form_via_form_if_blocks","unique_id",$id); // code commented by @kiran@12112025#ifblocksoftdelete
             
             //@kiran@12112025#ifblocksoftdelete - soft delete
+            // ##Nilesh@27112026##- - Resolve workflow id so the bulk delete activity log can be found by workflow
+            $workflowId = $this->ifBlockWorkflowIdByUniqueId($id);
             $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("form_via_form_if_blocks","unique_id",$id,$deleted_at);
             #ActivityLog-start
@@ -1159,7 +1205,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
                 "table_name" => "form_via_form_if_blocks",
                 "table_id" => $id,
                 "log_type" => 'if_block_condition_delete',
-                "additional_data" => "unique_id = $id",
+                // ##Nilesh@27112026##- - Include workflow id in the IF block condition delete log
+                "additional_data" => "unique_id = $id, workflow_id = ".$workflowId,
                 "existing_entry" => null
             ];
             $this->ActivityLogModel->log_activity($logData);
@@ -1167,6 +1214,556 @@ class FormViaFormWorkFlowController extends CI_Controller {
             //end@kiran@12112025#ifblocksoftdelete
         }
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    // ##Nilesh@27112026##- - JSON check used to show the Activity Log button only when logs exist
+    public function ifBlockConditionActivityLogExists($workflowId, $connectorId)
+    {
+        $workflowId = (int) $workflowId;
+        $connectorId = (int) $connectorId;
+        $exists = 0;
+        if ($workflowId > 0 && $connectorId > 0) {
+            $this->UrlAccessModel->validateFormAccess($workflowId);
+            $logs = $this->ifBlockConditionActivityLogRows($workflowId, $connectorId, 1);
+            $exists = empty($logs) ? 0 : 1;
+        }
+
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode(array('exists' => $exists)));
+    }
+
+    // ##Nilesh@27112026##- - Read-only page of IF block condition activity logs for one workflow connector
+    public function ifBlockConditionActivityLog($workflowId, $connectorId)
+    {
+        $workflowId = (int) $workflowId;
+        $connectorId = (int) $connectorId;
+        if ($workflowId <= 0 || $connectorId <= 0) {
+            show_404();
+            return;
+        }
+
+        $this->UrlAccessModel->validateFormAccess($workflowId);
+        $logs = $this->ifBlockConditionActivityLogRows($workflowId, $connectorId, 200);
+        $parsedLogs = array();
+        foreach ($logs as $log) {
+            $parsedLogs[] = array(
+                'created_at' => (string) $log->created_at,
+                'user_name' => $this->ifBlockActivityUserName($log),
+                'action' => $this->ifBlockActivityActionLabel($log->log_type),
+                'parsed' => $this->parseIfBlockActivityDetail((string) $log->additional_data),
+                'raw' => (string) $log->additional_data,
+            );
+        }
+        $questionNames = $this->ifBlockLogQuestionNames($parsedLogs);
+        $userNames = $this->ifBlockLogUserNames($parsedLogs);
+        $rows = array();
+        foreach ($parsedLogs as $item) {
+            $rows[] = array(
+                'created_at' => $item['created_at'],
+                'user_name' => $item['user_name'],
+                'action' => $item['action'],
+                'detail' => $this->ifBlockActivityDetailView($item['parsed'], $item['raw'], $questionNames, $userNames),
+            );
+        }
+
+        $this->load->view('form_via_form/work_flow/work_flow_if_block_activity_log', array(
+            'fvf_main_form_id' => $workflowId,
+            'connector_id' => $connectorId,
+            'rows' => $rows,
+        ));
+    }
+
+    // ##Nilesh@27112026##- - Read the workflow id stored on an IF block condition
+    private function ifBlockWorkflowIdByUniqueId($uniqueId)
+    {
+        $uniqueId = (int) $uniqueId;
+        if ($uniqueId <= 0) {
+            return 0;
+        }
+
+        $row = $this->db->select('form_id')
+            ->from('form_via_form_if_blocks')
+            ->where('unique_id', $uniqueId)
+            ->limit(1)
+            ->get()
+            ->row();
+        if (!$row || $row->form_id === null || $row->form_id === '') {
+            return 0;
+        }
+
+        return (int) $row->form_id;
+    }
+
+    // ##Nilesh@27112026##- - Write an IF block condition activity log using the workflow id as table_id
+    private function logIfBlockConditionActivity($action, $workflowId, $logType, $additionalData, $existingEntry)
+    {
+        $workflowId = (int) $workflowId;
+        if ($workflowId <= 0) {
+            return;
+        }
+
+        $logData = array(
+            'action' => $action,
+            'table_name' => 'form_via_form_if_blocks',
+            'table_id' => $workflowId,
+            'log_type' => $logType,
+            'additional_data' => $additionalData,
+            'existing_entry' => $existingEntry,
+        );
+        $this->ActivityLogModel->log_activity($logData);
+    }
+
+    // ##Nilesh@27112026##- - Store activity log when IF block conditions are added
+    private function logIfBlockConditionInsert($workflowId, $uniqueId, $connectorId, $operator, $ifBlockUsers, $conditions)
+    {
+        $workflowId = (int) $workflowId;
+        $uniqueId = (int) $uniqueId;
+        if ($workflowId <= 0 || $uniqueId <= 0 || empty($conditions)) {
+            return;
+        }
+
+        $operatorText = is_string($operator) ? $operator : '';
+        $snapshot = json_encode(array(
+            'workflow_id' => $workflowId,
+            'unique_id' => $uniqueId,
+            'connector_id' => (int) $connectorId,
+            'operator' => $operatorText,
+            'if_block_users' => $ifBlockUsers,
+            'conditions' => $conditions,
+        ));
+        $additional = 'workflow_id = ' . $workflowId
+            . ', unique_id = ' . $uniqueId
+            . ', connector_id = ' . (int) $connectorId
+            . ', operator = ' . $operatorText;
+        if ($snapshot !== false) {
+            $additional .= ', conditions = ' . $snapshot;
+        }
+
+        $this->logIfBlockConditionActivity(
+            'insert',
+            $workflowId,
+            'if_block_condition_insert',
+            $additional,
+            null
+        );
+    }
+
+    // ##Nilesh@27112026##- - Store activity log when IF block condition users are updated
+    private function logIfBlockUserUpdate($existingRow, $newUsers)
+    {
+        if (!$existingRow) {
+            return;
+        }
+
+        $workflowId = (int) $existingRow->form_id;
+        $previousUsers = (string) $existingRow->if_block_users;
+        $newUsers = (string) $newUsers;
+        if ($previousUsers === $newUsers) {
+            return;
+        }
+
+        $existingEntry = json_encode(array(
+            'id' => (int) $existingRow->id,
+            'unique_id' => (int) $existingRow->unique_id,
+            'workflow_id' => $workflowId,
+            'question_id' => (int) $existingRow->question_id,
+            'answer_value' => (string) $existingRow->answer_value,
+            'operator' => (string) $existingRow->operator,
+            'connector_id' => (int) $existingRow->connector_id,
+            'if_block_users' => $previousUsers,
+        ));
+        if ($existingEntry === false) {
+            $existingEntry = null;
+        }
+
+        $additional = 'workflow_id = ' . $workflowId
+            . ', unique_id = ' . (int) $existingRow->unique_id
+            . ', id = ' . (int) $existingRow->id
+            . ', question_id = ' . (int) $existingRow->question_id
+            . ', answer_value = ' . (string) $existingRow->answer_value
+            . ', if_block_users = ' . $newUsers;
+
+        $this->logIfBlockConditionActivity(
+            'update',
+            $workflowId,
+            'if_block_condition_update',
+            $additional,
+            $existingEntry
+        );
+    }
+
+    // ##Nilesh@27112026##- - Load IF block condition activity logs for one workflow connector
+    private function ifBlockConditionActivityLogRows($workflowId, $connectorId, $limit)
+    {
+        $workflowId = (int) $workflowId;
+        $connectorId = (int) $connectorId;
+        $limit = (int) $limit;
+        if ($workflowId <= 0 || $connectorId <= 0 || $limit <= 0) {
+            return array();
+        }
+
+        $uniqueIds = $this->ifBlockUniqueIdsForConnector($workflowId, $connectorId);
+        $this->db->select('activity_log.user_id, activity_log.log_type, activity_log.additional_data, activity_log.created_at, users.firstname, users.lastname');
+        $this->db->from('activity_log');
+        $this->db->join('users', 'users.user_id = activity_log.user_id', 'left');
+        $this->db->where('activity_log.table_name', 'form_via_form_if_blocks');
+        $this->db->where_in('activity_log.log_type', array(
+            'if_block_condition_insert',
+            'if_block_condition_update',
+            'if_block_condition_delete',
+        ));
+        $this->applyIfBlockActivityLogFilter($workflowId, $connectorId, $uniqueIds);
+        $this->db->order_by('activity_log.id', 'DESC');
+        $this->db->limit($limit);
+
+        return $this->db->get()->result();
+    }
+
+    // ##Nilesh@27112026##- - Condition groups saved on this IF block connector, including soft-deleted rows
+    private function ifBlockUniqueIdsForConnector($workflowId, $connectorId)
+    {
+        $rows = $this->db->select('unique_id')
+            ->from('form_via_form_if_blocks')
+            ->where('form_id', (int) $workflowId)
+            ->where('connector_id', (int) $connectorId)
+            ->get()
+            ->result();
+
+        $uniqueIds = array();
+        foreach ($rows as $row) {
+            $uniqueId = (int) $row->unique_id;
+            if ($uniqueId > 0) {
+                $uniqueIds[$uniqueId] = $uniqueId;
+            }
+        }
+
+        return array_values($uniqueIds);
+    }
+
+    // ##Nilesh@27112026##- - Match activity logs to this workflow and IF block connector
+    private function applyIfBlockActivityLogFilter($workflowId, $connectorId, $uniqueIds)
+    {
+        $connectorPattern = 'connector_id = ' . (int) $connectorId . '([^0-9]|$)';
+        $this->db->group_start();
+        $this->db->group_start();
+        $this->db->where('activity_log.table_id', (int) $workflowId);
+        $this->db->group_start();
+        $this->db->where('activity_log.additional_data REGEXP ' . $this->db->escape($connectorPattern), null, false);
+        if (!empty($uniqueIds)) {
+            $uniquePattern = 'unique_id = (' . implode('|', $uniqueIds) . ')([^0-9]|$)';
+            $this->db->or_where('activity_log.additional_data REGEXP ' . $this->db->escape($uniquePattern), null, false);
+        }
+        $this->db->group_end();
+        $this->db->group_end();
+        if (!empty($uniqueIds)) {
+            $this->db->or_group_start();
+            $this->db->where('activity_log.log_type', 'if_block_condition_delete');
+            $this->db->where_in('activity_log.table_id', $uniqueIds);
+            $this->db->group_end();
+        }
+        $this->db->group_end();
+    }
+
+    // ##Nilesh@27112026##- - Person name stored with the activity log
+    private function ifBlockActivityUserName($log)
+    {
+        $name = trim((string) $log->firstname . ' ' . (string) $log->lastname);
+        if ($name !== '') {
+            return $name;
+        }
+
+        return (string) (int) $log->user_id;
+    }
+
+    // ##Nilesh@27112026##- - Turn a stored IF block log into readable fields
+    private function parseIfBlockActivityDetail($detail)
+    {
+        $json = null;
+        $prefix = $detail;
+        $jsonStart = strpos($detail, '{');
+        if ($jsonStart !== false) {
+            $decoded = json_decode(substr($detail, $jsonStart), true);
+            if (is_array($decoded)) {
+                $json = $decoded;
+                $prefix = substr($detail, 0, $jsonStart);
+            }
+        }
+        $conditionsMarker = ', conditions =';
+        $conditionsPos = strpos($prefix, $conditionsMarker);
+        if ($conditionsPos !== false) {
+            $prefix = substr($prefix, 0, $conditionsPos);
+        }
+
+        $fields = $this->ifBlockLogPrefixFields($prefix);
+        $operator = $this->ifBlockLogOperator($json, $fields);
+        $userIds = $this->ifBlockLogUserIds($json, $fields);
+
+        return array(
+            'operator' => $operator,
+            'user_ids' => $userIds,
+            'conditions' => $this->ifBlockLogConditions($json, $fields, $operator),
+            'unique_id' => $this->ifBlockLogUniqueId($json, $fields),
+        );
+    }
+
+    // ##Nilesh@27112026##- - Read key values from an IF block log without splitting inside the answer
+    private function ifBlockLogPrefixFields($prefix)
+    {
+        $keys = array('workflow_id', 'unique_id', 'connector_id', 'operator', 'id', 'question_id', 'answer_value', 'if_block_users');
+        $fields = array();
+        foreach ($keys as $key) {
+            $marker = $key . ' = ';
+            $start = strpos($prefix, $marker);
+            if ($start === false) {
+                continue;
+            }
+            $valueStart = $start + strlen($marker);
+            $next = strlen($prefix);
+            foreach ($keys as $other) {
+                if ($other === $key) {
+                    continue;
+                }
+                $otherPos = strpos($prefix, ', ' . $other . ' = ', $valueStart);
+                if ($otherPos !== false && $otherPos < $next) {
+                    $next = $otherPos;
+                }
+            }
+            $fields[$key] = trim(substr($prefix, $valueStart, $next - $valueStart));
+        }
+
+        return $fields;
+    }
+
+    private function ifBlockLogOperator($json, $fields)
+    {
+        if (is_array($json) && isset($json['operator']) && is_string($json['operator'])) {
+            return $json['operator'];
+        }
+        if (isset($fields['operator'])) {
+            return (string) $fields['operator'];
+        }
+
+        return '';
+    }
+
+    private function ifBlockLogUserIds($json, $fields)
+    {
+        $userSource = '';
+        if (is_array($json) && isset($json['if_block_users'])) {
+            $userSource = (string) $json['if_block_users'];
+        } elseif (isset($fields['if_block_users'])) {
+            $userSource = (string) $fields['if_block_users'];
+        }
+
+        $userIds = array();
+        foreach (explode(',', $userSource) as $userId) {
+            $userId = (int) trim($userId);
+            if ($userId > 0) {
+                $userIds[$userId] = $userId;
+            }
+        }
+
+        return array_values($userIds);
+    }
+
+    private function ifBlockLogConditions($json, $fields, $operator)
+    {
+        if (is_array($json) && isset($json['conditions']) && is_array($json['conditions'])) {
+            return $this->ifBlockLogConditionsFromJson($json['conditions']);
+        }
+        if (!isset($fields['question_id']) && !isset($fields['answer_value'])) {
+            return array();
+        }
+
+        return array(array(
+            'question_id' => isset($fields['question_id']) ? (int) $fields['question_id'] : 0,
+            'form_type' => '',
+            'answer' => isset($fields['answer_value']) ? (string) $fields['answer_value'] : '',
+            'operator' => $operator,
+        ));
+    }
+
+    private function ifBlockLogConditionsFromJson($conditions)
+    {
+        $rows = array();
+        foreach ($conditions as $condition) {
+            if (!is_array($condition)) {
+                continue;
+            }
+            $rows[] = array(
+                'question_id' => isset($condition['question_id']) ? (int) $condition['question_id'] : 0,
+                'form_type' => isset($condition['left_form_type']) ? (string) $condition['left_form_type'] : '',
+                'answer' => isset($condition['answer_value']) ? (string) $condition['answer_value'] : '',
+                'operator' => isset($condition['operator']) ? (string) $condition['operator'] : '',
+            );
+        }
+
+        return $rows;
+    }
+
+    private function ifBlockLogUniqueId($json, $fields)
+    {
+        if (isset($fields['unique_id'])) {
+            return (int) $fields['unique_id'];
+        }
+        if (is_array($json) && isset($json['unique_id'])) {
+            return (int) $json['unique_id'];
+        }
+
+        return 0;
+    }
+
+    // ##Nilesh@27112026##- - Question names for the activity log detail
+    private function ifBlockLogQuestionNames($parsedLogs)
+    {
+        $mainIds = array();
+        $subIds = array();
+        foreach ($parsedLogs as $item) {
+            foreach ($item['parsed']['conditions'] as $condition) {
+                $questionId = (int) $condition['question_id'];
+                if ($questionId <= 0) {
+                    continue;
+                }
+                if ((string) $condition['form_type'] === '2') {
+                    $subIds[$questionId] = $questionId;
+                    continue;
+                }
+                $mainIds[$questionId] = $questionId;
+            }
+        }
+
+        $names = array();
+        $this->ifBlockLogFillQuestionNames($names, 'main', 'form_via_form_main_fields', 'fvf_main_field_id', 'fvf_main_field_name', $mainIds);
+        $this->ifBlockLogFillQuestionNames($names, 'sub', 'form_via_form_sub_fields', 'fvf_sub_field_id', 'fvf_sub_field_name', $subIds);
+
+        return $names;
+    }
+
+    private function ifBlockLogFillQuestionNames(&$names, $typeKey, $table, $idColumn, $nameColumn, $ids)
+    {
+        if ($ids === array()) {
+            return;
+        }
+
+        $rows = $this->db->select($idColumn . ', ' . $nameColumn)
+            ->from($table)
+            ->where_in($idColumn, array_values($ids))
+            ->get()
+            ->result();
+        foreach ($rows as $row) {
+            $names[$typeKey . '_' . (int) $row->$idColumn] = (string) $row->$nameColumn;
+        }
+    }
+
+    // ##Nilesh@27112026##- - User names assigned on the logged IF block condition
+    private function ifBlockLogUserNames($parsedLogs)
+    {
+        $ids = array();
+        foreach ($parsedLogs as $item) {
+            foreach ($item['parsed']['user_ids'] as $userId) {
+                $userId = (int) $userId;
+                if ($userId > 0) {
+                    $ids[$userId] = $userId;
+                }
+            }
+        }
+        if ($ids === array()) {
+            return array();
+        }
+
+        $rows = $this->db->select('user_id, firstname, lastname')
+            ->from('users')
+            ->where_in('user_id', array_values($ids))
+            ->get()
+            ->result();
+        $names = array();
+        foreach ($rows as $row) {
+            $names[(int) $row->user_id] = trim((string) $row->firstname . ' ' . (string) $row->lastname);
+        }
+
+        return $names;
+    }
+
+    private function ifBlockLogUserLabel($userIds, $userNames)
+    {
+        $labels = array();
+        foreach ($userIds as $userId) {
+            $userId = (int) $userId;
+            if ($userId <= 0) {
+                continue;
+            }
+            if (isset($userNames[$userId]) && $userNames[$userId] !== '') {
+                $labels[] = $userNames[$userId];
+                continue;
+            }
+            $labels[] = (string) $userId;
+        }
+
+        return implode(', ', $labels);
+    }
+
+    private function ifBlockLogQuestionLabel($condition, $questionNames)
+    {
+        $questionId = (int) $condition['question_id'];
+        if ($questionId <= 0) {
+            return '';
+        }
+        $subKey = 'sub_' . $questionId;
+        $mainKey = 'main_' . $questionId;
+        if ((string) $condition['form_type'] === '2' && isset($questionNames[$subKey]) && $questionNames[$subKey] !== '') {
+            return $questionNames[$subKey];
+        }
+        if (isset($questionNames[$mainKey]) && $questionNames[$mainKey] !== '') {
+            return $questionNames[$mainKey];
+        }
+        if (isset($questionNames[$subKey]) && $questionNames[$subKey] !== '') {
+            return $questionNames[$subKey];
+        }
+
+        return 'Question #' . $questionId;
+    }
+
+    // ##Nilesh@27112026##- - Readable detail for one IF block activity log row
+    private function ifBlockActivityDetailView($parsed, $raw, $questionNames, $userNames)
+    {
+        $conditions = array();
+        foreach ($parsed['conditions'] as $condition) {
+            $conditions[] = array(
+                'question' => $this->ifBlockLogQuestionLabel($condition, $questionNames),
+                'answer' => (string) $condition['answer'],
+                'operator' => (string) $condition['operator'],
+            );
+        }
+
+        $uniqueId = (int) $parsed['unique_id'];
+        $operator = (string) $parsed['operator'];
+        $users = $this->ifBlockLogUserLabel($parsed['user_ids'], $userNames);
+        $showRaw = $conditions === array() && $uniqueId <= 0 && $operator === '' && $users === '';
+
+        return array(
+            'unique_id' => $uniqueId,
+            'operator' => $operator,
+            'users' => $users,
+            'conditions' => $conditions,
+            'raw' => $showRaw ? $raw : '',
+        );
+    }
+
+    // ##Nilesh@27112026##- - Label for an IF block condition activity log row
+    private function ifBlockActivityActionLabel($logType)
+    {
+        if ($logType === 'if_block_condition_insert') {
+            return 'Added';
+        }
+        if ($logType === 'if_block_condition_update') {
+            return 'Updated';
+        }
+        if ($logType === 'if_block_condition_delete') {
+            return 'Deleted';
+        }
+
+        return '';
     }
 
     private function redirectToIfBlockList()

@@ -1,5 +1,8 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class DataApiController extends CI_Controller
 {
@@ -46,9 +49,12 @@ class DataApiController extends CI_Controller
 
         $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@16012026#brokenaccesscontrol
-        $editFile = $this->input->get("file");
+        $editFile = $this->dataApiFileName($this->input->get("file"));
 
-        $data['list'] = $this->db->query('select * from dataAPi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') order by id desc')->result();
+        $data['list'] = $this->db->query(
+            'SELECT * FROM dataAPi WHERE deleted_at IS NULL AND (company_id IS NULL OR company_id = ?) ORDER BY id DESC',
+            array((int) $this->company_id)
+        )->result();
         // $data['list'] = $this->Sitefunction->fetchData(
         //     "dataApi",
         //     [
@@ -62,7 +68,7 @@ class DataApiController extends CI_Controller
             // Load the file content for editing
             $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
             $file_path = $save_path . $editFile;
-            if (!file_exists($file_path)) {
+            if (!is_file($file_path)) {
                 die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
             }
             $fileContent = file_get_contents($file_path);
@@ -171,6 +177,9 @@ class DataApiController extends CI_Controller
                 if(strpos($key, 'sum') === 0 ){ // starts with sum
                     continue; // Skip to next iteration
                 }
+                if (!$this->dataApiIdentifier($key)) {
+                    continue;
+                }
                 $variables[] = $key;
             }
         }
@@ -198,6 +207,9 @@ class DataApiController extends CI_Controller
                 // Skip sum variables
                 if(strpos($key, 'sum') === 0 ){ // starts with sum
                     continue; // Skip to next iteration
+                }
+                if (!$this->dataApiIdentifier($key)) {
+                    continue;
                 }
                 $variables[] = $key;
             }
@@ -349,7 +361,7 @@ class DataApiController extends CI_Controller
         $botUrl           = $this->input->post("bot_url");
         $api_description  = $this->input->post("api_description");
         $code             = $this->input->post("code");
-        $edit_file        = $this->input->post("edit_file");
+        $edit_file        = $this->dataApiFileName($this->input->post("edit_file"));
         $requested_method = $this->input->post("request_type") ?? 'GET';
         
          // Validate request method        
@@ -834,11 +846,26 @@ class DataApiController extends CI_Controller
                 }
             ";
 
-            // Trigger bot if bot URL is provided
+            // Trigger bot if bot URL is provided. Credentials are read when the API runs.
             if(!empty($botUrl)) {
                 $botTrigger = "
-                    \$apiUser = 'bot_engine';
-                    \$apiPass = ')zY^D9z=5;j`vHyh';
+                    \$this->ci->load->library('integrations');
+                    \$botEngineCreds = \$this->ci->integrations->botEngine();
+                    \$apiUser = (isset(\$botEngineCreds['username']) && is_string(\$botEngineCreds['username'])) ? \$botEngineCreds['username'] : '';
+                    \$apiPass = (isset(\$botEngineCreds['password']) && is_string(\$botEngineCreds['password'])) ? \$botEngineCreds['password'] : '';
+
+                    if (\$apiUser === '' || \$apiPass === '') {
+                        log_message('error', 'Bot engine credentials are not configured.');
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Failed to trigger bot: bot engine credentials are not configured.',
+                            'error' => 'Bot engine credentials are not configured.',
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
 
                     \$ch = curl_init('{$botUrl}');
                     curl_setopt(\$ch, CURLOPT_RETURNTRANSFER, true);
@@ -1116,12 +1143,14 @@ CODE;
                     }
 
                     $current_section_data = $selecteValues[$sectionKey];  // Get current section data.
-                    $currentQuestions = $current_section_data[0]['question_id']; // Get current questions.
+                    $currentQuestions = (int) ($current_section_data[0]['question_id'] ?? 0); // Get current questions.
                     
                     
                     // Check if drilldoem exclude same option for current question is enabled from using query.
-                    $drilldownExcludeQry = 'SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE drilldown_relational_qn_id = '.$currentQuestions.' and drilldown_exclude_same_option = 1 LIMIT 1';
-                    $drilldownExcludeResult = $this->db->query($drilldownExcludeQry);
+                    $drilldownExcludeResult = $this->db->query(
+                        'SELECT fvf_main_field_id FROM form_via_form_main_fields WHERE drilldown_relational_qn_id = ? AND drilldown_exclude_same_option = 1 LIMIT 1',
+                        array($currentQuestions)
+                    );
                     if($drilldownExcludeResult && $drilldownExcludeResult->num_rows() > 0){
                         $exclude_same_option = true;
                         $drilldownExcludeData = $drilldownExcludeResult->row_array();
@@ -1286,7 +1315,10 @@ CODE;
         // Boilerplate template for API
         $template = <<<'PHP'
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 class {$className}
 {
     public $ci;
@@ -1431,7 +1463,7 @@ PHP;
         if(!in_array($requested_method, array('INSERT'))){
             if (!empty($arguments) && is_array($arguments)) {
                 foreach ($arguments as $arg) {
-                    if (!empty($arg)) {
+                    if (is_string($arg) && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $arg)) {
                         $arguments_code .= '$' . $arg . ' = $this->ci->input->post("' . $arg . '") ?? $this->ci->input->get("' . $arg . '");' . "\n";
                     }
                 }
@@ -1467,7 +1499,7 @@ PHP;
                 if(!in_array($requested_method, array('QR'))){
                     $arguments_check_code .= '$varArr = [];' . "\n";
                     foreach ($arguments as $arg) {
-                        if (!empty($arg)) {
+                        if ($this->dataApiIdentifier($arg)) {
                             // Check if argument is empty
                             $arguments_check_code .= 'if (empty($' . $arg . ')) { ' . "\n";
                             $arguments_check_code .= '    http_response_code(400); ' . "\n";
@@ -1600,7 +1632,7 @@ PHP;
 
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         if (!is_dir($save_path)) {
-            if (!mkdir($save_path, 0777, true)) {
+            if (!mkdir($save_path, DIR_WRITE_MODE, true)) {
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
@@ -1615,10 +1647,10 @@ PHP;
     {
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
 
-        $editFile = $this->input->get("file");
+        $editFile = $this->dataApiFileName($this->input->get("file"));
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         $file_path = $save_path . $editFile;
-        if (!file_exists($file_path)) {
+        if ($editFile === '' || !is_file($file_path)) {
             die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
         }
         $code = file_get_contents($file_path);
@@ -1860,8 +1892,8 @@ PHP;
         $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
 
         if (!is_dir($save_path)) {
-            //mkdir($save_path, 0777, true);
-            if (!mkdir($save_path, 0777, true)) {
+            //mkdir($save_path, DIR_WRITE_MODE, true);
+            if (!mkdir($save_path, DIR_WRITE_MODE, true)) {
                 die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
             }
         }
@@ -1926,8 +1958,9 @@ PHP;
             $burl = $this->externalBotAirflowBaseUrl($bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($bot_type, $this->input->post("api_type_main"));
             
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
 
@@ -2076,6 +2109,13 @@ PHP;
 
     public function run($fileName = '', $methodName = 'index')
     {
+        $fileName = basename(str_replace('\\', '/', (string) $fileName));
+        $methodName = (string) $methodName;
+        if (preg_match('/^[A-Za-z0-9_]+$/', $fileName) !== 1 || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $methodName) !== 1) {
+            show_404();
+            return;
+        }
+
         $filePath = FCPATH . 'uploads/apis/' . $fileName . '.php';
 
         if (!file_exists($filePath)) {
@@ -2149,8 +2189,9 @@ PHP;
             // API endpoint
             $burl = $this->externalBotAirflowBaseUrl($data->bot_type);
             $url = $burl . $this->externalBotCreatorDagRunsPath($data->bot_type);
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             // cURL init
             $ch = curl_init($url);
 
@@ -2158,8 +2199,7 @@ PHP;
             curl_setopt($ch, CURLOPT_POST, true);
             //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                "Content-Type: application/json",
-                "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
+                "Content-Type: application/json"
             ]);
             curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
 
@@ -2242,8 +2282,9 @@ PHP;
 
             // First, verify DAG exists
             $checkUrl = $burl . "api/v1/dags/" . $php_dag_id;
-            $apiUser = 'bot_engine';
-            $apiPass = ')zY^D9z=5;j`vHyh';
+            $botEngineCreds = $this->getBotEngineCredentials();
+            $apiUser = $botEngineCreds['username'];
+            $apiPass = $botEngineCreds['password'];
             
             $ch = curl_init($checkUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -2539,7 +2580,7 @@ PHP;
         }
 
         $historyRoot = $this->botApiHistoryDir();
-        if (!is_dir($historyRoot) && !mkdir($historyRoot, 0777, true) && !is_dir($historyRoot)) {
+        if (!is_dir($historyRoot) && !mkdir($historyRoot, DIR_WRITE_MODE, true) && !is_dir($historyRoot)) {
             log_message('error', 'BOT history folder could not be created: ' . $historyRoot);
             return false;
         }
@@ -2549,7 +2590,7 @@ PHP;
         }
 
         $dir = $historyRoot . (int) $bot->id . '/';
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !mkdir($dir, DIR_WRITE_MODE, true) && !is_dir($dir)) {
             log_message('error', 'BOT history folder could not be created: ' . $dir);
             return false;
         }
@@ -2714,12 +2755,12 @@ PHP;
             }
         }
 
-        return $base . date('Ymd_His') . '_' . rand(1000, 9999) . '.txt';
+        return $base . date('Ymd_His') . '_' . random_int(1000, 9999) . '.txt';
     }
 
     private function makeDagRunId()
     {
-        return 'bot_' . date('YmdHis') . '_' . substr(str_replace('.', '', uniqid('', true)), -8);
+        return 'bot_' . date('YmdHis') . '_' . bin2hex(random_bytes(4));
     }
 
     private function triggerExternalBotDag($bot, $dagRunId)
@@ -2741,8 +2782,9 @@ PHP;
         $burl = $this->externalBotAirflowBaseUrl($bot->bot_type);
         $url = $burl . $this->externalBotCreatorDagRunsPath($bot->bot_type);
 
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_ENCODING, '');
@@ -2860,6 +2902,16 @@ PHP;
         return '# Bot type: ' . $typeLabel . "\n"
             . '# Sample starter code for this DAG type. Replace this with your bot logic.' . "\n"
             . "print(\"hello world\")\n";
+    }
+
+    private function getBotEngineCredentials()
+    {
+        $this->config->load('integrations', true);
+
+        return array(
+            'username' => $this->config->item('bot_engine_username', 'integrations'),
+            'password' => $this->config->item('bot_engine_password', 'integrations'),
+        );
     }
 
     private function externalBotAirflowBaseUrl($botType = '')
@@ -3091,8 +3143,9 @@ PHP;
             return array();
         }
 
-        $apiUser = 'bot_engine';
-        $apiPass = ')zY^D9z=5;j`vHyh';
+        $botEngineCreds = $this->getBotEngineCredentials();
+        $apiUser = $botEngineCreds['username'];
+        $apiPass = $botEngineCreds['password'];
         $queries = array(
             'total' => '',
             'success' => 'success',
@@ -3198,10 +3251,12 @@ PHP;
 
     private function externalBotAirflowAuth($botType = '')
     {
+        $botEngineCreds = $this->getBotEngineCredentials();
+
         return array(
             'base' => $this->externalBotAirflowBaseUrl($botType),
-            'user' => 'bot_engine',
-            'pass' => ')zY^D9z=5;j`vHyh',
+            'user' => $botEngineCreds['username'],
+            'pass' => $botEngineCreds['password'],
         );
     }
 
@@ -4068,7 +4123,7 @@ PHP;
         $newName = $this->nextBotFileName($source->name);
         $dagRunId = $this->makeDagRunId();
         $savePath = rtrim(FCPATH, '/\\') . '/uploads/botApis/';
-        if (!is_dir($savePath) && !mkdir($savePath, 0777, true) && !is_dir($savePath)) {
+        if (!is_dir($savePath) && !mkdir($savePath, DIR_WRITE_MODE, true) && !is_dir($savePath)) {
             $this->jsonBotHistory(array('success' => false, 'message' => 'The bot folder could not be created.'));
         }
         if (file_put_contents($savePath . $newName, $code) === false) {
@@ -4175,6 +4230,64 @@ PHP;
         }
     }
 
+    private function dataApiFileName($fileName)
+    {
+        $fileName = basename(str_replace('\\', '/', (string) $fileName));
+        if ($fileName === '' || preg_match('/^[A-Za-z0-9_]+\.php$/', $fileName) !== 1) {
+            return '';
+        }
+
+        return $fileName;
+    }
+
+    private function dataApiIdentifier($name)
+    {
+        return is_string($name) && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1;
+    }
+
+    private function dataApiFormQuestions($formId, $universalOnly = false)
+    {
+        $sql = 'SELECT fvf_main_field_id AS question_id, fvf_main_field_name AS question_name';
+        $params = array((int) $formId, '0000-00-00 00:00:00');
+        if ($universalOnly) {
+            $sql .= ', universal_tag_id AS universal_tag_question';
+        }
+        $sql .= ' FROM form_via_form_main_fields WHERE fvf_main_form_id = ? AND deleted_at = ?';
+        if ($universalOnly) {
+            $sql .= ' AND universal_tag_id != ?';
+            $params[] = '';
+        }
+
+        return $this->db->query($sql, $params)->result();
+    }
+
+    private function dataApiSecondaryForms($mainFormId, array $secondaryFormIds)
+    {
+        $ids = array();
+        foreach ($secondaryFormIds as $id) {
+            $id = (int) $id;
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+        if ($ids === []) {
+            return array();
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $params = array_merge(
+            array((int) $this->company_id),
+            $ids,
+            array((int) $mainFormId, '0000-00-00 00:00:00')
+        );
+        $sql = 'SELECT fvf_main_form_id AS main_form_id, fvf_main_form_name AS main_form_name
+            FROM form_via_form_main_forms
+            WHERE company_id = ? AND is_secondary = 1 AND fvf_main_form_id IN (' . $placeholders . ')
+            AND linked_main_form = ? AND deleted_at = ?';
+
+        return $this->db->query($sql, $params)->result_array();
+    }
+
     // Validate and sanitize form IDs
     function validate_form_id($id) {
         if (!is_numeric($id) || $id <= 0) {
@@ -4228,7 +4341,7 @@ PHP;
         $skip = $this->queryBuilderSkipGenericFields();
         $parts = [];
         foreach ($genericFields as $field) {
-            $field = (string) $field;
+            $field = preg_replace('/[^A-Za-z0-9_]/', '', (string) $field);
             if ($field === '' || isset($skip[$field])) {
                 continue;
             }
@@ -4296,7 +4409,8 @@ PHP;
             $secondaryFormId = $this->validate_form_ids_array($secondaryFormId);
             $form_type = $this->validate_form_type($form_type);
 
-            $suffix = !empty($suffix) ? '_' . trim($suffix, '_') : '';
+            $suffix = preg_replace('/[^A-Za-z0-9_]/', '', (string) $suffix);
+            $suffix = $suffix !== '' ? '_' . trim($suffix, '_') : '';
             $secondaryFormIds = [];   
             $genericSelect = '';
                      
@@ -4328,12 +4442,11 @@ PHP;
                 $mainFormName = preg_replace('/[^A-Za-z0-9_]/', '_', $mainFormName) . ($suffix ?? '');  // Append suffix if
 
                 //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
-                $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
+                $questionList = $this->dataApiFormQuestions($mainFormId);
                 //$scond = '';
                 if($secondaryFormId){
-                    $scond = ' AND fvf_main_form_id IN ('.implode(',', $secondaryFormId).')';
                     //$getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
-                    $getSecondaryForms = $this->db->query('SELECT fvf_main_form_id as main_form_id, fvf_main_form_name as main_form_name FROM form_via_form_main_forms where company_id = '. $this->company_id .' and is_secondary = 1 ' . $scond . ' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" ')->result_array();
+                    $getSecondaryForms = $this->dataApiSecondaryForms($mainFormId, $secondaryFormId);
                     $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
                 }
                 
@@ -4414,7 +4527,7 @@ PHP;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Get questions for the secondary form
                         //$questionListSecondary = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
-                        $questionListSecondary = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
+                        $questionListSecondary = $this->dataApiFormQuestions($secId);
                         
                         if(empty($questionListSecondary)){
                             http_response_code(404);
@@ -4485,19 +4598,12 @@ PHP;
                     'query'  => trim($query)
                 ]);
             }else{
-                if($identify_by == 'universal_tag'){
-                    //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$mainFormId.' and universal_tag_question != "" group by universal_tag_question')->result();
-                    $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name, universal_tag_id as universal_tag_question FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and universal_tag_id != "" and deleted_at = "0000-00-00 00:00:00" ')->result();
-                } else {
-                    //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
-                    $questionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$mainFormId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
-                }
+                //$questionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$mainFormId.' group by question_id')->result();
+                $questionList = $this->dataApiFormQuestions($mainFormId, $identify_by == 'universal_tag');
                 
-                $scond = '';
                 if(!empty($secondaryFormId)){
-                    $scond = ' AND fvf_main_form_id IN ('.implode(',', $secondaryFormId).')';
                     //$getSecondaryForms = $this->db->query('SELECT main_form_id, main_form_name FROM fvf_combined where company_id = '. $this->company_id . $scond .' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" group by main_form_id')->result_array();
-                    $getSecondaryForms = $this->db->query('SELECT fvf_main_form_id as main_form_id, fvf_main_form_name as main_form_name FROM form_via_form_main_forms where company_id = '. $this->company_id .' and is_secondary = 1 ' . $scond . ' and linked_main_form = '.$mainFormId.' and deleted_at="0000-00-00 00:00:00" ')->result_array();
+                    $getSecondaryForms = $this->dataApiSecondaryForms($mainFormId, $secondaryFormId);
                     $secondaryFormIds = array_column($getSecondaryForms, 'main_form_id');
                 }
                 
@@ -4560,13 +4666,7 @@ PHP;
                         $secFormName = array_values($secFormName)[0]['main_form_name'] ?? 'secondary_form_'.$secId;
                         $secFormName = preg_replace('/[^A-Za-z0-9_]/', '', str_replace(' ', '_', $secFormName)) . ($suffix ?? '');
                         // Get questions for the secondary form
-                        if($identify_by == 'universal_tag'){ // If identify_by is universal_tag, fetch universal_tag_question as well
-                            //$secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name,universal_tag_question FROM fvf_combined where main_form_id = '.$secId.' and universal_tag_question != "" group by universal_tag_question')->result();
-                            $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name, universal_tag_id as universal_tag_question FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and universal_tag_id != "" and deleted_at = "0000-00-00 00:00:00" ')->result();
-                        } else {
-                            //$secondaryQuestionList = $this->db->query('SELECT main_form_name,question_id,question_name FROM fvf_combined where main_form_id = '.$secId.' group by question_id')->result();
-                            $secondaryQuestionList = $this->db->query('SELECT fvf_main_field_id as question_id, fvf_main_field_name as question_name FROM form_via_form_main_fields where fvf_main_form_id = '.$secId.' and deleted_at = "0000-00-00 00:00:00" ')->result();
-                        }
+                        $secondaryQuestionList = $this->dataApiFormQuestions($secId, $identify_by == 'universal_tag');
 
                         $genericSecondarySelect = $this->queryBuilderGenericSelect($genericFields, $suffixSecondary);
 
@@ -4669,8 +4769,9 @@ PHP;
         // Set JSON header
         header('Content-Type: application/json');
 
-        $query = $this->input->post('query');
-        if (empty($query)) {
+        $query = trim((string) $this->input->post('query'));
+        $query = rtrim($query, " \t\n\r;");
+        if ($query === '' || strpos($query, ';') !== false) {
             http_response_code(404);
             header('Content-Type: application/json');
             echo json_encode([
@@ -4796,6 +4897,11 @@ PHP;
             'api'    => 'DfOS_API',
             'manex'  => 'DfOS_ManEx'
         ];
+
+        if (!isset($allowed_files[$filename])) {
+            show_404();
+            return;
+        }
 
         $this->load->view("module/module_new/query_bilder/".$allowed_files[$filename]);
     }

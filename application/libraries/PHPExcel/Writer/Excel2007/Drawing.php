@@ -528,6 +528,7 @@ class PHPExcel_Writer_Excel2007_Drawing extends PHPExcel_Writer_Excel2007_Writer
     private function writeVMLHeaderFooterImage(PHPExcel_Shared_XMLWriter $objWriter = null, $pReference = '', PHPExcel_Worksheet_HeaderFooterDrawing $pImage = null)
     {
         // Calculate object id
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         preg_match('{(\d+)}', md5($pReference), $m);
         $id = 1500 + (substr($m[1], 0, 2) * 1);
 

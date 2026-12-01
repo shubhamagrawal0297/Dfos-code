@@ -8,6 +8,7 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
     <?php $this->load->view('settings/dynamiclabeling/new/dynamic_label_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -25,7 +26,6 @@ $this->load->view("layout/header");
                 </div>
                 <div class="m-portlet__body">
                     <div class="reportColumns">
-                        <?php $this->load->view("layout/flash_messages"); ?>
                         <form method="post" action="<?=site_url();?>admin/dynamiclabel/new/store">
                             <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                             <input type="hidden" name="label_type" value="infra">
@@ -44,9 +44,11 @@ $this->load->view("layout/header");
                                         ?>
                                         <input type="hidden" name="default_label[]" value="<?=$key_lab;?>">
                                         
-                                        <tr>
-                                            <td><?=ucfirst($value->default_label);?></td>
-                                            <td>
+                                       <tr>
+                                            <td style="vertical-align: middle;">
+                                                <?=ucfirst($value->default_label);?>
+                                            </td>
+                                            <td style="vertical-align: middle;">
                                                 <input type="text" class="form-control m-input" placeholder="Enter Dynamic Label Value" name="dynamic_label[<?=$key_lab;?>]" value="<?=$value->dynamic_label;?>">
                                             </td>
                                         </tr>

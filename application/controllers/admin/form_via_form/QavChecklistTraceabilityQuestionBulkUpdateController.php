@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require_once APPPATH . 'controllers/admin/form_via_form/FormViaFormMainQuestionController.php';
 

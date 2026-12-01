@@ -1,6 +1,4 @@
 <?php 
-// error_reporting(1);
-//ini_set('display_errors', 1); 
 ?>
 <style type="text/css">
     .select2-dropdown {z-index: 1050 !important;}
@@ -84,8 +82,36 @@
     }
 </style>
 
+<!-- Shiv.shankar - 23/11/26 - Added the styles for the validation error -->
+<style>
+    /* Red border highlight on validation error */
+    #userInsertNew input.error,
+    #userInsertNew select.error,
+    #userInsertNew textarea.error,
+    #userInsertNew #mobile_number.mobile-input-error {
+        border: 1px solid #dc3545 !important;
+    }
+
+    #userInsertNew input.error:focus,
+    #userInsertNew select.error:focus,
+    #userInsertNew textarea.error:focus,
+    #userInsertNew #mobile_number.mobile-input-error:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        outline: none;
+    }
+
+    /* Optional: highlight Select2 dropdowns if validated */
+    #userInsertNew select.error + .select2-container .select2-selection {
+        border: 1px solid #dc3545 !important;
+    }
+</style>
+
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
-<form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate>
+<form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate autocomplete="off">
+<?php // @shiv-shankar - UI change stopping the browser from filling a new user's email and password ?>
+<input type="text" name="prevent_autofill_user" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+<input type="password" name="prevent_autofill_pass" autocomplete="current-password" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" id="user_id_id" name="user_id" value="<?= $user_data->user_id ?? ''; ?>">
     <input type="hidden" name="user_qrcode" value="<?= $user_data->user_qrcode ?? ''; ?>">
@@ -95,13 +121,15 @@
     <!-- end -->
     <div class="m-portlet__body pt-2 pb-2">
         <div class="row userCreate">
+
+            <!-- @shiv.shankar - 23/11/26 - Added the maxlength attribute to the first name, last name and email fields -->
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">
                         First Name <span id="alert">*</span>
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
-                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" maxlength="100" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
@@ -109,7 +137,7 @@
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
                     <?php //@Nilesh@15102026## - Last Name placeholder uses one space ?>
-                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" maxlength="100" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="Last Name">
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
@@ -118,7 +146,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" maxlength="150" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
@@ -130,7 +158,7 @@
                     <label class="form-label">Temporary Password<span id="alert">&nbsp;*</span></label>
                     <!-- @maulik@25102024 ## password masking -->
                     <div class="input-group toggle-password" id="show_hide_password">
-                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required>
+                        <input class="form-control m-input" type="password" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" required autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
                         <div class="input-group-addon">
                             <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
                         </div>
@@ -315,6 +343,8 @@
                     <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
                     <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
                     <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_bulk_assignment]" value="1" <?= (isset($special_access['can_access_bulk_assignment']) && $special_access['can_access_bulk_assignment'] == 1) ? 'checked' : '' ?>> Can Access Bulk Assignment<br>
+                    <input class="checkbox" type="checkbox" name="special_access[can_access_task_transfer]" value="1" <?= (isset($special_access['can_access_task_transfer']) && $special_access['can_access_task_transfer'] == 1) ? 'checked' : '' ?>> Can Access Task Transfer<br>
                 </div> 
             </div>
             <?php
@@ -404,18 +434,29 @@
         mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
         var mobileNumber = mobileNumberInput.value.trim();
         var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
+        var $mobileInput = $(mobileNumberInput); // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
 
         if (mobileNumber.length === 0) {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('error'); // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
             return;
         }
-
+        
+        // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
         if (countryCode === '+91') {
-            mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+            if (mobileNumber.length === 10) {
+                mobileNumberError.textContent = '';
+                $mobileInput.removeClass('mobile-input-error');
+            } else {
+                mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
+                $mobileInput.addClass('mobile-input-error');
+            }
         } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
             mobileNumberError.textContent = 'Please enter a valid mobile number';
+            $mobileInput.addClass('mobile-input-error');
         } else {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('mobile-input-error');
         }
     }
 

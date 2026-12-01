@@ -61,7 +61,7 @@ composer.lock
 application/config/database_bk.php
 uploads_zips/*
 .vscode/
-.cursor/
+!.cursor/
 #React
 build/
 
@@ -73,7 +73,8 @@ build/
 
 #@bhavesh280726
 application/config/firebase.php
-application/config/integrations.php
+!application/config/integrations.php
 application/config/keys/*.json
-!application/config/keys/*.json.example
-application/config/keys/Grafana_*.pem
+application/config/keys/*.json.example
+application/config/keys/grafana_private_key.pem
+application/config/keys/grafana_*.pem

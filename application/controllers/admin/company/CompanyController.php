@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class CompanyController extends CI_Controller {
 
@@ -6,8 +9,6 @@ class CompanyController extends CI_Controller {
 
     public function __construct(){
         parent::__construct();
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         $this->load->model('User');
         $this->load->model('LogModal');
         $this->load->model('CompanyModel');
@@ -689,7 +690,9 @@ class CompanyController extends CI_Controller {
             $member->user_role_name = $this->Sitefunction->fetchDataSingleRow("user_role",["role_id"=>$member->user_role],"role_name")->role_name ?? "";
             //end
 
-            $data[] = array($i, $member->user_id, $company_name, $member->firstname, $member->lastname,$member->email,$member->user_type,$member->user_role_name,$member->gender,$member->created_at,$company_mapping);
+            // @shiv-shankar - UI change showing the user created date as DD-MM-YYYY
+            $createdAt = $this->formatListDate($member->created_at);
+            $data[] = array($i, $member->user_id, $company_name, $member->firstname, $member->lastname,$member->email,$member->user_type,$member->user_role_name,$member->gender,$createdAt,$company_mapping);
             // $member->mobile_number
             // $member->user_status
         }
@@ -701,7 +704,9 @@ class CompanyController extends CI_Controller {
         );
         
         // Output to JSON format
-        echo json_encode($output);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($output));
     }
     
     /*
@@ -1902,6 +1907,23 @@ class CompanyController extends CI_Controller {
             "acknowlegment_button_title" => $fields['button_title'],
             "updated_at" => CURRENT_DATETIME,
         );
+    }
+
+    // @shiv-shankar - UI change converting a stored date into DD-MM-YYYY for list tables
+    private function formatListDate($value)
+    {
+        if (!is_string($value) && !is_numeric($value)) {
+            return '';
+        }
+        $value = trim((string) $value);
+        if ($value === '' || strpos($value, '0000-00-00') === 0) {
+            return '';
+        }
+        $timestamp = strtotime($value);
+        if ($timestamp === false) {
+            return '';
+        }
+        return date('d-m-Y', $timestamp);
     }
 
     // @Nilesh@13102026 - keep a real created_at when a company mapping inserts a user row

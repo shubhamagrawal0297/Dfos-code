@@ -2,9 +2,8 @@
 $this->load->view("layout/header");
 //$this->load->view("dashboard/dashboardmodule.css");
 ?>
-<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/bootstrap.min.css" />
-<script src="<?= site_url(); ?>assets/login/js/bootstrap.bundle.min.js"></script>
-<script src="<?= site_url(); ?>assets/login/js/tailwindcss_cdn.js"></script>
+<?php $this->load->view('layout/cdn/bootstrap5'); ?>
+<?php $this->load->view('layout/cdn/tailwind'); ?>
 
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -216,6 +215,206 @@ $this->load->view("layout/header");
             display: none !important;
         }
     }
+    /* Search and Add Module stay fully visible on a phone-width toolbar */
+    @media (max-width: 767px) {
+        .dashboard-insights-section .moduleSelectDiv,
+        .dashboard-module-toolbar.moduleSelectDiv {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 8px;
+        }
+        .dashboard-insights-section .moduleSelectDiv > .form-group,
+        .dashboard-module-toolbar > .form-group {
+            flex: 1 1 140px !important;
+            width: auto !important;
+            max-width: 100% !important;
+            min-width: 140px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .dashboard-insights-section .moduleSelectDiv .select2-container,
+        .dashboard-module-toolbar .select2-container {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+        .dashboard-module-toolbar > .d-flex {
+            flex: 0 0 auto;
+            min-width: 0;
+            padding-right: 0 !important;
+        }
+        .dashboard-module-toolbar .btn-success,
+        .dashboard-insights-section .moduleSelectDiv > a.btn.btn-success,
+        .dashboard-module-toolbar .d-flex > a.btn.btn-success {
+            min-width: 0 !important;
+            flex: 0 0 auto;
+            max-width: 100%;
+            padding: 0 12px !important;
+        }
+    }
+
+    /* Dashboard column fills the screen on every width. The row has no columns,
+       so it was shrink-wrapping and leaving an empty gap beside the modules. */
+    .m-content > .row {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .m-content > .row > .mt-0,
+    .filter_data,
+    .browser-window,
+    .dashboard-insights-section,
+    .dashboard-highlights-section {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+        box-sizing: border-box;
+    }
+    .module-content,
+    .module-content .grid {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    .module-content .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .module-content .grid > a,
+    .module-content .rounded-shadow,
+    .module-content .module-section {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .module-content .module-section > div {
+        min-width: 0;
+        max-width: calc(100% - 80px);
+        box-sizing: border-box;
+    }
+    .module-content .module-section p {
+        width: auto !important;
+        max-width: 100% !important;
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .module-content .grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (min-width: 1024px) {
+        .module-content .grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 992px) {
+        .m-body {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            box-sizing: border-box !important;
+        }
+        .m-body > .m-wrapper {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            float: none !important;
+            box-sizing: border-box !important;
+        }
+        .m-body .m-content,
+        .m-body .m-content > .row,
+        .m-body .m-content > .row > .mt-0,
+        .dfos-home-banner-wrap,
+        .dashboard-insights-section,
+        .filter_data,
+        .browser-window,
+        .module-content,
+        .category-title,
+        .category-title .bg-white {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+        }
+        .dashboard-insights-section {
+            margin-bottom: 12px !important;
+            overflow: visible !important;
+        }
+    }
+    @media (max-width: 767px) {
+        body .m-body .m-content {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+        }
+        .category-label {
+            padding: 10px 12px;
+        }
+        .module-content .grid {
+            padding: 12px !important;
+        }
+        .dashboard-highlights-section .grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .filter_data {
+            margin-top: 16px !important;
+            clear: both;
+        }
+    }
+    @media (max-width: 767px) {
+        /* newDesignJsCss sets .moduleSelectDiv to position:absolute below 640px.
+           That collapses this section and paints the buttons over the first card. */
+        .dashboard-insights-section .moduleSelectDiv,
+        .dashboard-module-toolbar.moduleSelectDiv {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            float: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-top: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            visibility: visible !important;
+        }
+        .dashboard-insights-section {
+            height: auto !important;
+            overflow: visible !important;
+        }
+        .dashboard-insights-section .moduleSelectDiv,
+        .dashboard-module-toolbar.moduleSelectDiv,
+        .dashboard-module-toolbar > .d-flex {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .dashboard-insights-section .moduleSelectDiv > .form-group,
+        .dashboard-module-toolbar > .form-group,
+        .dashboard-insights-section .moduleSelectDiv > a.btn,
+        .dashboard-module-toolbar .d-flex > a.btn {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            white-space: nowrap !important;
+            justify-content: center;
+            box-sizing: border-box !important;
+        }
+    }
     /* end */
 
 </style>
@@ -271,7 +470,7 @@ $this->load->view("layout/header");
                                 if($buttonEnabled)
                                 {
                                     ?>
-                                    <a target="_blank" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
+                                    <a target="_blank" rel="noopener noreferrer" class="btn btn-primary mt-3" style="width: fit-content;border-radius:17px" href="<?= $buttonUrl ?>"><?=$buttonText?></a>
                                     <?php
                                 }
                                 ?>
@@ -850,6 +1049,7 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <style>
     .btn:hover {

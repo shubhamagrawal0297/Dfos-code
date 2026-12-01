@@ -822,7 +822,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         if ($dynamic_button) {
                             foreach ($dynamicButtonData as $dynamic_button_data) {
                                 ?>
-                                <a target="<?= $dynamic_button_data->disp_new_tab == 0 ? '_self' : '_blank' ?>" class="nc-detail-dynamic-btn" href="<?= $dynamic_button_data->button_url ?>"><?= $dynamic_button_data->button_name ?></a>
+                                <a target="<?= $dynamic_button_data->disp_new_tab == 0 ? '_self' : '_blank' ?>" rel="noopener noreferrer" class="nc-detail-dynamic-btn" href="<?= $dynamic_button_data->button_url ?>"><?= $dynamic_button_data->button_name ?></a>
                                 <?php
                             }
                         }
@@ -833,7 +833,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                 $modDept = $moduleDepartment->module_department;
                                 if (in_array($modDept, [2])) {
                                     ?>
-                                    <a target="_blank" class="nc-detail-action-report-btn" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+                                    <a target="_blank" rel="noopener noreferrer" class="nc-detail-action-report-btn" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
                                     <?php
                                 }
                             }

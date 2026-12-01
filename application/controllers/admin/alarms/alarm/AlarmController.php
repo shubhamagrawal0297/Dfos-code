@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class AlarmController extends CI_Controller {
 
@@ -400,14 +403,14 @@ class AlarmController extends CI_Controller {
 				foreach($resultData as $responce)
 				{
 					$response .= '<tr>';
-					$response .= '<td>'.$responce->tag_value.'</td>';
-					$response .= '<td>'.$responce->alarm_name.'</td>';
-					$response .= '<td>'.$responce->location_name.'</td>';
-					$response .= '<td>'.$responce->parameter_name.'</td>';
-					$response .= '<td>'.$responce->firstname.' '.$responce->lastname.'</td>';
-					$response .= '<td>'.$responce->description.'</td>';
-					$response .= '<td>'.$responce->email.'</td>';
-					$response .= '<td>'.$responce->created_at.'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->tag_value, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->alarm_name, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->location_name, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->parameter_name, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->firstname, ENT_QUOTES, 'UTF-8').' '.htmlspecialchars((string) $responce->lastname, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->description, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->email, ENT_QUOTES, 'UTF-8').'</td>';
+					$response .= '<td>'.htmlspecialchars((string) $responce->created_at, ENT_QUOTES, 'UTF-8').'</td>';
 					$response .= '</tr>';
 				}
 				

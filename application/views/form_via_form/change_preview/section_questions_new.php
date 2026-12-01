@@ -4,8 +4,7 @@
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 
 <!-- Font Awesome -->
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<?php $this->load->view('layout/cdn/font_awesome_6'); ?>
 
 <style>
 /* ===============================
@@ -25,9 +24,40 @@ li.question {
 
 /* Drag icon */
 .dragIcon {
-    width: 20px;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
     cursor: grab;
-    opacity: 0.7;
+    opacity: 1;
+}
+.change-preview-note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #3f4254;
+}
+.change-preview-note strong {
+    color: #1f2937;
+    font-weight: 600;
+}
+.seq-arrow-box {
+    position: relative;
+}
+.seq-arrow-box::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #5867dd;
+    border-bottom: 2px solid #5867dd;
+    display: block;
+}
+.move-up::before {
+    transform: rotate(-135deg);
+    margin-top: 4px;
+}
+.move-down::before {
+    transform: rotate(45deg);
+    margin-top: -4px;
 }
 
 
@@ -121,13 +151,13 @@ li.question.keyboard-active {
         </div>
 
         <div class="m-portlet__body">
-            <div class="mt-3 col-md-12">
+            <p class="change-preview-note">
                 <strong>Note:</strong>
-                <small>You can change the sequence using
-                <b>drag & drop</b>,
+                You can change the sequence using
+                <b>drag &amp; drop</b>,
                 the <b>Up / Down arrow icons</b>,
-                or by <b>clicking name and using the keyboard ↑ / ↓ arrows</b>.</small>
-            </div>
+                or by <b>clicking name and using the keyboard ↑ / ↓ arrows</b>.
+            </p>
 
             <div class="sortable-questions p-3">
 
@@ -136,7 +166,7 @@ li.question.keyboard-active {
                         id="<?= $question->fvf_main_field_id; ?>">
 
                         <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
-                             class="dragIcon">
+                             class="dragIcon" alt="">
 
                         <div class="question-content">
                             <strong><?= $question->fvf_main_field_name ?></strong>
@@ -145,8 +175,8 @@ li.question.keyboard-active {
 
                         <div class="question-actions">
                             <div class="order-badge"><?= $key + 1 ?></div>
-                            <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
-                            <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
+                            <span class="move-up seq-arrow-box" role="button" aria-label="Move up"></span>
+                            <span class="move-down seq-arrow-box" role="button" aria-label="Move down"></span>
                         </div>
                     </li>
                 <?php endforeach; ?>

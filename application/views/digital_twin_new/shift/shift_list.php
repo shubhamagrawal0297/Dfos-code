@@ -56,7 +56,7 @@ $this->load->view("layout/header");
 		</div>
 		<div class="m-portlet m-portlet--mobile">
 			<div class="m-portlet__body">
-				<button type="button" class="btn btn-white btn-shift hidden" rel="<?= $module_id; ?>" style="position: absolute; right: 175px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>
+				<button type="button" class="btn btn-white btn-shift hidden" rel="<?= $module_id; ?>" style="position: absolute; right: 175px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;" alt="">Add Shift</button>
 				<!--begin: Datatable -->
 				<table id="sample_1" class="table table-bordered nowrap resourceTbl2" style="width:99.8%">
 					<thead>
@@ -119,7 +119,7 @@ $this->load->view("layout/header");
 									<td class="text-center">
 										<div class="dropdown">
 											<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-												<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+												<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">
 											</a>
 											<div class="dropdown-menu dropdown-menu-right">
 
@@ -178,7 +178,7 @@ $this->load->view("layout/header");
 </div>
 <!-- Shift Hours model -->
 <div class="modal fade" id="shiftHourEditView" tabindex="-1" role="dialog" aria-hidden="true">
-	<div class="modal-dialog modal-lg" role="document" style="max-width: 999px;">
+	<div class="modal-dialog modal-lg" role="document" style="max-width: 1280px;">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title">
@@ -200,6 +200,45 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<style type="text/css">
+	#shiftHourEditView.show {
+		position: fixed !important;
+		top: 0 !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		left: 0 !important;
+		width: 100% !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+	#shiftHourEditView.show .modal-dialog {
+		width: 1280px !important;
+		max-width: calc(100vw - 32px) !important;
+		margin-top: 7% !important;
+		margin-right: auto !important;
+		margin-bottom: 1.75rem !important;
+		margin-left: auto !important;
+		min-height: 0 !important;
+		height: auto !important;
+		display: block !important;
+		transform: none !important;
+		left: auto !important;
+		right: auto !important;
+	}
+	#shiftHourEditView.show .modal-content {
+		margin: 0 !important;
+	}
+</style>
+<script type="text/javascript">
+	function placeShiftHourModalOnBody(modal) {
+		if (modal && modal.parentNode !== document.body) {
+			document.body.appendChild(modal);
+		}
+	}
+	$(document).on('show.bs.modal', '#shiftHourEditView', function () {
+		placeShiftHourModalOnBody(this);
+	});
+</script>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
@@ -213,14 +252,14 @@ $this->load->view("layout/header");
 		dom: '<"top"fB><"middle"rt><"bottom"lip>', //'fBrtlip',
 		buttons: [{
 			extend: 'excelHtml5',
-			text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+			text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
 			titleAttr: 'Excel',
 			exportOptions: {
 				columns: ':not(:last-child)', // Export all columns except the last one (Action column)
 			}
 		}, ],
 		"language": {
-			"search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+			"search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
 			"searchPlaceholder": "Search",
 			"lengthMenu": '_MENU_ items per page',
 			"info": '_START_ - _END_ of _TOTAL_ items',
@@ -284,6 +323,7 @@ $this->load->view("layout/header");
 			},
 			success: function(data) {
 				$(".edit-shifthourdiv").html(data);
+				placeShiftHourModalOnBody(document.getElementById('shiftHourEditView'));
 				$('#shiftHourEditView').modal('toggle');
 			}
 		});

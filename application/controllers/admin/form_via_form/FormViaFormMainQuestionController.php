@@ -922,6 +922,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function excelUploadMainForm()
     {
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select excel file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -1021,7 +1022,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -1133,7 +1134,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -3806,7 +3807,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -3969,7 +3970,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4014,6 +4015,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         //ini_set('display_errors', 1);
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+        deny_npd_master_page($fvf_main_form_id, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select an excel file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -4450,7 +4452,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
                     if ($question_image_ex) {
-                        $question_image = time() . rand(10, 50) . "." . $question_image_ex[1];
+                        $question_image = time() . bin2hex(random_bytes(4)) . "." . $question_image_ex[1];
                     }
                     $newPath = FCPATH . "/uploads/form_via_form/question_image/" . $question_image;
                     if (!copy($imagePath, $newPath)) {
@@ -4645,7 +4647,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_options_images_ex[$keyop];
                         $question_op_image_ex = explode('.', $question_options_images_ex[$keyop]);
                         if ($question_op_image_ex) {
-                            $question_options_images_ex[$keyop] = time() . rand(10, 50) . "." . $question_op_image_ex[1];
+                            $question_options_images_ex[$keyop] = time() . bin2hex(random_bytes(4)) . "." . $question_op_image_ex[1];
                         }
                         $newPath = FCPATH . "/uploads/form_via_form/option_image/" . $question_options_images_ex[$keyop];
                         if (!copy($imagePath, $newPath)) {
@@ -4757,6 +4759,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         {
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
             $fvf_main_form_name = $this->input->post("fvf_main_form_name");
+            if (is_npd_master_page_blocked($fvf_main_form_id, 'excel')) { //@mitesh@05112026#NpdMasterPqcsLock
+                $this->returnResponseExcelUpload($fvf_main_form_id, false, 'Excel upload is not available for NPD Master.', site_url('admin/formviaform/gui/flow'));
+            }
 
             //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
             $uploadErrorMessage = $this->pqcsExcelUploadFailureMessage('question_excel_file');
@@ -5779,7 +5784,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                     // Create folder recursively if not exists
                     if (!is_dir($uploadPath)) {
-                        mkdir($uploadPath, 0777, true);
+                        mkdir($uploadPath, DIR_WRITE_MODE, true);
                     }
                     // Configure upload
                     $config['upload_path'] = $uploadPath;
@@ -5876,6 +5881,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@kiran@24022026#newvapt2026 - check workflow access
         $this->UrlAccessModel->validateFormAccess($formId, 'excel_upload'); //@mitesh@10092026#ExcelUploadHiddenHead
+        deny_npd_master_page($formId, 'excel'); //@mitesh@05112026#NpdMasterPqcsLock
 
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {
@@ -6990,7 +6996,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                             if (file_exists($imagePath)) {
                                                 /* 2. Create destination directory if not exists */
                                                 if (!is_dir($newDir)) {
-                                                    mkdir($newDir, 0777, true);
+                                                    mkdir($newDir, DIR_WRITE_MODE, true);
                                                 }
 
                                                 /* 3. Copy file */
@@ -7737,7 +7743,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 // Create folder recursively if not exists
                 if (!is_dir($uploadPath)) {
-                    mkdir($uploadPath, 0777, true);
+                    mkdir($uploadPath, DIR_WRITE_MODE, true);
                 }
                 // Configure upload
                 $config['upload_path'] = $uploadPath;
@@ -9810,6 +9816,63 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     //@end
 
+    //@mitesh@30112026#PqcsReuploadSameAsUpload - Hero department 2 delete uses the same SCP L1 check as the upload form
+    private function userMayReuploadStandardPqcs($formId)
+    {
+        if ($_SERVER['HTTP_HOST'] !== HERO_URL) {
+            return true;
+        }
+
+        $formId = (int) $formId;
+        if ($formId <= 0) {
+            return true;
+        }
+
+        $moduleRow = $this->db->query(
+            "SELECT m.module_id, m.module_department
+            FROM modules m
+            INNER JOIN form_via_form_main_forms f ON f.module_id = m.module_id
+            WHERE f.fvf_main_form_id = " . $formId
+        )->row();
+
+        if (!$moduleRow || (int) $moduleRow->module_department !== 2) {
+            return true;
+        }
+
+        return $this->loggedInUserCanUploadPqcs((int) $moduleRow->module_id);
+    }
+
+    //@mitesh@30112026#PqcsReuploadSameAsUpload - same SCP L1 mapping as the excel upload page
+    private function loggedInUserCanUploadPqcs($moduleId)
+    {
+        if ($_SERVER['HTTP_HOST'] === 'devn.dfos.co') {
+            return true;
+        }
+        if ($_SERVER['HTTP_HOST'] !== HERO_URL) {
+            return false;
+        }
+
+        $moduleId = (int) $moduleId;
+        $getScpUser = $this->db->query("SELECT
+                                            t.scp1_user_id
+                                        FROM (
+                                            SELECT
+                                                f.fvf_main_audit_id,
+                                                MAX(CASE WHEN f.fvf_main_field_id = 5450821 THEN f.fvf_main_field_option_id END) AS module_id,
+                                                MAX(CASE WHEN f.fvf_main_field_id = 5450822 THEN f.fvf_main_field_option_id END) AS scp1_user_id
+                                            FROM form_via_form_main_audit_answers f
+                                            WHERE f.fvf_main_form_id = 75656
+                                            AND f.deleted_at = '0000-00-00 00:00:00'
+                                            GROUP BY f.fvf_main_audit_id
+                                        ) t
+                                        WHERE t.module_id = {$moduleId}
+                                        AND t.scp1_user_id IS NOT NULL
+                                        ORDER BY t.fvf_main_audit_id DESC
+                                        LIMIT 1")->row();
+
+        return !empty($getScpUser) && (int) $getScpUser->scp1_user_id === (int) $this->user_id;
+    }
+
     //@mitesh@14042025#DeletePQCSWorkFlow
     public function deletePqcs($formId)
     {
@@ -9818,6 +9881,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         if ($formId) {
             $formId = base64_decode($formId);
+
+            //@mitesh@30112026#PqcsReuploadSameAsUpload - standard Hero PQCS delete follows upload access; delete steps unchanged
+            if (!$this->userMayReuploadStandardPqcs($formId)) {
+                $this->session->set_flashdata($status, "You cannot delete this PQCS because you do not have upload access.");
+                redirect($_SERVER['HTTP_REFERER']);
+                return;
+            }
 
             $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
 
@@ -10940,38 +11010,115 @@ ORDER BY f1.module_id ASC";
 
     public function pqcsConfirmation()
     {
-        $status = false;
-        $message = 'Generate name details are not found! Please check and try again';
-        
-        $formId = $this->input->post('fvf_main_form_id');
+        $formId = (int) $this->input->post('fvf_main_form_id');
         $confirmation = $this->input->post('pqcs_confirmation');
 
-        //Call Generate Name API here - //@mitesh17032026#PQCSLinkage
-        $url = site_url() . 'api/v3/formNameAppend?module_id=' . $this->module_id . '&form_id=' . $formId;
-
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_VERBOSE, true);
-
-        $response = curl_exec($ch);
-
-        $curl_error = curl_error($ch);
-        curl_close($ch);
-        if ($curl_error) {
-            $message = "There is issue with Generate name (".$curl_error.")";
-        } else {
-            $status = true;
-            $this->db->where('fvf_main_form_id',$formId);
-            $this->db->update('form_via_form_main_forms',['pqcs_confirmation'=>$confirmation]);
-
-            $message = "PQCS confirmation has been completed successfull along with generate name.";
+        if ($formId <= 0 || (string) $confirmation !== '1') {
+            $this->redirectAfterPqcsConfirmation($formId, false, 'PQCS confirmation could not be completed. Please try again.');
+            return;
         }
 
-        $this->session->set_flashdata($status?'success':'error', $message);
-        $url = site_url() . 'admin/formviaform/main/field/excel-upload/' . $formId;
-        redirect($url);
+        //@mitesh@30112026#PqcsConfirmNameTransaction - generate name must finish and set gn_api_flg before confirmation is saved
+        $generateName = $this->requestPqcsGenerateName($formId);
+        if (!$generateName['ok']) {
+            $this->redirectAfterPqcsConfirmation($formId, false, $generateName['message']);
+            return;
+        }
+
+        if (!$this->pqcsGenerateNameFlagIsSet($formId)) {
+            $this->redirectAfterPqcsConfirmation($formId, false, 'Generate name could not be completed. PQCS confirmation was not saved.');
+            return;
+        }
+
+        $this->db->where('fvf_main_form_id', $formId);
+        $saved = $this->db->update('form_via_form_main_forms', array('pqcs_confirmation' => 1));
+        if (!$saved || !$this->pqcsConfirmationIsSaved($formId)) {
+            $this->redirectAfterPqcsConfirmation($formId, false, 'PQCS confirmation could not be saved. Please try again.');
+            return;
+        }
+
+        $this->redirectAfterPqcsConfirmation($formId, true, 'PQCS confirmation has been completed successfull along with generate name.');
+    }
+
+    private function requestPqcsGenerateName($formId)
+    {
+        $url = site_url() . 'api/v3/formNameAppend?module_id=' . (int) $this->module_id
+            . '&form_id=' . (int) $formId
+            . '&strict_complete=1';
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $response = curl_exec($ch);
+        $curlError = curl_error($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($response === false || $curlError !== '' || $httpCode !== 200) {
+            return array(
+                'ok' => false,
+                'message' => 'There is issue with Generate name. PQCS confirmation was not saved.',
+            );
+        }
+
+        $decoded = json_decode($response, true);
+        if (!is_array($decoded) || !isset($decoded['status']) || $decoded['status'] !== 'Success') {
+            return array(
+                'ok' => false,
+                'message' => $this->pqcsGenerateNameErrorMessage($decoded),
+            );
+        }
+
+        return array('ok' => true, 'message' => '');
+    }
+
+    private function pqcsGenerateNameErrorMessage($decoded)
+    {
+        if (!is_array($decoded) || !isset($decoded['message']) || !is_string($decoded['message']) || $decoded['message'] === '') {
+            return 'Generate name could not be completed. PQCS confirmation was not saved.';
+        }
+
+        if ($decoded['message'] === 'Nothing Found!!' || $decoded['message'] === 'No Result Found!!') {
+            return 'Generate name details are not found! Please check and try again. PQCS confirmation was not saved.';
+        }
+
+        return $decoded['message'];
+    }
+
+    private function pqcsGenerateNameFlagIsSet($formId)
+    {
+        $row = $this->db->select('gn_api_flg')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $formId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row && (int) $row->gn_api_flg === 1;
+    }
+
+    private function pqcsConfirmationIsSaved($formId)
+    {
+        $row = $this->db->select('pqcs_confirmation')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', (int) $formId)
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row && (string) $row->pqcs_confirmation === '1';
+    }
+
+    private function redirectAfterPqcsConfirmation($formId, $success, $message)
+    {
+        $this->session->set_flashdata($success ? 'success' : 'error', $message);
+        if ((int) $formId > 0) {
+            redirect(site_url('admin/formviaform/main/field/excel-upload/' . (int) $formId));
+            return;
+        }
+
+        redirect(site_url('admin/formviaform/gui/flow'));
     }
 
     //@mitesh@22042026#NCFormId

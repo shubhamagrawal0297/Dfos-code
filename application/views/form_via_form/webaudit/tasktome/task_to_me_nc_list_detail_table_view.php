@@ -685,7 +685,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                         <?php } ?>
                     </div>
                     <div class="ttm-nc-detail-header__actions">
-                        <?php if ($_SERVER['HTTP_HOST'] == HERO_URL): ?>
+                        <?php if ($_SERVER['HTTP_HOST'] == HERO_URL && empty($hide_nc_view_toggle)): ?>
                             <a id="table_view" title="Switch to Normal View" href="#" class="view-toggle-btn">
                                 <img src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Switch to Normal View">
                             </a>
@@ -698,7 +698,7 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
                                 $modDept = $moduleDepartment->module_department;
                                 if (in_array($modDept, [2])) {
                                     ?>
-                                    <a target="_blank" class="nc-detail-action-report-btn" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
+                                    <a target="_blank" rel="noopener noreferrer" class="nc-detail-action-report-btn" href="https://dfos.heromotocorp.com/dfos/admin/bold-report/view?reporturl=https://dfosreport.heromotocorp.com/reporting/site/site1/reports/252650af-d38c-4c7e-a88d-777ebd04246d/Hero_moto_corp/Hero%20Action%20Plan%20report?audit_id=<?= $audit_id ?>">Action Report</a>
                                     <?php
                                 }
                             }
@@ -871,12 +871,10 @@ $this->load->view('form_via_form/webaudit/activity/activity_page_modal_styles');
 <?php $this->load->view('layout/DatatableJsCss'); ?>
 
 <!-- DataTables -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.css">
+<script src="<?= site_url(); ?>assets/externaljscss/datatable/jquery.dataTables.min.js"></script>
 
-<!-- FixedColumns -->
-<link rel="stylesheet" href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css">
-<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+<?php $this->load->view('layout/cdn/datatable_fixedcolumns'); ?>
 
 <!-- After DataTables CSS so footer/pagination styles win -->
 <style>

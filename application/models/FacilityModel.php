@@ -603,7 +603,7 @@ class FacilityModel extends CI_Model
         $this->db->where("brb.module_id", $arg['module_id']);
         $this->db->order_by("brb.created_at", "desc");
         if ($arg['searchValue']) {
-            $this->db->where("(brb.facility_type_name LIKE '%" . $arg['searchValue'] . "%' OR br.facility_name LIKE '%" . $arg['searchValue'] . "%')");
+            $this->db->where("(brb.facility_type_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR br.facility_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -1136,7 +1136,7 @@ class FacilityModel extends CI_Model
             $message .= "<p style='margin-bottom:2px; margin-top:2px;'> Click here to approve</p>";
 
             $url = site_url() . '/admin/facilities/web/reservations/approvals/detail/' . $reservation_data->id;
-            $message .= "<p style='margin-bottom:2px; margin-top:2px;'><a href='" . $url . "' target='_blank' >" . $url . "</a></p>";
+            $message .= "<p style='margin-bottom:2px; margin-top:2px;'><a href='" . $url . "' target='_blank' rel='noopener noreferrer' >" . $url . "</a></p>";
 
             $ids = implode(",", $emails_ids);
             $arg_array = (object) array("email" => $ids, "subject" => $subject, "message" => $message, "cc" => $cc_email);
@@ -1247,4 +1247,10 @@ class FacilityModel extends CI_Model
         $res = $this->db->get();
         return $res->num_rows() > 0 ? $res->result() : array();
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }

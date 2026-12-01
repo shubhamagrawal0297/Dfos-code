@@ -2,7 +2,10 @@
 
 use Mpdf\Mpdf;
 
- if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+ 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormNotificationController extends CI_Controller {
 
@@ -10,8 +13,6 @@ class FormViaFormNotificationController extends CI_Controller {
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model('FormViaFormMainModel');
-        // ini_set('display_errors', '1');
-        // error_reporting(E_ALL);
         require 'vendor/autoload.php';
     }
 
@@ -1927,7 +1928,7 @@ class FormViaFormNotificationController extends CI_Controller {
                     $json_data['is_section_wise_audit'] = '0';
                     $json_data['module_id'] = $secondary_data->module_id;
                     $json_data['user_ids'] = $user_answers->fvf_main_field_option_id;
-                    $json_data['base_path'] = 'https://hulnesa.dfos.co/app/';
+                    $json_data['base_path'] = 'https://designx.techfiles.ai/nesa/';
 
                     $encodedJson = base64_encode(json_encode($json_data));
                     $approval_form_url = 'app/formviaform/wp_url?encoded_json='.$encodedJson;
@@ -2104,7 +2105,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $json_data['is_section_wise_audit'] = $secondary_form_data->is_section_wise_audit;
             $json_data['module_id'] = $secondary_data->module_id;
             $json_data['user_ids'] = $clearance_form_user->assigned_users;
-            $json_data['base_path'] = 'https://hulnesa.dfos.co/app/';//site_url();;
+            $json_data['base_path'] = 'https://designx.techfiles.ai/nesa/';//site_url();;
 
             $encodedJson = base64_encode(json_encode($json_data));
             $clearance_form_url = 'app/formviaform/wp_url?encoded_json='.$encodedJson;
@@ -2128,7 +2129,7 @@ class FormViaFormNotificationController extends CI_Controller {
                 $nc_json_data['nc_form_id'] = $nc_form_data->nc_form_id;
                 $nc_json_data['module_id'] = $secondary_data->module_id;
                 $nc_json_data['user_ids'] = $nc_form_data->task_responsibility_id;
-                $nc_json_data['base_path'] = 'https://hulnesa.dfos.co/app/';//site_url();
+                $nc_json_data['base_path'] = 'https://designx.techfiles.ai/nesa/';//site_url();
                  
                 $ncEncodedJson = base64_encode(json_encode($nc_json_data));
                 $nc_form_url = 'app/formviaform/wp_url?encoded_json='.$ncEncodedJson;
@@ -2220,7 +2221,8 @@ class FormViaFormNotificationController extends CI_Controller {
     }
 
     public function sendWhatsAppMessage($data){
-        $apiKey = 'a0988915b63f6900312aa4f41c7c6d42a907a6e4';
+        $this->config->load('integrations', true);
+        $apiKey = $this->config->item('whatsapp_api_key', 'integrations');
     
         $curl = curl_init();
         curl_setopt_array($curl, array(

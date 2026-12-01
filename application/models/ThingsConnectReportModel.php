@@ -9,13 +9,16 @@ Class ThingsConnectReportModel extends CI_Model
 	public function get_shift_wise_downtime_data($arg){
 		$wh = "";
         if(!empty($arg['shift_id'])){
-            $wh = " AND sf.shift_id = ".$arg['shift_id']." ";
+            $wh = " AND sf.shift_id = ".(int) $arg['shift_id']." ";
         }
-        $fromdate = $arg['fromdate'] ?? '';
-        $location_id = $arg['location_id'] ?? 0;
-        $tag_id = $arg['tag_id'] ?? 0;
-        $company_id = $arg['company_id'] ?? 0;
-        $tablename = $arg["tablename"] ?? "";
+        $fromdate = $this->db->escape_str((string) ($arg['fromdate'] ?? ''));
+        $location_id = (int) ($arg['location_id'] ?? 0);
+        $tag_id = (int) ($arg['tag_id'] ?? 0);
+        $company_id = (int) ($arg['company_id'] ?? 0);
+        $tablename = $this->reportTableName($arg["tablename"] ?? "");
+        if ($tablename === '') {
+            return array();
+        }
        
         $res = $this->db->query("SELECT q.hour_id,q.shift_id,q.shift_name,q.hour_start_time,q.hour_end_time,q.starttime,q.endtime,q.npa_time,(ceil(TIMESTAMPDIFF(SECOND, q.starttime, q.endtime) / 60) - q.npa_time) as available_minutes,tp.model_id,tp.id AS production_id,tp.ict_frequency,(SELECT COUNT(t1.tag".$tag_id.") FROM ".$tablename." t1 WHERE t1.tag".$tag_id." = 1 AND (t1.created_at BETWEEN q.starttime AND q.endtime)) AS uptime,(SELECT COUNT(t1.tag".$tag_id.") FROM ".$tablename." t1 WHERE t1.tag".$tag_id." = 0 AND (t1.created_at BETWEEN q.starttime AND q.endtime)) AS downtime FROM (SELECT sh.id AS hour_id,sf.shift_id,sf.shift_name,sh.npa_time,sh.hour_start_time,sh.hour_end_time,(CASE WHEN (SELECT HOUR(start_time) AS start_hour FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC LIMIT 1) > HOUR(sh.hour_start_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_start_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_start_time) END) AS starttime,(CASE WHEN (SELECT HOUR(st.hour_end_time) AS start_hour FROM tbl_shift_hours AS st WHERE st.shift_id IN(SELECT shift_id FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC) AND st.deleted_at = '0000-00-00 00:00:00' ORDER BY st.id ASC LIMIT 1) > HOUR(sh.hour_end_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_end_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_end_time) END) AS endtime FROM tbl_shift AS sf JOIN tbl_shift_hours AS sh ON sh.shift_id = sf.shift_id WHERE sf.company_id = ".$company_id." ".$wh." AND sf.deleted_at = '0000-00-00 00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' ORDER BY sf.shift_id ASC ) AS q LEFT JOIN tbl_production_planning_data AS tp ON (tp.resource_id = ".$location_id." AND DATE(tp.report_date) = '".$fromdate."' AND tp.starttime_working >= q.starttime AND tp.endtime_working <= q.endtime)");
 
@@ -26,13 +29,17 @@ Class ThingsConnectReportModel extends CI_Model
 
         $wh = "";
         if(!empty($arg['shift_id'])){
-            $wh = " AND sf.shift_id = ".$arg['shift_id']." ";
+            $wh = " AND sf.shift_id = ".(int) $arg['shift_id']." ";
         }
-        $fromdate = $arg['fromdate'] ?? '';
-        $location_id = $arg['location_id'] ?? 0;
-        $tag_id = !empty($arg['tag_id']) ? 'tag'.$arg['tag_id'] : "";
-        $company_id = $arg['company_id'] ?? 0;
-        $tablename = $arg["tablename"] ?? "";
+        $fromdate = $this->db->escape_str((string) ($arg['fromdate'] ?? ''));
+        $location_id = (int) ($arg['location_id'] ?? 0);
+        $tagNumber = (int) ($arg['tag_id'] ?? 0);
+        $tag_id = $tagNumber > 0 ? 'tag' . $tagNumber : '';
+        $company_id = (int) ($arg['company_id'] ?? 0);
+        $tablename = $this->reportTableName($arg["tablename"] ?? "");
+        if ($tablename === '') {
+            return array();
+        }
 
         $res = $this->db->query("SELECT q.hour_id,q.shift_id,q.shift_name,q.hour_start_time,q.hour_end_time,q.starttime,q.endtime,q.npa_time,(ceil(TIMESTAMPDIFF(SECOND, q.starttime, q.endtime) / 60) - q.npa_time) as available_minutes,tp.model_id,tp.id AS production_id,(CASE WHEN tp.ict_frequency IS NOT NULL AND tp.ict_frequency > 0 THEN tp.ict_frequency ELSE 1 END) AS ict_frequency FROM (SELECT sh.id AS hour_id,sf.shift_id,sf.shift_name,sh.npa_time,sh.hour_start_time,sh.hour_end_time,(CASE WHEN (SELECT HOUR(start_time) AS start_hour FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC LIMIT 1) > HOUR(sh.hour_start_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_start_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_start_time) END) AS starttime,(CASE WHEN (SELECT HOUR(st.hour_end_time) AS start_hour FROM tbl_shift_hours AS st WHERE st.shift_id IN(SELECT shift_id FROM tbl_shift WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY shift_id ASC) AND st.deleted_at = '0000-00-00 00:00:00' ORDER BY st.id ASC LIMIT 1) > HOUR(sh.hour_end_time) THEN CONCAT(DATE('".$fromdate."' + INTERVAL 1 DAY ),' ',sh.hour_end_time) ELSE CONCAT(DATE('".$fromdate."'),' ',sh.hour_end_time) END) AS endtime FROM tbl_shift AS sf JOIN tbl_shift_hours AS sh ON sh.shift_id = sf.shift_id WHERE sf.company_id = ".$company_id." ".$wh." AND sf.deleted_at = '0000-00-00 00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' ORDER BY sf.shift_id ASC ) AS q LEFT JOIN tbl_production_planning_data AS tp ON (tp.resource_id = '".$location_id."' AND DATE(tp.report_date) = '".$fromdate."' AND tp.starttime_working >= q.starttime AND tp.endtime_working <= q.endtime) ORDER BY q.hour_id ASC");
 
@@ -96,7 +103,7 @@ Class ThingsConnectReportModel extends CI_Model
             $this->db->where("p.shift", $arg['shift']);
         }
         if($arg['searchValue']){
-            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -199,7 +206,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -285,7 +292,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -363,7 +370,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -414,7 +421,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -499,7 +506,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
 
         if($arg['searchValue']){
-            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR l.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -591,7 +598,7 @@ Class ThingsConnectReportModel extends CI_Model
         $this->db->where("l.planning_required_status",'1');
 
         if($arg['searchValue']){
-            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.location_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR l.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -753,7 +760,7 @@ Class ThingsConnectReportModel extends CI_Model
         // end
 
         if($arg['searchValue']){
-            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -869,7 +876,7 @@ Class ThingsConnectReportModel extends CI_Model
         $this->db->having("(hour_minutes > 0)");
 
         if($arg['searchValue']){
-            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -890,7 +897,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -957,7 +964,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1018,7 +1025,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1086,7 +1093,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1132,7 +1139,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         $limit = "";
         if($arg['is_limit']){
@@ -1223,7 +1230,7 @@ Class ThingsConnectReportModel extends CI_Model
     
         // Apply search filter if applicable
         if (!empty($arg['searchValue'])) {
-            $this->db->having("(p.shift LIKE '%{$arg['searchValue']}%' OR p.machine_name LIKE '%{$arg['searchValue']}%')");
+            $this->db->having("(p.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR p.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
     
         // Apply pagination if needed
@@ -2929,6 +2936,589 @@ SQL;
             $data[$key] = $value;
         }
         return $data;
+    }
+
+    /**
+     * @Nilesh@26112026## - BLDC loss production report data
+     * BLDC loss production report.
+     * Loss rows follow the provided BLDC query. scan_id is only the
+     * downtime_losses_reason key (loss_type 2) and is not part of the loss math.
+     */
+    public function bldcLossProductionReportData($arg){
+        $fromdate = is_string($arg['fromdate'] ?? '') ? $arg['fromdate'] : '';
+        $todate = is_string($arg['todate'] ?? '') ? $arg['todate'] : '';
+        $line_id = is_string($arg['line_id'] ?? '') ? $arg['line_id'] : '';
+        $shift = is_string($arg['shift'] ?? '') ? $arg['shift'] : '';
+        $searchValue = is_string($arg['searchValue'] ?? '') ? trim($arg['searchValue']) : '';
+        $orderColumn = is_string($arg['orderColumn'] ?? '') ? $arg['orderColumn'] : 'loss_start_time';
+        $orderDir = strtoupper(is_string($arg['orderDir'] ?? '') ? $arg['orderDir'] : 'ASC') === 'DESC' ? 'DESC' : 'ASC';
+        $isLimit = !empty($arg['is_limit']);
+        $rowperpage = intval($arg['rowperpage'] ?? 10);
+        $start = intval($arg['start'] ?? 0);
+        $isTotal = !empty($arg['is_total']);
+
+        $filters = $this->bldcLossReportFilters($fromdate, $todate, $line_id, $shift);
+        $scansSql = $this->bldcLossScansSql($filters);
+        $binds = $this->bldcLossScanBinds($filters);
+
+        $outerFilter = "";
+        if ($filters['fromDate'] !== '' && $filters['toDate'] !== '') {
+            $outerFilter .= " AND ld.loss_start_time BETWEEN ? AND ?";
+            $binds[] = $filters['fromDate'] . ' 00:00:00';
+            $binds[] = $filters['toDate'] . ' 23:59:59';
+        }
+        if ($filters['displayLine'] === '__none__' || $filters['displayShift'] === '__none__') {
+            $outerFilter .= " AND 1 = 0";
+        } else {
+            if ($filters['displayLine'] !== '') {
+                $outerFilter .= " AND ld.line_name = ?";
+                $binds[] = $filters['displayLine'];
+            }
+            if ($filters['displayShift'] !== '') {
+                $outerFilter .= " AND ld.cus_shift = ?";
+                $binds[] = $filters['displayShift'];
+            }
+        }
+        if ($searchValue !== '') {
+            $like = $this->bldcLossLikeValue($searchValue);
+            $outerFilter .= " AND (
+                ld.section LIKE ? ESCAPE '\\\\'
+                OR ld.line_name LIKE ? ESCAPE '\\\\'
+                OR ld.model LIKE ? ESCAPE '\\\\'
+                OR ld.cus_shift LIKE ? ESCAPE '\\\\'
+                OR ld.customer_label LIKE ? ESCAPE '\\\\'
+            )";
+            $binds[] = $like;
+            $binds[] = $like;
+            $binds[] = $like;
+            $binds[] = $like;
+            $binds[] = $like;
+        }
+
+        $allowedOrder = [
+            'Production_date', 'cus_shift', 'section', 'line_name', 'model',
+            'loss_start_time', 'loss_end_time', 'loss_time'
+        ];
+        if (!in_array($orderColumn, $allowedOrder, true)) {
+            $orderColumn = 'loss_start_time';
+        }
+
+        $limit = '';
+        if ($isLimit) {
+            $rowperpage = $rowperpage > 0 ? $rowperpage : 10;
+            $start = $start > 0 ? $start : 0;
+            $limit = " LIMIT {$start}, {$rowperpage}";
+        }
+
+        $selectList = $isTotal ? "COUNT(*) AS total" : "ld.id,
+                DATE_FORMAT(ld.Production_date, '%Y-%m-%d') AS Production_date,
+                ld.cus_shift,
+                ld.section,
+                ld.line_name,
+                ld.model,
+                DATE_FORMAT(ld.loss_start_time, '%Y-%m-%d %H:%i:%s') AS loss_start_time,
+                CASE
+                    WHEN ld.is_open = 1 THEN NULL
+                    ELSE DATE_FORMAT(ld.loss_end_time, '%Y-%m-%d %H:%i:%s')
+                END AS loss_end_time,
+                CAST(SEC_TO_TIME(GREATEST(0, ld.loss_seconds - COALESCE(bw.overlap_seconds, 0))) AS CHAR) AS loss_time";
+        $orderSql = $isTotal ? "" : "ORDER BY {$orderColumn} {$orderDir}{$limit}";
+
+        $sql = <<<SQL
+            WITH shift_timing_dedup AS
+            (
+                SELECT *
+                FROM (
+                    SELECT
+                        t.*,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY line_name, shift_name, shift_date
+                            ORDER BY updated_at DESC, id DESC
+                        ) AS rn
+                    FROM dfos_picl.picl_shift_timing t
+                ) x
+                WHERE rn = 1
+            ),
+
+            shift_start_lookup AS
+            (
+                SELECT line_name, shift_name, working_start_time
+                FROM (
+                    SELECT
+                        line_name, shift_name, working_start_time,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY line_name, shift_name
+                            ORDER BY shift_date DESC
+                        ) AS rn
+                    FROM shift_timing_dedup
+                ) t
+                WHERE rn = 1
+            ),
+
+            bldc_scans AS
+            (
+                {$scansSql}
+            ),
+
+            scan_data_dedup AS
+            (
+                SELECT
+                    CAST(SUBSTRING_INDEX(GROUP_CONCAT(scan_id ORDER BY scan_time ASC, scan_id ASC), ',', 1) AS UNSIGNED) AS id,
+                    line_id,
+                    customer_label,
+                    MIN(scan_time)            AS scan_time,
+                    ANY_VALUE(cus_shift)      AS cus_shift,
+                    ANY_VALUE(raw_line_name)  AS raw_line_name,
+                    ANY_VALUE(model)          AS model
+                FROM bldc_scans
+                GROUP BY line_id, customer_label
+                HAVING MAX(is_failed) = 0
+            ),
+
+            scan_data_raw AS
+            (
+                SELECT
+                    id,
+                    COALESCE(
+                        NULLIF(TRIM(cus_shift), ''),
+                        CASE
+                            WHEN TIME(scan_time) >= '09:00:00' AND TIME(scan_time) < '21:00:00' THEN 'A'
+                            ELSE 'B'
+                        END
+                    ) AS cus_shift,
+                    line_id,
+                    CASE
+                        WHEN raw_line_name LIKE '%\\_%' ESCAPE '\\\\'
+                            THEN SUBSTRING_INDEX(raw_line_name, '_', 1)
+                        ELSE SUBSTRING_INDEX(raw_line_name, ' ', 1)
+                    END AS section,
+                    CASE
+                        WHEN raw_line_name LIKE '%\\_%' ESCAPE '\\\\'
+                            THEN REPLACE(
+                                    SUBSTRING(raw_line_name, LENGTH(SUBSTRING_INDEX(raw_line_name, '_', 1)) + 2),
+                                    '_', ' '
+                                 )
+                            ELSE SUBSTRING(raw_line_name, LENGTH(SUBSTRING_INDEX(raw_line_name, ' ', 1)) + 2)
+                    END AS line_name,
+                    model,
+                    customer_label,
+                    scan_time
+                FROM scan_data_dedup
+            ),
+
+            scan_data AS
+            (
+                SELECT
+                    sdr.id,
+                    sdr.cus_shift,
+                    sdr.line_id,
+                    sdr.section,
+                    sdr.line_name,
+                    sdr.model,
+                    sdr.customer_label,
+                    sdr.scan_time,
+
+                    CASE
+                        WHEN swl.working_start_time IS NOT NULL
+                             AND TIME(sdr.scan_time) < swl.working_start_time
+                            THEN DATE_SUB(DATE(sdr.scan_time), INTERVAL 1 DAY)
+                        WHEN swl.working_start_time IS NULL
+                             AND sdr.cus_shift = 'B'
+                             AND TIME(sdr.scan_time) < '09:00:00'
+                            THEN DATE_SUB(DATE(sdr.scan_time), INTERVAL 1 DAY)
+                        ELSE DATE(sdr.scan_time)
+                    END AS shift_instance_date,
+
+                    LEAD(sdr.scan_time) OVER w AS next_scan_time,
+                    LEAD(sdr.cus_shift) OVER w AS next_cus_shift,
+                    LEAD(
+                        CASE
+                            WHEN swl.working_start_time IS NOT NULL
+                                 AND TIME(sdr.scan_time) < swl.working_start_time
+                                THEN DATE_SUB(DATE(sdr.scan_time), INTERVAL 1 DAY)
+                            WHEN swl.working_start_time IS NULL
+                                 AND sdr.cus_shift = 'B'
+                                 AND TIME(sdr.scan_time) < '09:00:00'
+                                THEN DATE_SUB(DATE(sdr.scan_time), INTERVAL 1 DAY)
+                            ELSE DATE(sdr.scan_time)
+                        END
+                    ) OVER w AS next_shift_instance_date
+
+                FROM scan_data_raw sdr
+                LEFT JOIN shift_start_lookup swl
+                    ON CONVERT(swl.line_name USING utf8mb4) COLLATE utf8mb4_general_ci  = CONVERT(CONCAT(sdr.section, ' ', sdr.line_name) USING utf8mb4) COLLATE utf8mb4_general_ci
+                   AND CONVERT(swl.shift_name USING utf8mb4) COLLATE utf8mb4_general_ci = CONVERT(CONCAT('Shift-', sdr.cus_shift) USING utf8mb4) COLLATE utf8mb4_general_ci
+                WINDOW w AS (
+                    PARTITION BY sdr.line_id
+                    ORDER BY sdr.scan_time, sdr.customer_label
+                )
+            ),
+
+            shift_windows AS
+            (
+                SELECT
+                    line_name AS sw_line_name,
+                    shift_name AS sw_shift_name,
+                    DATE(shift_date) AS sw_shift_date,
+                    COALESCE(NULLIF(overtime_end_time, '00:00:00'), working_end_time) AS sw_end_time_raw,
+                    working_start_time AS sw_start_time
+                FROM shift_timing_dedup
+            ),
+
+            shift_windows_final AS
+            (
+                SELECT
+                    sw_line_name, sw_shift_name, sw_shift_date,
+                    CASE
+                        WHEN sw_end_time_raw >= sw_start_time
+                        THEN TIMESTAMP(sw_shift_date, sw_end_time_raw)
+                        ELSE TIMESTAMP(DATE_ADD(sw_shift_date, INTERVAL 1 DAY), sw_end_time_raw)
+                    END AS shift_end_dt
+                FROM shift_windows
+                WHERE sw_end_time_raw IS NOT NULL
+            ),
+
+            scan_data_with_shift_end AS
+            (
+                SELECT
+                    sd.*,
+                    COALESCE(
+                        sw.shift_end_dt,
+                        CASE
+                            WHEN sd.cus_shift = 'A' THEN TIMESTAMP(sd.shift_instance_date, '21:00:00')
+                            WHEN sd.cus_shift = 'B' THEN TIMESTAMP(DATE_ADD(sd.shift_instance_date, INTERVAL 1 DAY), '09:00:00')
+                            ELSE NULL
+                        END
+                    ) AS effective_shift_end_dt
+                FROM scan_data sd
+                LEFT JOIN shift_windows_final sw
+                    ON CONVERT(sw.sw_line_name USING utf8mb4) COLLATE utf8mb4_general_ci  = CONVERT(CONCAT(sd.section, ' ', sd.line_name) USING utf8mb4) COLLATE utf8mb4_general_ci
+                   AND CONVERT(sw.sw_shift_name USING utf8mb4) COLLATE utf8mb4_general_ci = CONVERT(CONCAT('Shift-', sd.cus_shift) USING utf8mb4) COLLATE utf8mb4_general_ci
+                   AND sw.sw_shift_date = sd.shift_instance_date
+            ),
+
+            loss_data AS
+            (
+                SELECT
+                    sd.id,
+                    sd.shift_instance_date AS Production_date,
+                    sd.cus_shift, sd.section, sd.line_name, sd.model, sd.customer_label,
+                    sd.scan_time AS loss_start_time,
+
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN sd.next_scan_time
+                        ELSE LEAST(
+                                DATE_ADD(NOW(), INTERVAL 330 MINUTE),
+                                COALESCE(sd.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                             )
+                    END AS loss_end_time,
+
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN TIMESTAMPDIFF(SECOND, sd.scan_time, sd.next_scan_time)
+                        ELSE TIMESTAMPDIFF(
+                                SECOND, sd.scan_time,
+                                LEAST(
+                                    DATE_ADD(NOW(), INTERVAL 330 MINUTE),
+                                    COALESCE(sd.effective_shift_end_dt, DATE_ADD(NOW(), INTERVAL 330 MINUTE))
+                                )
+                             )
+                    END AS loss_seconds,
+
+                    CASE
+                        WHEN sd.next_scan_time IS NOT NULL
+                             AND sd.cus_shift = sd.next_cus_shift
+                             AND sd.shift_instance_date = sd.next_shift_instance_date
+                        THEN 0
+                        WHEN sd.effective_shift_end_dt IS NULL
+                        THEN 1
+                        WHEN DATE_ADD(NOW(), INTERVAL 330 MINUTE) < sd.effective_shift_end_dt
+                        THEN 1
+                        ELSE 0
+                    END AS is_open
+
+                FROM scan_data_with_shift_end sd
+            ),
+
+            break_windows AS
+            (
+                SELECT DISTINCT
+                    line_name AS bw_line_name, shift_name AS bw_shift_name, DATE(shift_date) AS bw_shift_date,
+                    TIMESTAMP(DATE(shift_date), break_start_time) AS break_start_dt,
+                    CASE
+                        WHEN break_end_time >= break_start_time THEN TIMESTAMP(DATE(shift_date), break_end_time)
+                        ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), break_end_time)
+                    END AS break_end_dt
+                FROM dfos_picl.picl_shift_timing
+                WHERE break_start_time IS NOT NULL AND break_start_time <> '00:00:00'
+                  AND break_end_time   IS NOT NULL AND break_end_time   <> '00:00:00'
+                UNION
+                SELECT DISTINCT
+                    line_name, shift_name, DATE(shift_date),
+                    TIMESTAMP(DATE(shift_date), ot_break_start_time),
+                    CASE
+                        WHEN ot_break_end_time >= ot_break_start_time THEN TIMESTAMP(DATE(shift_date), ot_break_end_time)
+                        ELSE TIMESTAMP(DATE_ADD(DATE(shift_date), INTERVAL 1 DAY), ot_break_end_time)
+                    END
+                FROM dfos_picl.picl_shift_timing
+                WHERE ot_break_start_time IS NOT NULL AND ot_break_start_time <> '00:00:00'
+                  AND ot_break_end_time   IS NOT NULL AND ot_break_end_time   <> '00:00:00'
+            )
+
+            SELECT
+            {$selectList}
+            FROM loss_data ld
+
+            LEFT JOIN LATERAL
+            (
+                SELECT SUM(
+                    GREATEST(0, TIMESTAMPDIFF(SECOND,
+                        GREATEST(ld.loss_start_time, bw.break_start_dt),
+                        LEAST(ld.loss_end_time, bw.break_end_dt)))
+                ) AS overlap_seconds
+                FROM break_windows bw
+                WHERE CONVERT(bw.bw_line_name USING utf8mb4) COLLATE utf8mb4_general_ci  = CONVERT(CONCAT(ld.section, ' ', ld.line_name) USING utf8mb4) COLLATE utf8mb4_general_ci
+                  AND CONVERT(bw.bw_shift_name USING utf8mb4) COLLATE utf8mb4_general_ci = CONVERT(CONCAT('Shift-', ld.cus_shift) USING utf8mb4) COLLATE utf8mb4_general_ci
+                  AND bw.bw_shift_date = ld.Production_date
+                  AND bw.break_start_dt < ld.loss_end_time
+                  AND bw.break_end_dt   > ld.loss_start_time
+            ) bw ON TRUE
+
+            WHERE ld.loss_seconds > 300
+              AND (ld.loss_seconds - COALESCE(bw.overlap_seconds, 0)) > 300
+              {$outerFilter}
+            {$orderSql}
+SQL;
+
+        $res = empty($binds) ? $this->db->query($sql) : $this->db->query($sql, $binds);
+
+        if ($isTotal) {
+            $row = $res->row();
+            return $row ? intval($row->total) : 0;
+        }
+
+        $result = $res->num_rows() > 0 ? $res->result() : [];
+        return $this->attachBldcLossReasons($result);
+    }
+
+    private function bldcLossReportFilters($fromdate, $todate, $line_id, $shift){
+        $line1Date = "b.customer_label_created_at >= '2026-07-01'";
+        $line2Date = "t0.customer_label_created_at >= '2026-07-01'";
+        $fromDate = $this->bldcLossSafeDate($fromdate);
+        $toDate = $this->bldcLossSafeDate($todate);
+        $dateBinds = [];
+        if ($fromDate !== '' && $toDate !== '') {
+            $line1Date = "b.customer_label_created_at BETWEEN ? AND ?";
+            $line2Date = "t0.customer_label_created_at BETWEEN ? AND ?";
+            $dateBinds = [$fromDate . ' 00:00:00', $toDate . ' 23:59:59'];
+        }
+
+        return [
+            'line1Date' => $line1Date,
+            'line2Date' => $line2Date,
+            'includeLine1' => true,
+            'includeLine2' => true,
+            'fromDate' => $fromDate,
+            'toDate' => $toDate,
+            'dateBinds' => $dateBinds,
+            'lineBind' => [],
+            'displayLine' => $this->bldcLossDisplayLine($line_id),
+            'displayShift' => $this->bldcLossDisplayShift($shift)
+        ];
+    }
+
+    private function bldcLossDisplayShift($shift){
+        $shift = strtoupper(trim((string) $shift));
+        if ($shift === '') {
+            return '';
+        }
+        if ($shift === 'A' || $shift === 'SHIFT-A' || $shift === 'SHIFT A') {
+            return 'A';
+        }
+        if ($shift === 'B' || $shift === 'SHIFT-B' || $shift === 'SHIFT B') {
+            return 'B';
+        }
+        return '__none__';
+    }
+
+    private function bldcLossDisplayLine($line_id){
+        $line_id = trim((string) $line_id);
+        if ($line_id === '') {
+            return '';
+        }
+        $map = [
+            'Assembly Line 1' => 'Assembly Line 1',
+            'BLDC Assembly Line 1' => 'Assembly Line 1',
+            'PSC_Assembly_Line_1' => 'Assembly Line 1',
+            'Assembly Line 2' => 'Assembly Line 2',
+            'BLDC Assembly Line 2' => 'Assembly Line 2',
+            'PSC_Assembly_Line_2' => 'Assembly Line 2'
+        ];
+        return $map[$line_id] ?? '__none__';
+    }
+
+    private function bldcLossSafeDate($value){
+        $value = trim((string) $value);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return '';
+        }
+        $parsed = DateTime::createFromFormat('Y-m-d', $value);
+        if (!$parsed || $parsed->format('Y-m-d') !== $value) {
+            return '';
+        }
+        return $value;
+    }
+
+    private function bldcLossLikeValue($value){
+        $literal = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $value);
+        return '%' . $literal . '%';
+    }
+
+    private function bldcLossScanBinds($filters){
+        $binds = [];
+        if (!empty($filters['includeLine1'])) {
+            $binds = $this->bldcLossBranchBinds($binds, $filters);
+        }
+        if (!empty($filters['includeLine2'])) {
+            $binds = $this->bldcLossBranchBinds($binds, $filters);
+        }
+        return $binds;
+    }
+
+    private function bldcLossBranchBinds($binds, $filters){
+        if (!empty($filters['dateBinds'])) {
+            $binds = array_merge($binds, $filters['dateBinds']);
+        }
+        if (!empty($filters['lineBind'])) {
+            $binds = array_merge($binds, $filters['lineBind']);
+        }
+        return $binds;
+    }
+
+    private function bldcLossScansSql($filters){
+        $parts = [];
+        if (!empty($filters['includeLine1'])) {
+            $parts[] = $this->bldcLossLine1Sql($filters['line1Date']);
+        }
+        if (!empty($filters['includeLine2'])) {
+            $parts[] = $this->bldcLossLine2Sql($filters['line2Date']);
+        }
+        if (empty($parts)) {
+            return "SELECT 0 AS scan_id, 0 AS line_id, '' AS customer_label, NULL AS scan_time, '' AS cus_shift, '' AS raw_line_name, '' AS model, 0 AS is_failed FROM DUAL WHERE 1 = 0";
+        }
+        return implode("\n\n    UNION ALL\n\n", $parts);
+    }
+
+    private function bldcLossLine1Sql($dateSql){
+        $sql = <<<'SQL'
+    SELECT
+        (COALESCE(b.line, 15) * 100000000) + b.id AS scan_id,
+        b.line                              AS line_id,
+        CONVERT(b.customer_label_customer_label USING utf8mb4) COLLATE utf8mb4_general_ci AS customer_label,
+        b.customer_label_created_at         AS scan_time,
+        CONVERT(b.cus_shift USING utf8mb4) COLLATE utf8mb4_general_ci AS cus_shift,
+        CONVERT(b.line_name USING utf8mb4) COLLATE utf8mb4_general_ci AS raw_line_name,
+        CONVERT(b.customer_label_mould_name USING utf8mb4) COLLATE utf8mb4_general_ci AS model,
+        CASE WHEN
+               UPPER(TRIM(COALESCE(b.DateAndTime_pcb,        ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_mylar,      ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_adhesive,   ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_end_cover,  ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_press_end,  ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_noise_test, ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_ls,         ''))) = 'NG'
+            OR UPPER(TRIM(COALESCE(b.DateAndTime_nls,        ''))) = 'NG'
+        THEN 1 ELSE 0 END                   AS is_failed
+    FROM dfos_picl.bldc_line_tracebility b
+    WHERE __DATE_FILTER__
+      AND b.customer_label_customer_label IS NOT NULL
+SQL;
+        return str_replace('__DATE_FILTER__', $dateSql, $sql);
+    }
+
+    private function bldcLossLine2Sql($dateSql){
+        $sql = <<<'SQL'
+    SELECT
+        (COALESCE(t0.line, 16) * 100000000) + t0.id AS scan_id,
+        t0.line AS line_id,
+        CONVERT(t0.customer_label_customer_label USING utf8mb4) COLLATE utf8mb4_general_ci AS customer_label,
+        t0.customer_label_created_at AS scan_time,
+        CONVERT(t0.cus_shift USING utf8mb4) COLLATE utf8mb4_general_ci AS cus_shift,
+        CONVERT(t0.line_name USING utf8mb4) COLLATE utf8mb4_general_ci AS raw_line_name,
+        CONVERT(t0.customer_label_mould_name USING utf8mb4) COLLATE utf8mb4_general_ci AS model,
+        CASE WHEN
+               t0.IsQualified_loading_stator             = 0
+            OR t0.IsQualified_vision_detection_1         = 0
+            OR t0.IsQualified_vision_detection_2         = 0
+            OR t0.IsQualified_bb_cover_pressing          = 0
+            OR t0.IsQualified_ng_unloading_1             = 0
+            OR t1.IsQualified_Unload_Testing             = 0
+            OR t1.IsQualified_Shaft_Pulling_Machine      = 0
+            OR t1.IsQualified_Load_Testing               = 0
+            OR t1.IsQualified_Shaft_Height_Detection     = 0
+            OR t1.IsQualified_Thread_Checking            = 0
+            OR t2.IsQualified_Shaft_Checking             = 0
+            OR t2.IsQualified_Circlip_Inserting          = 0
+            OR t2.IsQualified_Nameplate_Pasting          = 0
+            OR t2.IsQualified_Nameplate_Vision_Checking  = 0
+            OR t2.IsQualified_NG_Unloading_2             = 0
+            OR t2.IsQualified_Package_Unloading          = 0
+        THEN 1 ELSE 0 END AS is_failed
+    FROM dfos_picl.bldc_line_tracebility_2 t0
+    LEFT JOIN dfos_picl.bldc_line_tracebility_2_1 t1
+           ON t1.customer_label_id = t0.customer_label_id
+          AND t1.line = 16
+    LEFT JOIN dfos_picl.bldc_line_tracebility_2_2 t2
+           ON t2.customer_label_id = t0.customer_label_id
+          AND t2.line = 16
+    WHERE t0.line = 16
+      AND __DATE_FILTER__
+      AND t0.customer_label_customer_label IS NOT NULL
+SQL;
+        return str_replace('__DATE_FILTER__', $dateSql, $sql);
+    }
+
+    private function attachBldcLossReasons($result){
+        $data = [];
+        foreach ($result as $key => $value) {
+            $loss_data = $this->SitefunctionIot->get_data_by_id(
+                "downtime_losses_reason",
+                "downtime_id",
+                $value->id,
+                "*",
+                array('deleted_at' => null, 'loss_type' => 2),
+                "",
+                "",
+                "",
+                "row"
+            );
+
+            $value->loss_category = $loss_data ? $loss_data->loss_category : "";
+            $value->loss_reason = $loss_data ? $loss_data->loss_reason : "";
+            $value->department = $loss_data ? $loss_data->department : "";
+            $value->remarks = $loss_data ? $loss_data->remark : "";
+            $data[$key] = $value;
+        }
+        return $data;
+    }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
+    private function reportTableName($name)
+    {
+        $name = (string) $name;
+        if (preg_match('/^[A-Za-z0-9_]+$/', $name) !== 1 || !$this->db->table_exists($name)) {
+            return '';
+        }
+        return $name;
     }
 }
 ?>

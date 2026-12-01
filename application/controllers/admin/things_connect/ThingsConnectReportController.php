@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 	// Import the PhpSpreadsheet classes
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -25,9 +28,6 @@
             $this->load->model('ReportColumnDynamicModel');
             $this->load->model('DepartmentModel');
 
-			// ini_set('display_errors', '1');
-       		// error_reporting(E_ALL);
-        	// error_reporting(E_ERROR | E_PARSE);
 		}
         // hourly report from combined oee table 
         public function hourlyReport(){
@@ -2100,6 +2100,201 @@
                 $redirect_url .= '?' . http_build_query($params);
             }
             redirect($redirect_url);
+        }
+        // end
+
+        // @Nilesh@26112026## - BLDC loss production report
+        public function bldcLossProductionReport(){
+
+            $this->data['line_list'] = [
+                (object) ['line_value' => 'Assembly Line 1', 'disp_name' => 'Assembly Line 1'],
+                (object) ['line_value' => 'Assembly Line 2', 'disp_name' => 'Assembly Line 2']
+            ];
+            $this->data['shift_list'] = [
+                (object) ['shift_value' => 'A', 'disp_name' => 'A'],
+                (object) ['shift_value' => 'B', 'disp_name' => 'B']
+            ];
+
+            $fromdate = $this->input->get('fromdate');
+            $todate = $this->input->get('todate');
+            $line_id = $this->input->get('line_id');
+            $shift = $this->bldcPostedShift($this->input->get('shift'));
+
+            $this->data['search_data'] = (object)[
+                'formdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'shift' => $shift
+            ];
+
+            $this->load->view('things_connect/report/picl/bldc_loss_production_report', $this->data);
+        }
+        // @Nilesh@26112026## - BLDC loss production report filter
+        public function bldcLossProductionReportFilter(){
+            $postData = $this->input->post();
+            $draw = intval($postData['draw'] ?? 0);
+            $start = intval($postData['start'] ?? 0);
+            $rowperpage = intval($postData['length'] ?? 10);
+            $orderColumnIndex = intval($postData['order'][0]['column'] ?? 0);
+            $orderDir = $postData['order'][0]['dir'] ?? 'asc';
+            $searchValue = is_string($postData['search']['value'] ?? '') ? $postData['search']['value'] : '';
+            $fromdate = $this->bldcPostedDate($postData['fromdate'] ?? '');
+            $todate = $this->bldcPostedDate($postData['todate'] ?? '');
+            $rawLine = is_string($postData['line_id'] ?? '') ? trim($postData['line_id']) : '';
+            $line_id = $this->bldcPostedLine($rawLine);
+            if ($rawLine !== '' && $line_id === '') {
+                $line_id = '__none__';
+            }
+            $rawShift = is_string($postData['shift'] ?? '') ? trim($postData['shift']) : '';
+            $shift = $this->bldcPostedShift($rawShift);
+            if ($rawShift !== '' && $shift === '') {
+                $shift = '__none__';
+            }
+            $columnMap = [
+                0 => 'loss_start_time',
+                1 => 'Production_date',
+                2 => 'cus_shift',
+                3 => 'section',
+                4 => 'line_name',
+                5 => 'model',
+                6 => 'loss_start_time',
+                7 => 'loss_end_time',
+                8 => 'loss_time'
+            ];
+            $orderColumn = $columnMap[$orderColumnIndex] ?? 'loss_start_time';
+
+            $arg_total = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'shift' => $shift,
+                'is_total' => 1,
+                'is_limit' => 0,
+                'searchValue' => ''
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->bldcLossProductionReportData($arg_total);
+
+            $arg = [
+                'fromdate' => $fromdate,
+                'todate' => $todate,
+                'line_id' => $line_id,
+                'shift' => $shift,
+                'searchValue' => $searchValue,
+                'orderColumn' => $orderColumn,
+                'orderDir' => $orderDir,
+                'is_limit' => 1,
+                'rowperpage' => $rowperpage,
+                'start' => $start
+            ];
+            $records = $this->ThingsConnectReportModel->bldcLossProductionReportData($arg);
+
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->bldcLossProductionReportData($arg);
+
+            $response = [
+                'draw' => $draw,
+                'iTotalRecords' => $totalRecords,
+                'iTotalDisplayRecords' => $totalRecordsWithFilter,
+                'aaData' => $records
+            ];
+
+            echo json_encode($response);
+        }
+
+        // @Nilesh@26112026## - BLDC loss production update
+        public function bldcLossProductionUpdate(){
+            $postData = $this->input->post();
+            $row_id = intval($postData['row_id'] ?? 0);
+            $loss_type = 2;
+            if ($row_id <= 0) {
+                $this->session->set_flashdata('error', 'Row ID is missing. Unable to update data.');
+                redirect('admin/bldc/loss/production/report');
+            }
+
+            $alreadyExists = $this->SitefunctionIot->get_data_by_id("downtime_losses_reason", "downtime_id", $row_id, "*", array("deleted_at" => null, "loss_type" => $loss_type))[0] ?? null;
+
+            $updateData = [
+                'downtime_id' => (string) $row_id,
+                'loss_type' => (string) $loss_type,
+                'loss_category' => (string) ($postData['loss_category'] ?? ''),
+                'loss_reason' => (string) ($postData['loss_reason'] ?? ''),
+                'department' => (string) ($postData['department'] ?? ''),
+                'remark' => (string) ($postData['remarks'] ?? ''),
+                'updated_at' => CURRENT_DATETIME
+            ];
+            if (!empty($alreadyExists) && $alreadyExists->id) {
+                $this->SitefunctionIot->updateData('downtime_losses_reason', 'id', $alreadyExists->id, $updateData);
+                $this->session->set_flashdata('success', 'BLDC loss data updated successfully.');
+            } else {
+                $updateData['created_at'] = CURRENT_DATETIME;
+                $this->SitefunctionIot->insertData("downtime_losses_reason", $updateData);
+                $this->session->set_flashdata('success', 'BLDC loss data updated successfully.');
+            }
+
+            $filter_fromdate = $this->bldcPostedDate($this->input->post('filter_fromdate'));
+            $filter_todate = $this->bldcPostedDate($this->input->post('filter_todate'));
+            $filter_line_id = $this->bldcPostedLine($this->input->post('filter_line_id'));
+            $filter_shift = $this->bldcPostedShift($this->input->post('filter_shift'));
+
+            $redirect_url = 'admin/bldc/loss/production/report';
+            $params = [];
+            if ($filter_fromdate !== '') {
+                $params['fromdate'] = date('d-m-Y', strtotime($filter_fromdate));
+            }
+            if ($filter_todate !== '') {
+                $params['todate'] = date('d-m-Y', strtotime($filter_todate));
+            }
+            if ($filter_line_id !== '') {
+                $params['line_id'] = $filter_line_id;
+            }
+            if ($filter_shift !== '') {
+                $params['shift'] = $filter_shift;
+            }
+
+            if (!empty($params)) {
+                $redirect_url .= '?' . http_build_query($params);
+            }
+            redirect($redirect_url);
+        }
+
+        private function bldcPostedDate($value){
+            $value = trim((string) $value);
+            if ($value === '') {
+                return '';
+            }
+            $timestamp = strtotime($value);
+            if ($timestamp === false) {
+                return '';
+            }
+            return date('Y-m-d', $timestamp);
+        }
+
+        private function bldcPostedLine($value){
+            $value = trim((string) $value);
+            $allowed = [
+                'Assembly Line 1',
+                'Assembly Line 2',
+                'BLDC Assembly Line 1',
+                'BLDC Assembly Line 2',
+                'PSC_Assembly_Line_1',
+                'PSC_Assembly_Line_2'
+            ];
+            return in_array($value, $allowed, true) ? $value : '';
+        }
+
+        private function bldcPostedShift($value){
+            $value = strtoupper(trim((string) $value));
+            if ($value === 'A' || $value === 'B') {
+                return $value;
+            }
+            if ($value === 'SHIFT-A' || $value === 'SHIFT A') {
+                return 'A';
+            }
+            if ($value === 'SHIFT-B' || $value === 'SHIFT B') {
+                return 'B';
+            }
+            return '';
         }
         // end
     }

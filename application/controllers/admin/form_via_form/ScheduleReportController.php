@@ -5,8 +5,6 @@ class ScheduleReportController extends CI_Controller {
     public function __construct()
     {
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('FormViaFormReportModel');
         $this->load->model("FormViaFormMainModel");
@@ -95,7 +93,7 @@ class ScheduleReportController extends CI_Controller {
 
         //Filter plant_id
         if($arg['plant_id'] && !$arg['area_id']){
-            $this->db->where("fs.area_id IN (SELECT department_id FROM departments WHERE plant_id = '".$arg['plant_id']."')");
+            $this->db->where("fs.area_id IN (SELECT department_id FROM departments WHERE plant_id = " . (int) $arg['plant_id'] . ")", null, false);
         }
         
         //Filter area_id
@@ -104,7 +102,7 @@ class ScheduleReportController extends CI_Controller {
         }else{
             //Filter list records based on area assign to login user
             if($arg['user_role'] > 2){
-                $this->db->where("fs.area_id IN (SELECT area_id FROM user_areas WHERE user_id = '".$arg['user_id']."')");
+                $this->db->where("fs.area_id IN (SELECT area_id FROM user_areas WHERE user_id = " . (int) $arg['user_id'] . ")", null, false);
             }
         }
 
@@ -119,19 +117,22 @@ class ScheduleReportController extends CI_Controller {
         }
         
         //Check schedule is audited or not based on auditid
+        $monthDate = $this->db->escape((string) $arg['month_date']);
         if($arg['audit_type'] == 'done'){
             $this->db->where("EXISTS ( SELECT 1 FROM form_via_form_schedule_intervals inter
                 WHERE inter.fvf_schedule_id = fs.fvf_schedule_id
-                AND inter.audit_id > 0 AND ( DATE_FORMAT(inter.startdate, '%Y-%m') = '{$arg['month_date']}' OR DATE_FORMAT(inter.enddate, '%Y-%m') = '{$arg['month_date']}') )", null, false);
+                AND inter.audit_id > 0 AND ( DATE_FORMAT(inter.startdate, '%Y-%m') = $monthDate OR DATE_FORMAT(inter.enddate, '%Y-%m') = $monthDate) )", null, false);
         }else if($arg['audit_type'] == 'not_done'){
             $this->db->where("NOT EXISTS ( SELECT 1 FROM form_via_form_schedule_intervals inter
                 WHERE inter.fvf_schedule_id = fs.fvf_schedule_id
-                AND ( (inter.audit_id > 0) AND (DATE_FORMAT(inter.startdate, '%Y-%m') = '{$arg['month_date']}' OR DATE_FORMAT(inter.enddate, '%Y-%m') = '{$arg['month_date']}') )
+                AND ( (inter.audit_id > 0) AND (DATE_FORMAT(inter.startdate, '%Y-%m') = $monthDate OR DATE_FORMAT(inter.enddate, '%Y-%m') = $monthDate) )
             )", null, false);
         }
 
         if($arg['searchValue']){
-            $this->db->where("(fm.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR la.location_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_startdate LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%')");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $searchDate = $this->db->escape('%' . date('Y-m-d', strtotime($arg['searchValue'])) . '%');
+            $this->db->where("(fm.fvf_main_form_name LIKE $like OR la.location_name LIKE $like OR fs.fvf_schedule_frequency LIKE $like OR fs.fvf_schedule_startdate LIKE $searchDate)", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);

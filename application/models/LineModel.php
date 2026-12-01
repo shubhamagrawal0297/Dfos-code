@@ -24,7 +24,7 @@ Class LineModel extends CI_Model
             $this->db->where("pt.site_id",$arg['site_id']);
         }
         if($arg['searchValue']){
-            $this->db->having("(l.line_name LIKE '%".$arg['searchValue']."%' OR l.line_id LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.line_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR l.line_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -90,6 +90,12 @@ Class LineModel extends CI_Model
         return $result;
     }
 
+
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
 
 }
 

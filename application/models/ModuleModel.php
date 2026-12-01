@@ -96,32 +96,32 @@ Class ModuleModel extends CI_Model
         $sql .= " AND module_status=0"; //@kiran@25022025
 
         if(isset($array_arg['module_type']) && $array_arg['module_type'] != ''){
-            $sql .= " AND module_type = '".$array_arg['module_type']."'";
+            $sql .= " AND module_type = " . $this->moduleSqlText($array_arg['module_type']);
         }
 
         if(isset($array_arg['module_department']) && $array_arg['module_department'] != ''){
-            $sql .= " AND module_department = '".$array_arg['module_department']."'";
+            $sql .= " AND module_department = " . $this->moduleSqlText($array_arg['module_department']);
         }
 
         if(isset($array_arg['company_id']) && $array_arg['company_id']){
-            $sql .= " AND company_id = '".$array_arg['company_id']."'";
+            $sql .= " AND company_id = " . $this->moduleSqlText($array_arg['company_id']);
         }else{
-            $sql .= " AND module_group_id = '".$array_arg['module_group_id']."'";
+            $sql .= " AND module_group_id = " . $this->moduleSqlText($array_arg['module_group_id']);
         }
 
         if(!empty($array_arg['search_data'])){
-            $sql .= " AND module_name LIKE '%".$array_arg['search_data']."%'";
+            $sql .= " AND module_name LIKE " . $this->moduleSqlText('%' . $array_arg['search_data'] . '%');
         }
         
         if(isset($array_arg['user_modules']) && $array_arg['user_modules'] && $user_role !=2){
             $user_modules = $array_arg['user_modules'];
             if($user_modules){
-                $sql .= " AND module_id IN (".$user_modules.")"; 
+                $sql .= " AND module_id IN (" . $this->moduleSqlIds($user_modules) . ")";
             }
         }
         
         if(isset($array_arg['module_type']) && $array_arg['module_type']){
-            $sql .= " AND module_type = '".$array_arg['module_type']."'"; 
+            $sql .= " AND module_type = " . $this->moduleSqlText($array_arg['module_type']);
         }
         $sql .= " ORDER BY module_sort ASC";
 
@@ -652,31 +652,31 @@ Class ModuleModel extends CI_Model
         
         $sql = "SELECT *,CASE WHEN module_image !='' THEN CONCAT('".$path."','',module_image) ELSE '' END as module_image FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND module_status = 0";
         if(isset($array_arg['module_type']) && $array_arg['module_type'] != ''){
-            $sql .= " AND module_type = '".$array_arg['module_type']."'";
+            $sql .= " AND module_type = " . $this->moduleSqlText($array_arg['module_type']);
         }
         if(isset($array_arg['module_department'])){
-            $sql .= " AND module_department = '".$array_arg['module_department']."'";
+            $sql .= " AND module_department = " . $this->moduleSqlText($array_arg['module_department']);
         }
 
         if(isset($array_arg['company_id']) && $array_arg['company_id']){
-            $sql .= " AND company_id = '".$array_arg['company_id']."'";
+            $sql .= " AND company_id = " . $this->moduleSqlText($array_arg['company_id']);
         }else{
-            $sql .= " AND module_group_id = '".$array_arg['module_group_id']."'";
+            $sql .= " AND module_group_id = " . $this->moduleSqlText($array_arg['module_group_id']);
         }
 
         if(!empty($array_arg['search_data'])){
-            $sql .= " AND module_name LIKE '%".$array_arg['search_data']."%'";
+            $sql .= " AND module_name LIKE " . $this->moduleSqlText('%' . $array_arg['search_data'] . '%');
         }
         
         if(isset($array_arg['user_modules']) && $array_arg['user_modules'] && $user_role !=2){
             $user_modules = $array_arg['user_modules'];
             if($user_modules){
-                $sql .= " AND module_id IN (".$user_modules.")"; 
+                $sql .= " AND module_id IN (" . $this->moduleSqlIds($user_modules) . ")";
             }
         }
         
         if(isset($array_arg['module_type']) && $array_arg['module_type']){
-            $sql .= " AND module_type = '".$array_arg['module_type']."'"; 
+            $sql .= " AND module_type = " . $this->moduleSqlText($array_arg['module_type']);
         }
         $sql .= " ORDER BY module_sort ASC";
 
@@ -760,6 +760,7 @@ Class ModuleModel extends CI_Model
         }
     }
     public function getModuleLabel($module_id){
+        $module_id = (int) $module_id;
         $res = $this->db->query("SELECT q.label_key,(CASE WHEN q.label_name != '' THEN q.label_name ELSE q.label END) AS label_name , (CASE WHEN q.is_module_display is not null THEN q.is_module_display ELSE q.is_display END) AS is_display FROM(SELECT ap.id,(SELECT md.label FROM app_label_modulewise AS md WHERE md.applabel_id = ap.id AND md.module_id = ".$module_id.") AS label_name,(SELECT md.is_display FROM app_label_modulewise AS md WHERE md.applabel_id = ap.id AND md.module_id = ".$module_id.") AS is_module_display,ap.is_display,ap.label,ap.label_key FROM app_labels AS ap) AS q");
         $result = $res->num_rows() > 0 ? $res->result_array() : array();
         if(!empty($result)){
@@ -783,9 +784,7 @@ Class ModuleModel extends CI_Model
         $this->db->where("ms.deleted_at","0000-00-00 00:00:00");
         $this->db->where("md.deleted_at","0000-00-00 00:00:00");
         if(!empty($search_text)){
-            // $this->db->like('md.module_name', $search_text);
-            $sql = "md.module_name LIKE '%".$search_text."%'";
-            $this->db->where($sql);
+            $this->db->like('md.module_name', $search_text);
         }
         $this->db->group_by("ms.ms_id");
         $res = $this->db->get();
@@ -1993,7 +1992,7 @@ Class ModuleModel extends CI_Model
                     
                     // $image_url = site_url()."uploads/module_image/".$value->info_attachment_file_path;
 
-                    $result[$key]->image_url = '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$value->info_attachment_file_path.'" target="_blank">View File</a>';
+                    $result[$key]->image_url = '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$value->info_attachment_file_path.'" target="_blank" rel="noopener noreferrer">View File</a>';
                 }
             }
             return $result;
@@ -2047,6 +2046,23 @@ Class ModuleModel extends CI_Model
         }
         
         return $data_images;
+    }
+
+    private function moduleSqlText($value)
+    {
+        return $this->db->escape((string) $value);
+    }
+
+    private function moduleSqlIds($value)
+    {
+        $ids = array();
+        foreach (explode(',', (string) $value) as $part) {
+            $part = trim($part);
+            if ($part !== '' && ctype_digit($part)) {
+                $ids[] = (string) (int) $part;
+            }
+        }
+        return count($ids) === 0 ? '0' : implode(',', $ids);
     }
 }
 

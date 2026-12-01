@@ -40,6 +40,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 </style>
 <div class="m-content">
     <?php $this->load->view('company/externla_reports/report_header'); ?>
+    <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -51,7 +52,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                     </div>
                 </div>
                 <div class="m-portlet__body">
-                    <?php $this->load->view("layout/flash_messages"); ?>
                     <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/company/ExternalReportController/externalReportStore');?>" id="module_url_forms" enctype="multipart/form-data">
                         <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                         <div class="m-portlet__body">
@@ -181,7 +181,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                         <?=$row->is_display_in_new_tab == 2 ? 'Open without login' : 'Open with login';?>
                                     </td>
                                     <!-- End -->
-                                    <td><?=date("d-m-Y H:i:s",strtotime($row->created_at));?></td>
+                                    <td><?=date("d-m-Y h:i A",strtotime($row->created_at));?></td>
                                     <td>
                                         <div class="dropdown">
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -192,7 +192,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                 <?php if ((int) $user_role === 2 && (int) $row->module_id !== 0) : ?>
                                                     <a href="#" title="Assign Users" class="dropdown-item assign-xreport-users" data-report-id="<?= (int) $row->report_id; ?>" data-report-title="<?= htmlspecialchars((string) $row->report_title, ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-user" aria-hidden="true"></i> Assign Users </a>
                                                 <?php endif; ?>
-                                                <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             </div>
                                         </div>
                                         <!-- <a href="<?=site_url();?>admin/external/report/add?report_id=<?=$row->report_id;?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a>
@@ -262,6 +262,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     </div>
 </div>
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <!-- @Nilesh@28012026#responsive ui design for mobile screen -->

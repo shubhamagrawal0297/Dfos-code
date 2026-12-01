@@ -47,9 +47,9 @@
                                         echo "<span>Deleted</span>";
                                     }else{
                                 ?>
-                                <button type="button" class="btn btn-tblExport btn-export" title="Export File?" rel="<?=$machine_id;?>" data-rel="row"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Export File</button>
+                                <button type="button" class="btn btn-tblExport btn-export" title="Export File?" rel="<?=$machine_id;?>" data-rel="row"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;" alt="">Export File</button>
                                 <!-- <button class="btn btn-danger btn-export" title="Export File?" rel="<?=$machine_id;?>" data-rel="row" >Export File</button>&nbsp;&nbsp; -->
-                                <button type="button" class="btn btn-tblExportRef btn-tag-ref" title="Export Tag Reference?" rel="<?=$machine_id;?>" data-rel="row"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Export Tag Reference</button>
+                                <button type="button" class="btn btn-tblExportRef btn-tag-ref" title="Export Tag Reference?" rel="<?=$machine_id;?>" data-rel="row"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;" alt="">Export Tag Reference</button>
                                 <!-- <button class="btn btn-danger btn-tag-ref" title="Export Tag Reference?" rel="<?=$machine_id;?>" data-rel="row" >Export Tag Reference</button>&nbsp;&nbsp; -->
                                 <?php } ?>
                             </td>

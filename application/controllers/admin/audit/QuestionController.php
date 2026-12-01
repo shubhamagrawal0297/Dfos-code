@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class QuestionController extends CI_Controller {
 
@@ -243,7 +246,7 @@ class QuestionController extends CI_Controller {
                     $directory = $checksheet_id."_".$question_id;
                     $upload_path = "uploads/answer_type_images/".$directory."/";
                     if (!file_exists($upload_path)) {
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                     }
                     $answer_type_images_name = array();
                     foreach ($answer_type_images['name'] as $key => $value) {
@@ -472,7 +475,7 @@ class QuestionController extends CI_Controller {
                     $directory = $checksheet_id."_".$question_id;
                     $upload_path = "uploads/answer_type_images/".$directory."/";
                     if (!file_exists($upload_path)) {
-                        mkdir($upload_path, 0777, true);
+                        mkdir($upload_path, DIR_WRITE_MODE, true);
                     }
                     $answer_type_images_name = array();
                     foreach ($answer_type_images['name'] as $key => $value) {
@@ -718,7 +721,7 @@ class QuestionController extends CI_Controller {
                 $directory = $checksheet_id."_".$question_id;
                 $upload_path = "uploads/answer_type_images/".$directory."/";
                 if (!file_exists($upload_path)) {
-                    mkdir($upload_path, 0777, true);
+                    mkdir($upload_path, DIR_WRITE_MODE, true);
                 }
                 $answer_type_images_name = array();
                 foreach ($answer_type_images['name'] as $key => $value) {
@@ -899,7 +902,7 @@ class QuestionController extends CI_Controller {
                 $directory = $checksheet_id."_".$question_id;
                 $upload_path = "uploads/answer_type_images/".$directory."/";
                 if (!file_exists($upload_path)) {
-                    mkdir($upload_path, 0777, true);
+                    mkdir($upload_path, DIR_WRITE_MODE, true);
                 }
                 $answer_type_images_name = array();
                 foreach ($answer_type_images['name'] as $key => $value) {
@@ -1217,13 +1220,13 @@ class QuestionController extends CI_Controller {
         $i=1;
         foreach($position as $k=>$v){
             if($type == "section") {
-                $sql = $this->db->query("DELETE from sections_order WHERE section_id=".$v." AND checksheet_id = '".$checksheet_id."'");
+                $sql = $this->db->query("DELETE from sections_order WHERE section_id=? AND checksheet_id = ?", array($v, $checksheet_id));
                 $insert_data = array("order_sequence"=>$i,"section_id"=>$v,"checksheet_id"=>$checksheet_id);
                 $this->Sitefunction->insertData("sections_order",$insert_data);
                 $i++;
             }
             if($type != "section") {
-                $sql = $this->db->query("UPDATE questions SET order_sequence=".$i." WHERE question_id=".$v." AND checksheet_id = '".$checksheet_id."'");
+                $sql = $this->db->query("UPDATE questions SET order_sequence=? WHERE question_id=? AND checksheet_id = ?", array($i, $v, $checksheet_id));
                 $i++;
             }
         }

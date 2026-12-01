@@ -43,14 +43,232 @@ $this->load->view("layout/header");
         background-color: #5570F1 !important;
         border-color: #5570F1 !important;
     }
+
+    .schedule-list-page .schedule-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        margin-bottom: 12px;
+    }
+    .schedule-list-page .schedule-filter-row {
+        display: grid;
+        grid-template-columns: minmax(80px, 0.72fr) minmax(210px, 1.28fr);
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+    }
+    .schedule-list-page .schedule-filter-row .dataTables_filter,
+    .schedule-list-page .schedule-frequency-slot {
+        float: none !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        position: static !important;
+    }
+    .schedule-list-page .schedule-filter-row .dataTables_filter label {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        display: block !important;
+        position: relative !important;
+    }
+    .schedule-list-page .schedule-filter-row .dataTables_filter img {
+        display: none !important;
+    }
+    .schedule-list-page .schedule-filter-row .dataTables_filter input,
+    .schedule-list-page .schedule-filter-row .dataTables_filter input[type="search"] {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 38px !important;
+        padding: 0 12px 0 36px !important;
+        margin: 0 !important;
+        border: 1px solid #dbe3ee !important;
+        border-radius: 4px !important;
+        background-color: #fff !important;
+        background-image: url("<?= site_url(); ?>assets/image_used/Search.svg") !important;
+        background-repeat: no-repeat !important;
+        background-position: 12px center !important;
+        background-size: 14px 14px !important;
+        color: #6C7D91 !important;
+        font-size: 14px !important;
+    }
+    .schedule-list-page .schedule-frequency-slot .form-group {
+        margin: 0;
+    }
+    .schedule-list-page .schedule-frequency-slot .frequency {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        height: 38px !important;
+        line-height: normal !important;
+        border: 1px solid #dbe3ee !important;
+        border-radius: 4px !important;
+        background-color: #fff !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236C7D91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 12px center !important;
+        background-size: 12px 12px !important;
+        color: #6C7D91 !important;
+        font-size: 13.5px !important;
+        padding: 0 32px 0 12px !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+    }
+    .schedule-list-page .schedule-frequency-slot .frequency::-ms-expand {
+        display: none;
+    }
+    .schedule-list-page .schedule-actions-line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+    }
+    .schedule-list-page .schedule-nav-right {
+        display: contents;
+    }
+    .schedule-list-page .schedule-actions-line .dt-buttons {
+        display: contents;
+    }
+    .schedule-list-page .schedule-nav-btn,
+    .schedule-list-page .schedule-actions-line .dt-button,
+    .schedule-list-page .schedule-actions-line .btn {
+        visibility: visible !important;
+        width: 100% !important;
+        float: none !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        white-space: nowrap;
+    }
+    .schedule-list-page div.dt-buttons {
+        position: static !important;
+        float: none !important;
+        right: auto !important;
+    }
+
+    /* Mobile: ensure frequency and search fit smoothly on small devices */
+    @media (max-width: 767px) {
+        .schedule-list-page .schedule-filter-row {
+            grid-template-columns: minmax(70px, 0.7fr) minmax(210px, 1.3fr);
+            gap: 8px;
+        }
+        .schedule-list-page .schedule-filter-row .dataTables_filter input,
+        .schedule-list-page .schedule-filter-row .dataTables_filter input[type="search"] {
+            font-size: 13px !important;
+            padding: 0 10px 0 32px !important;
+            background-position: 10px center !important;
+            background-size: 13px 13px !important;
+        }
+        .schedule-list-page .schedule-frequency-slot .frequency {
+            font-size: 13px !important;
+            padding: 0 30px 0 10px !important;
+            background-position: right 10px center !important;
+            background-size: 11px 11px !important;
+        }
+    }
+
+    /* Tablet: 2 items in a row */
+    @media (min-width: 768px) and (max-width: 1099px) {
+        .schedule-list-page .schedule-filter-row {
+            grid-template-columns: minmax(140px, 0.85fr) minmax(220px, 1.15fr);
+            gap: 8px;
+        }
+        .schedule-list-page .schedule-actions-line {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .schedule-list-page .schedule-actions-line .btn-skip-schedule {
+            grid-column: 1 / -1;
+        }
+    }
+
+    /* Desktop: single row */
+    @media (min-width: 1100px) {
+        .schedule-list-page .schedule-toolbar {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .schedule-list-page .schedule-actions-line {
+            display: contents;
+        }
+        .schedule-list-page .schedule-nav-btn--back {
+            order: 1;
+            width: auto !important;
+            padding: 0 18px !important;
+            flex: 0 0 auto;
+        }
+        .schedule-list-page .schedule-filter-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            width: auto;
+            flex: 0 1 auto;
+            order: 2;
+        }
+        .schedule-list-page .schedule-filter-row .dataTables_filter {
+            width: 180px !important;
+            flex: 0 1 180px;
+        }
+        .schedule-list-page .schedule-filter-row .schedule-frequency-slot {
+            width: 220px !important;
+            flex: 0 1 220px;
+        }
+        .schedule-list-page .schedule-nav-right {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            order: 3;
+            margin-left: auto;
+            width: auto;
+        }
+        .schedule-list-page .schedule-actions-line .dt-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            order: 4;
+            width: auto;
+        }
+        .schedule-list-page .schedule-nav-btn,
+        .schedule-list-page .schedule-actions-line .dt-button,
+        .schedule-list-page .schedule-actions-line .btn {
+            width: auto !important;
+            min-width: 105px;
+            padding: 0 14px !important;
+        }
+    }
 </style>
-<div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <a href="<?= site_url(); ?>admin/formviaform/gui/flow"  class="btn btn-white hidden ">BACK</a>
-            <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden" style="float: right;visibility: visible;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+<div class="m-content schedule-list-page">
+    <div id="schedule_chrome_park" style="display: none;">
+        <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-white hidden schedule-nav-btn schedule-nav-btn--back">BACK</a>
+        <div class="schedule-nav-right">
             <!-- //@mitesh@29102025#ScheduleReorder -->
-            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden" style="float: right;visibility: visible;margin-right: 9px"><img src="<?=site_url();?>assets/image_used/chart.svg" width="16px"">Re-Order</b></a>
+            <a href="<?=site_url();?>admin/formviaform/schedules/re-order" class="btn btn-white hidden schedule-nav-btn"><img src="<?=site_url();?>assets/image_used/chart.svg" alt="" width="16">Re-Order</a>
+            <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn btn-white hidden schedule-nav-btn"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" alt="" width="16">Bulk Upload</a>
+        </div>
+        <div class="schedule-frequency-slot">
+            <div class="form-group mb-0">
+                <select class="form-control frequency" id="frequency" name="frequency">
+                    <option value="">All (Schedule Frequency)</option>
+                    <option value="1">Daily</option>
+                    <option value="2">Weekly</option>
+                    <option value="3">Monthly</option>
+                    <option value="4">Custom</option>
+                </select>
+            </div>
         </div>
     </div>
     <div class="m-portlet m-portlet--mobile mt-20 rounded-12">
@@ -65,18 +283,6 @@ $this->load->view("layout/header");
 		</div> -->
 		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
-            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
-                    <!-- <label style="position: relative;top:70px !important; left:4rem;">Schedule Frequency : &nbsp;&nbsp;</label> -->
-                    <select class="form-control frequency" id="frequency" name="frequency" style="width: 100%;">
-                        <option value="">All (Schedule Frequency)</option>
-                        <option value="1">Daily</option>
-                        <option value="2">Weekly</option>
-                        <option value="3">Monthly</option>
-                        <option value="4">Custom</option>
-                    </select>
-                </div>
-            </div>
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -253,13 +459,59 @@ $this->load->view("layout/header");
         $('.btn-skip-schedule').prop('disabled', !anyChecked);
     });
 
+    function releaseScheduleToolbar() {
+        var $park = $('#schedule_chrome_park');
+        var $wrapper = $('#sample_1_wrapper');
+        var $toolbar = $wrapper.children('.schedule-toolbar');
+        if ($toolbar.length) {
+            $park.prepend($toolbar.find('.schedule-nav-btn--back'));
+            $park.append($toolbar.find('.schedule-nav-right'));
+            $park.append($toolbar.find('.schedule-frequency-slot'));
+            $wrapper.prepend($toolbar.find('.dataTables_filter'));
+            $wrapper.prepend($toolbar.find('div.dt-buttons'));
+            $toolbar.remove();
+        }
+    }
+
+    function buildScheduleToolbar() {
+        var $wrapper = $('#sample_1_wrapper');
+        var $park = $('#schedule_chrome_park');
+        if (!$wrapper.length || $wrapper.children('.schedule-toolbar').length) {
+            return;
+        }
+
+        var $toolbar = $('<div class="schedule-toolbar"></div>');
+        var $filterRow = $('<div class="schedule-filter-row"></div>');
+        var $actionsLine = $('<div class="schedule-actions-line"></div>');
+
+        // Filter row: DataTables search + Frequency slot
+        $filterRow.append($wrapper.children('#sample_1_filter, .dataTables_filter'));
+        $filterRow.append($park.find('.schedule-frequency-slot'));
+        $toolbar.append($filterRow);
+
+        // Actions line: BACK + nav-right (Re-Order, Bulk Upload) + dt-buttons (Excel, Skip Schedule)
+        $actionsLine.append($park.find('.schedule-nav-btn--back'));
+        $actionsLine.append($park.find('.schedule-nav-right'));
+        $actionsLine.append($wrapper.children('div.dt-buttons'));
+        $toolbar.append($actionsLine);
+
+        $wrapper.prepend($toolbar);
+        $park.hide();
+    }
+
     function ajaxTableLoad(is_filter=null){
-        var frequency = $('#frequency').find("option:selected").val(); // @maulik@28012025 ## frequency_filter
-        $('#sample_1').DataTable().destroy();
+        var frequency = $('#frequency').val(); // @maulik@28012025 ## frequency_filter
+        releaseScheduleToolbar();
+        if ($.fn.DataTable.isDataTable('#sample_1')) {
+            $('#sample_1').DataTable().destroy();
+        }
         $('#sample_1').dataTable({
             order: [],
             dom: 'fBrtlip',
             scrollX: true,
+            initComplete: function() {
+                buildScheduleToolbar();
+            },
             buttons: [
                 {
                     extend: 'excelHtml5',
@@ -453,7 +705,7 @@ $this->load->view("layout/header");
     }
 
     // @maulik@28012025 ## frequency_filter
-    $('#frequency').on('change',function(e){
+    $(document).on('change', '#frequency', function(e){
         e.preventDefault();
 		ajaxTableLoad();
     });

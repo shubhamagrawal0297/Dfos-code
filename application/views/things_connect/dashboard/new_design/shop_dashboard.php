@@ -222,13 +222,13 @@
                                                                 <div class="m-dropdown__content">
                                                                     <ul class="m-nav">
                                                                         <li class="m-nav__item">
-                                                                            <a href="<?=site_url('admin/mould/add/')?><?=$row->location_id;?>" target="_blank" class="m-nav__link"><i class="m-nav__link-icon fa fa-folder-open-o"></i><span class="m-nav__link-text">Matrix</span></a>
+                                                                            <a href="<?=site_url('admin/mould/add/')?><?=$row->location_id;?>" target="_blank" rel="noopener noreferrer" class="m-nav__link"><i class="m-nav__link-icon fa fa-folder-open-o"></i><span class="m-nav__link-text">Matrix</span></a>
                                                                         </li>
                                                                         <li class="m-nav__item">
-                                                                            <a href="<?=site_url('admin/iot/hourly/production/report')?>?resource_id=<?=$row->location_id;?>" target="_blank" class="m-nav__link"><i class="m-nav__link-icon fa fa-folder-open-o"></i><span class="m-nav__link-text">Rejection</span></a>
+                                                                            <a href="<?=site_url('admin/iot/hourly/production/report')?>?resource_id=<?=$row->location_id;?>" target="_blank" rel="noopener noreferrer" class="m-nav__link"><i class="m-nav__link-icon fa fa-folder-open-o"></i><span class="m-nav__link-text">Rejection</span></a>
                                                                         </li>
                                                                         <li class="m-nav__item">
-                                                                            <a href="<?=site_url('admin/iot/hourly/downtime/report');?>?resource_id=<?=$row->location_id;?>" target="_blank" class="m-nav__link"><i class="m-nav__link-icon fa fa-folder-open-o"></i><span class="m-nav__link-text">Downtime</span>
+                                                                            <a href="<?=site_url('admin/iot/hourly/downtime/report');?>?resource_id=<?=$row->location_id;?>" target="_blank" rel="noopener noreferrer" class="m-nav__link"><i class="m-nav__link-icon fa fa-folder-open-o"></i><span class="m-nav__link-text">Downtime</span>
                                                                             </a>
                                                                         </li>
                                                                     </ul>
@@ -237,7 +237,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <a href="<?=site_url('admin/things_connect/shop/dashboard/view/new/')?><?=$row->location_id;?>" target="_blank" class="zoom_btn"  style="float: right;color:#FFFFFF;" title="Zoom"><i class="fa fa-expand"></i></a>
+                                                <a href="<?=site_url('admin/things_connect/shop/dashboard/view/new/')?><?=$row->location_id;?>" target="_blank" rel="noopener noreferrer" class="zoom_btn"  style="float: right;color:#FFFFFF;" title="Zoom"><i class="fa fa-expand"></i></a>
                                             </h4>
                                             <h4 class="m-widget24__title">Plan SKU : <?=$sku_list ?? '';?>
                                             <?php endif; ?>

@@ -1423,7 +1423,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
         }
     }
     ?>
-    <div class="pqcs-page-head">
+    <div class="pqcs-page-head pt-3 px-3">
         <div class="pqcs-page-head__title">
             <h4><?= htmlspecialchars($form_data->fvf_main_form_name, ENT_QUOTES, 'UTF-8'); ?></h4>
             <?php if ($pqcsPartNumber !== '' && $pqcsPartName !== '') { ?>
@@ -1447,7 +1447,8 @@ if (!function_exists('pqcs_render_upload_zone')) {
             else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || (($_SERVER['HTTP_HOST'] == 'devn.dfos.co' && $module_id == 1540)) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus != 1 && $workflowApproveStatus != 2) && ($auditCount>0 || $mainFormAuditCount>0))#1 = Accepted, 2 = Rejected,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
             {
                 //@mitesh@05022026#AllowScpUserToUploadPQCSExcel
-                if($isScpUser || $isScp2User)
+                //@mitesh@30112026#PqcsReuploadSameAsUpload - Re-Upload deletes PQCS; same user as the upload form ($isScpUser)
+                if($isScpUser)
                 {
             ?>
                 <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
@@ -1562,7 +1563,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <div class="pqcs-done-row">
                         <p class="pqcs-done-row__label">NPD PQCS1</p>
                         <div class="pqcs-done-row__actions">
-                            <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" class="btn btn-success">
+                            <a href="<?=$staticReports['npd_pqcs1'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                 Report
                             </a>
@@ -1631,7 +1632,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <div class="pqcs-done-row">
                         <p class="pqcs-done-row__label">NPD PQCS2</p>
                         <div class="pqcs-done-row__actions">
-                            <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" class="btn btn-success">
+                            <a href="<?=$staticReports['npd_pqcs2'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                 Report
                             </a>
@@ -1837,7 +1838,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                             <div class="pqcs-done-row">
                                 <p class="pqcs-done-row__label">PQCS1</p>
                                 <div class="pqcs-done-row__actions">
-                                    <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success pqcs1_report">
+                                    <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success pqcs1_report">
                                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                         View Report
                                     </a>
@@ -1846,7 +1847,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                         if (file_exists($file_path)) {
                                             $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
                                             ?>
-                                            <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">
+                                            <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="<?= $file_url ?>">
                                                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                                                 Download PQCS
                                             </a>
@@ -1924,7 +1925,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                             <div class="pqcs-done-row">
                                 <p class="pqcs-done-row__label">PQCS2</p>
                                 <div class="pqcs-done-row__actions">
-                                    <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success pqcs2_report">
+                                    <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success pqcs2_report">
                                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                         View Report
                                     </a>
@@ -1932,7 +1933,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                         $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
                                         if (file_exists($file2_path)) {
                                             $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                                            echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download PQCS</a>';
+                                            echo '<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download PQCS</a>';
                                         }
                                     ?>
                                 </div>
@@ -1955,7 +1956,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
             //@mitesh@10082026#PqcsStep4ReviewUi - visual redesign only; same conditions/forms/IDs
             if(isset($staticReports['pqcs_combined_report']) && $department == "HMCL") { ?>
             <div class="mb-3">
-                <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="pqcs-combined-report">
+                <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" rel="noopener noreferrer" class="pqcs-combined-report">
                     <i class="fa fa-file-text-o" aria-hidden="true"></i>
                     Combined Report
                 </a>
@@ -2205,7 +2206,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <div class="pqcs-done-row">
                         <p class="pqcs-done-row__label">PQCS1</p>
                         <div class="pqcs-done-row__actions">
-                            <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" class="btn btn-success">
+                            <a href="<?=$staticReports['hero_pqcs1_sample'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                 Report
                             </a>
@@ -2214,7 +2215,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                 if (file_exists($file_path)) {
                                     $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
                                     ?>
-                                    <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">
+                                    <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="<?= $file_url ?>">
                                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                                         Download
                                     </a>
@@ -2237,7 +2238,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     <div class="pqcs-done-row">
                         <p class="pqcs-done-row__label">PQCS2</p>
                         <div class="pqcs-done-row__actions">
-                            <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" class="btn btn-success">
+                            <a href="<?=$staticReports['PQCS_2_Satyam_Auto'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
                                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.75h9.5L18 6.25V20.25a.75.75 0 0 1-.75.75H6.75A.75.75 0 0 1 6 20.25V3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                                 Report
                             </a>
@@ -2245,7 +2246,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                                 $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
                                 if (file_exists($file2_path)) {
                                     $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
-                                    echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download</a>';
+                                    echo '<a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' . $file2_url . '"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Download</a>';
                                 }
                             ?>
                         </div>
@@ -2263,7 +2264,7 @@ if (!function_exists('pqcs_render_upload_zone')) {
                     </div>
                 </div>
                 <div class="pqcs-step-card__body">
-                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" class="btn btn-success pqcs-combined-report">
+                    <a href="<?=$staticReports['pqcs_combined_report'];?>" target="_blank" rel="noopener noreferrer" class="btn btn-success pqcs-combined-report">
                         Combined Report
                     </a>
                 </div>
@@ -2359,7 +2360,11 @@ if (!function_exists('pqcs_render_upload_zone')) {
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
+<script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-3.5.1.min.js"></script>
+<?php //@mitesh@30112026#PqcsLinkSelect2 - jquery reload drops vendors select2; load select2 again for the same init ?>
+<link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/select2/select2.min.css" type="text/css" />
+<script src="<?= site_url(); ?>assets/externaljscss/select2/select2.min.js"></script>
+<script src="<?= site_url(); ?>assets/js/pqcs-send-acceptance-loader.js"></script>
 <script>
 /* //@mitesh@11082026#PqcsUploadProgressFix - Upload bytes map to 0–90%; 100% only when AJAX finishes (server processing) */
 function pqcsShowUploadProgress(barId, percentComplete, options) {
@@ -2907,6 +2912,5 @@ function showSweetAlert(url, showLoader) {
     });
 })(jQuery);
 </script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
  

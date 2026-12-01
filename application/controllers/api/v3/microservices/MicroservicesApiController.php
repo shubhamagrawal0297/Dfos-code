@@ -1,5 +1,7 @@
 <?php
-if (! defined('BASEPATH')) exit('No direct script access allowed');
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -226,21 +228,22 @@ class MicroservicesApiController extends REST_Controller
                 f.fvf_main_form_id = audit.fvf_main_form_id 
             
             WHERE 
-                f.is_information_node_qn = 1 and audit.module_id='" . $moduleId . "'
-        ")->result();
+                f.is_information_node_qn = 1 and audit.module_id = ?
+        ", array($moduleId))->result();
         if ($informationNodeForms) {
             foreach ($informationNodeForms as $info) {
                 //Get main form ID
 
                 $formId = $this->db->query("
                 SELECT fvf_main_form_id 
-                FROM form_via_form_main_audits WHERE fvf_main_audit_id = $info->auditId ")->result();
+                FROM form_via_form_main_audits WHERE fvf_main_audit_id = ?
+                ", array($info->auditId))->result();
                 //Get Answers as per audit ID with is_information_node_qn=1
                 $answers = $this->db->query("
                 SELECT ans.answer, ans.fvf_main_field_name, ans.fvf_main_field_id, ans.fvf_main_audit_id ,f.global_tag_id
                 FROM form_via_form_main_audit_answers as ans JOIN form_via_form_main_fields as f on f.fvf_main_field_id = ans.fvf_main_field_id
-                WHERE ans.fvf_main_audit_id = $info->auditId  and f.is_information_node_qn='1'
-            ")->result();
+                WHERE ans.fvf_main_audit_id = ? and f.is_information_node_qn='1'
+            ", array($info->auditId))->result();
 
                 $arr = array();
                 $concat = "";
@@ -263,7 +266,7 @@ class MicroservicesApiController extends REST_Controller
                 if ($arr[0] != '') {
                     $formName = 'P-' . $moduleName . '-' . $arr[0] . '<br>';
 
-                    $linkedFormResult = $this->db->query("SELECT linked_main_form FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId[0]->fvf_main_form_id . "' and is_informationform='1'")->result();
+                    $linkedFormResult = $this->db->query("SELECT linked_main_form FROM form_via_form_main_forms WHERE fvf_main_form_id = ? and is_informationform='1'", array($formId[0]->fvf_main_form_id))->result();
                     $moduleupdate = array("fvf_main_form_name" => $formName);
                     $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $linkedFormResult[0]->linked_main_form, $moduleupdate);
                 }
@@ -281,10 +284,21 @@ class MicroservicesApiController extends REST_Controller
     //@gunjan@18092024-function for creating form name on basis of appending audit answers.
     public function formNameAppend_get()
     {
-        ini_set('display_errors', 1);
         $moduleId = $_GET['module_id']; //Get module Id
 
         $formId = isset($_GET['form_id'])?$_GET['form_id']:false; //Get form Id //@mitesh17032026#PQCSLinkage
+        //@mitesh@30112026#PqcsConfirmNameTransaction - confirmation passes this; other callers keep the existing path
+        $strictComplete = isset($_GET['strict_complete']) && (string) $_GET['strict_complete'] === '1';
+        $requestedMainFormId = isset($_GET['form_id']) ? (int) $_GET['form_id'] : 0;
+
+        //@mitesh@30112026#PqcsGenerateNameAlreadyFlagged - flag already 1: success so confirmation can continue
+        if ($requestedMainFormId > 0 && $this->mainFormGenerateNameFlagIsSet($requestedMainFormId)) {
+            $this->response(array(
+                'status' => 'Success',
+                'message' => 'Form Name Appended Sucessfully',
+                'gn_api_flg' => 1,
+            ), 200);
+        }
 
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
@@ -292,26 +306,28 @@ class MicroservicesApiController extends REST_Controller
         // Get information forms of module
 
         //@mitesh17032026#PQCSLinkage
-        $whereCondition = "f.module_id = '" . $moduleId . "' and f.is_informationform='1' ";
+        $whereSql = "f.module_id = ? and f.is_informationform='1' ";
+        $whereBinds = array($moduleId);
         if($formId)
         {
-            $whereCondition.= " and f.linked_main_form = $formId ";
+            $whereSql .= " and f.linked_main_form = ? ";
+            $whereBinds[] = $formId;
         }
        
         $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE  $whereCondition   
-        and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
+        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE  $whereSql   
+        and f.gn_api_flg = '0' ", $whereBinds)->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
         
         if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
             if ($form_ids) {
-                $formIds = implode(',', $form_ids); // implode form ids
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
-                $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '_') AS new_form_name,qn.fvf_main_form_id
-                                            FROM form_via_form_main_audit_answers ans
-                                            JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
-                                            WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
+                $FormResult = $this->informationNodeFormNames($form_ids, '_');
                 $repeatName = 0;
+                $strictFailed = false;
+                if ($strictComplete) {
+                    $this->db->trans_begin();
+                }
                 foreach ($informationFormResult as $info) {
 
                     $formId = $info->fvf_main_form_id;
@@ -322,6 +338,7 @@ class MicroservicesApiController extends REST_Controller
                         return $carry;
                     });
 
+                    $nameApplied = false;
                     if ($answerData && $answerData->new_form_name) {
                         //Concate audit answsers with module first 6 letters and with static P letter in statrting.
                         $formName = 'P_' . $moduleName . '_' . $answerData->new_form_name; //@mitesh@18032026#PQCSLinkage
@@ -353,12 +370,23 @@ class MicroservicesApiController extends REST_Controller
                                 "fvf_main_form_name" => $formName,
                                 "gn_api_flg" => 1
                             ); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
-                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate); 
+                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate);
+                            $nameApplied = true;
 
+                        } else if ($strictComplete && $this->assignNameFlagWhenNameAlreadyOnForm($moduleId, $formName, $info->linked_main_form)) {
+                            //@mitesh@30112026#PqcsConfirmNameTransaction - same form already has this name; set the flag only
+                            $nameApplied = true;
                         } else {
                             $repeatName++;
                         }
                     }
+                    if ($strictComplete && !$nameApplied) {
+                        $strictFailed = true;
+                    }
+                }
+
+                if ($strictComplete && ($strictFailed || !$this->mainFormGenerateNameFlagIsSet($requestedMainFormId))) {
+                    $this->abortStrictGenerateName($this->strictGenerateNameFailureMessage($repeatName > 0));
                 }
 
                 //@gunjan@11012026 - added condition to update PQCS processed secondary forms
@@ -366,8 +394,8 @@ class MicroservicesApiController extends REST_Controller
                 // RE-FETCH with updated names - this ensures we always get the latest data
                 $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
                     FROM form_via_form_main_forms as f 
-                    WHERE f.module_id = '" . $moduleId . "' 
-                    AND is_pqcs_processed = 1")->result(); 
+                    WHERE f.module_id = ? 
+                    AND is_pqcs_processed = 1", array($moduleId))->result(); 
 
                 // Only process if we have results
                 if ($informationFormResult && !empty($informationFormResult)) {
@@ -386,8 +414,8 @@ class MicroservicesApiController extends REST_Controller
                             
                             $getLinkedForm = $this->db->query("SELECT f.fvf_main_form_id, f.fvf_main_form_name 
                                 FROM form_via_form_main_forms as f 
-                                WHERE f.parent_form_id = '" . $single_form_id . "' 
-                                AND deleted_at='0000-00-00 00:00:00'")->result(); 
+                                WHERE f.parent_form_id = ? 
+                                AND deleted_at='0000-00-00 00:00:00'", array($single_form_id))->result(); 
                             
                             if ($getLinkedForm && !empty($getLinkedForm)) {
                             foreach($getLinkedForm as $getLinkedFormData) {
@@ -430,6 +458,13 @@ class MicroservicesApiController extends REST_Controller
                     }
                 }
                 //@end
+
+                if ($strictComplete) {
+                    if ($this->db->trans_status() === false || !$this->mainFormGenerateNameFlagIsSet($requestedMainFormId)) {
+                        $this->abortStrictGenerateName('Generate name could not be completed. PQCS confirmation was not saved.');
+                    }
+                    $this->db->trans_commit();
+                }
                             
                 //echo 'rr==>'.$repeatName;
                 if ($repeatName > 0) {
@@ -588,7 +623,6 @@ class MicroservicesApiController extends REST_Controller
             // endif;
 
 
-            ini_set('display_errors', 1);
             $moduleId = $_GET['module_id']; //Get module Id
             $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
             $modName = $getModuleName->module_name; //Get module name
@@ -597,17 +631,13 @@ class MicroservicesApiController extends REST_Controller
 
             // Get information forms of module
             $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '" . $moduleId . "' and f.is_informationform='1'
-            and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
+            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = ? and f.is_informationform='1'
+            and f.gn_api_flg = '0' ", array($moduleId))->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
             if ($informationFormResult) {
                 $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
                 if ($form_ids) {
-                    $formIds = implode(',', $form_ids); // implode form ids
                     //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
-                    $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
-                                                FROM form_via_form_main_audit_answers ans
-                                                JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
-                                                WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
+                    $FormResult = $this->informationNodeFormNames($form_ids, '-');
                     $repeatName = 0;
                     foreach ($informationFormResult as $info) {
 
@@ -704,7 +734,6 @@ class MicroservicesApiController extends REST_Controller
     public function formAnswerUpdate_post()
     {
         try {
-            ini_set('display_errors', 1);
             $json = file_get_contents('php://input');
             $data = json_decode($json, true);
 
@@ -866,7 +895,6 @@ class MicroservicesApiController extends REST_Controller
     public function formStatusUpdate_post()
     {
         try {
-            ini_set('display_errors', 1);
             $json = file_get_contents('php://input');
             $data = json_decode($json, true);
 
@@ -1135,7 +1163,7 @@ class MicroservicesApiController extends REST_Controller
                     // echo  $this->db->last_query();
                     echo json_encode([
                         'status' => 'success',
-                        'message' => "$field updated successfully.",
+                        'message' => htmlspecialchars((string) $field, ENT_QUOTES, 'UTF-8') . ' updated successfully.',
                     ]);
                     die;
                 } else {
@@ -1256,7 +1284,7 @@ class MicroservicesApiController extends REST_Controller
                     // echo  $this->db->last_query();
                     echo json_encode([
                         'status' => 'success',
-                        'message' => "$field updated successfully.",
+                        'message' => htmlspecialchars((string) $field, ENT_QUOTES, 'UTF-8') . ' updated successfully.',
                     ]);
                     die;
                 } else {
@@ -1389,4 +1417,93 @@ class MicroservicesApiController extends REST_Controller
         }
         return strtoupper((string) $query->row()->Null) === 'YES';
     }
+
+    /**
+     * Strict confirmation only. The generated name is already this form's name, so set gn_api_flg without renaming.
+     */
+    private function assignNameFlagWhenNameAlreadyOnForm($moduleId, $formName, $linkedMainFormId)
+    {
+        $linkedMainFormId = (int) $linkedMainFormId;
+        if ($linkedMainFormId <= 0) {
+            return false;
+        }
+
+        $owners = $this->db->select('fvf_main_form_id')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_name', $formName)
+            ->where('clone_reference_id', 0)
+            ->where('module_id', (int) $moduleId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->result();
+
+        if (count($owners) !== 1 || (int) $owners[0]->fvf_main_form_id !== $linkedMainFormId) {
+            return false;
+        }
+
+        $this->Sitefunction->updateData(
+            'form_via_form_main_forms',
+            'fvf_main_form_id',
+            $linkedMainFormId,
+            array('gn_api_flg' => 1)
+        );
+
+        return true;
+    }
+
+    private function mainFormGenerateNameFlagIsSet($mainFormId)
+    {
+        $mainFormId = (int) $mainFormId;
+        if ($mainFormId <= 0) {
+            return false;
+        }
+
+        $row = $this->db->select('gn_api_flg')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $mainFormId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row && (int) $row->gn_api_flg === 1;
+    }
+
+    private function strictGenerateNameFailureMessage($nameAlreadyExists)
+    {
+        if ($nameAlreadyExists) {
+            return 'Generate name could not be completed because this form name already exists. PQCS confirmation was not saved.';
+        }
+
+        return 'Generate name details are not found! Please check and try again. PQCS confirmation was not saved.';
+    }
+
+    private function abortStrictGenerateName($message)
+    {
+        $this->db->trans_rollback();
+        $this->response(array(
+            'status' => 'Error',
+            'message' => $message,
+            'gn_api_flg' => 0,
+        ), 200);
+    }
+
+    private function informationNodeFormNames(array $formIds, $separator)
+    {
+        $nameSeparator = $separator === '-' ? '-' : '_';
+        $this->db->reset_query();
+        $this->db->select(
+            "GROUP_CONCAT(ans.answer SEPARATOR '" . $nameSeparator . "') AS new_form_name, qn.fvf_main_form_id",
+            false
+        );
+        $this->db->from('form_via_form_main_audit_answers ans');
+        $this->db->join('form_via_form_main_fields qn', 'ans.fvf_main_field_id = qn.fvf_main_field_id');
+        $this->db->where_in('ans.fvf_main_form_id', $formIds);
+        $this->db->where('qn.is_information_node_qn', 1);
+        $this->db->where('qn.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('ans.deleted_at', '0000-00-00 00:00:00');
+        $this->db->group_by('qn.fvf_main_form_id');
+        return $this->db->get()->result();
+    }
+
 }

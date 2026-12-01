@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class DataUploadController extends CI_Controller {
 
@@ -18,8 +21,6 @@ class DataUploadController extends CI_Controller {
         $this->module_id =  $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
 
     }
 

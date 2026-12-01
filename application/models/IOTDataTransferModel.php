@@ -47,10 +47,10 @@ class IOTDataTransferModel extends CI_Model
       
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (model_name LIKE '%".$arg['searchValue']."%' OR  machine_name LIKE '%".$arg['searchValue']."%' OR shift LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (model_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR  machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         if($arg['is_limit']){
-            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+            $limit = " LIMIT ".(int) $arg['start'].",".(int) $arg['rowperpage']." ";
         }
         $shift_filter = "";
         if($arg['shift']){
@@ -82,10 +82,10 @@ class IOTDataTransferModel extends CI_Model
       
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (t1.model_name LIKE '%".$arg['searchValue']."%' OR  t1.machine_name LIKE '%".$arg['searchValue']."%' OR t1.shift LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (t1.model_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR  t1.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR t1.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         if($arg['is_limit']){
-            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+            $limit = " LIMIT ".(int) $arg['start'].",".(int) $arg['rowperpage']." ";
         }
         $shift_filter = "";
         if($arg['shift']){
@@ -119,10 +119,10 @@ class IOTDataTransferModel extends CI_Model
 
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (t1.model_name LIKE '%".$arg['searchValue']."%' OR  t1.machine_name LIKE '%".$arg['searchValue']."%' OR t1.shift LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (t1.model_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR  t1.machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR t1.shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         if($arg['is_limit']){
-            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+            $limit = " LIMIT ".(int) $arg['start'].",".(int) $arg['rowperpage']." ";
         }
         $shift_filter = "";
         if($arg['shift']){
@@ -173,10 +173,10 @@ class IOTDataTransferModel extends CI_Model
       
         $searchvalue = "";
         if($arg['searchValue']){
-            $searchvalue = " AND (model_name LIKE '%".$arg['searchValue']."%' OR  machine_name LIKE '%".$arg['searchValue']."%' OR shift LIKE '%".$arg['searchValue']."%') ";
+            $searchvalue = " AND (model_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR  machine_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR shift LIKE " . $this->sqlSearchLike($arg['searchValue']) . ") ";
         }
         if($arg['is_limit']){
-            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+            $limit = " LIMIT ".(int) $arg['start'].",".(int) $arg['rowperpage']." ";
         }
         $shift_filter = "";
         if($arg['shift']){
@@ -221,6 +221,12 @@ class IOTDataTransferModel extends CI_Model
         $data = $result;
         return $data;
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }
 
 ?>

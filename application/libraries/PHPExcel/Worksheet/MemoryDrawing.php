@@ -76,6 +76,7 @@ class PHPExcel_Worksheet_MemoryDrawing extends PHPExcel_Worksheet_BaseDrawing im
         $this->imageResource     = null;
         $this->renderingFunction = self::RENDERING_DEFAULT;
         $this->mimeType          = self::MIMETYPE_DEFAULT;
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         $this->uniqueName        = md5(rand(0, 9999). time() . rand(0, 9999));
 
         // Initialize parent
@@ -175,6 +176,7 @@ class PHPExcel_Worksheet_MemoryDrawing extends PHPExcel_Worksheet_BaseDrawing im
      */
     public function getHashCode()
     {
+        # nosemgrep: php.lang.security.weak-crypto.weak-crypto
         return md5(
             $this->renderingFunction .
             $this->mimeType .

@@ -1,12 +1,13 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class ComputerVisionController extends CI_Controller
 {
 
     public function __construct()
     {
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
         parent::__construct();
         $this->load->model('User');
         $this->load->model('Sitefunction');
@@ -2877,7 +2878,9 @@ class ComputerVisionController extends CI_Controller
             "aaData" => $raw_data
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
     public function onChangeReport()
     {
@@ -2932,7 +2935,9 @@ class ComputerVisionController extends CI_Controller
             "aaData" => $raw_data
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
     }
 
     public function lineSpeedTable()
@@ -3071,7 +3076,12 @@ class ComputerVisionController extends CI_Controller
     public function manualHourDataStore()
     {
         $url = $_SERVER['HTTP_REFERER'];
-        $raw_dashboard_table = 'plc_floattable_' . trim($_REQUEST['location_id']) . '_dashboard';
+        $location_id = trim((string) $_REQUEST['location_id']);
+        if ($location_id === '' || !ctype_digit($location_id)) {
+            $this->session->set_flashdata('error', 'Data table does not exist!');
+            redirect($url);
+        }
+        $raw_dashboard_table = 'plc_floattable_' . ((int) $location_id) . '_dashboard';
         if (!$this->db->table_exists($raw_dashboard_table)) {
             $this->session->set_flashdata('error', $raw_dashboard_table . ' Data table does not exist!');
             redirect($url);
@@ -3081,7 +3091,7 @@ class ComputerVisionController extends CI_Controller
 
         $linespeedTag = NULL;
         $linespeedLimit = NULL;
-        $linespeedData = $this->ComputerVisionModel->chkLinespeedTagAssigned(array('resource_id' => trim($_REQUEST['location_id'])));
+        $linespeedData = $this->ComputerVisionModel->chkLinespeedTagAssigned(array('resource_id' => $location_id));
         if (!empty($linespeedData)) {
             $linespeedTag = 'tag' . $linespeedData[0]->tag_id;
             $linespeedLimit = $linespeedData[0]->linespeed_limit;
@@ -3090,7 +3100,12 @@ class ComputerVisionController extends CI_Controller
         $data['limit_tag'] = $linespeedTag;
         $data['limit_value'] = $linespeedLimit;
 
-        $res = $this->db->query("SELECT id FROM " . $raw_dashboard_table . " where shift_date = '" . $data['shift_date'] . "' and shift_hour = " . $data['shift_hour'] . " ");
+        $this->db->reset_query();
+        $res = $this->db->select('id')
+            ->from($raw_dashboard_table)
+            ->where('shift_date', $data['shift_date'])
+            ->where('shift_hour', $data['shift_hour'])
+            ->get();
         //echo "SELECT id FROM ".$raw_dashboard_table." where shift_date = '".$data['shift_date']."' and shift_hour = ".$data['shift_hour']." ";die();
 
         if ($res->num_rows() > 0) {
@@ -3854,8 +3869,11 @@ class ComputerVisionController extends CI_Controller
         $section = array_filter(is_array($_POST['section']) ? $_POST['section'] : []);
         $s = 1;
         foreach ($section as $k => $v) {
-            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; 
-            $sql = $this->db->query("UPDATE ank_tags SET order_sequence=" . $v['sort'] . " WHERE tag_id=" . $v['section']);
+            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort'];
+            $sql = $this->db->query(
+                "UPDATE ank_tags SET order_sequence = ? WHERE tag_id = ?",
+                array((int) $v['sort'], (int) $v['section'])
+            );
         }
     }
     // end

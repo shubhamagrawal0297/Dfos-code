@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 #@mitesh@11122025#DashboardHighlights
 class HighlightController extends CI_Controller {
 
@@ -111,6 +114,17 @@ class HighlightController extends CI_Controller {
             $updatedData["deleted_at"] = date("Y-m-d H:i:s");
             $this->db->where('id', $id);
             $this->db->update('dashboard_highlights', $updatedData);
+            #ActivityLog-start @Nilesh@05112026 Settings > Manage Highlights delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "dashboard_highlights",
+                "table_id" => $id,
+                "log_type" => 'highlight_delete',
+                "additional_data" => "Settings > Manage Highlights delete, id = " . $id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $status = 'success';
             $message = 'Highlight deleted successfully!';
         }

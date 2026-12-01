@@ -1,6 +1,17 @@
 <?php
 $ttm_items    = isset($ttm_items) ? $ttm_items : [];
 $ttm_card_mode = isset($ttm_card_mode) ? $ttm_card_mode : 'nc';
+//@mitesh@19112026#NpdNcAuditNormalView - Hero still defaults NC audit details to tabular, except NPD department 13
+$ttmUseTabularNcAudit = ($_SERVER['HTTP_HOST'] == HERO_URL);
+if ($ttmUseTabularNcAudit && $ttm_card_mode === 'nc_audit') {
+    $ttmModuleId = isset($this->module_id) ? (int) $this->module_id : 0;
+    $ttmModuleDeptRow = $ttmModuleId > 0
+        ? $this->db->query("SELECT module_department FROM modules WHERE module_id = {$ttmModuleId}")->row()
+        : null;
+    if ($ttmModuleDeptRow && (int) $ttmModuleDeptRow->module_department === 13) {
+        $ttmUseTabularNcAudit = false;
+    }
+}
 
 foreach ($ttm_items as $data) {
     $redirectUrl     = '';
@@ -134,7 +145,7 @@ foreach ($ttm_items as $data) {
 
         case 'nc_audit':
             $redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list-detail/' . $data->audit_id;
-            if ($_SERVER['HTTP_HOST'] == HERO_URL) { //@mitesh@11022026#AnswerRemarkColumn - Default Tabular view for Hero only
+            if ($ttmUseTabularNcAudit) { //@mitesh@11022026#AnswerRemarkColumn - Default Tabular view for Hero only; NPD department 13 stays on normal view
                 $redirectUrl .= '?screen=tabular_view';
             }
             $title = $data->form_name;

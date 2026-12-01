@@ -1,6 +1,9 @@
 <?php
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /*
     created by Maulik 11092024
     Use: ##botapinewmenu boat api new menu
@@ -272,6 +275,17 @@ class BotApiAdminController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings([2, 7]); //@mitesh@14112024#brokenaccesscontrol
         if ($modules_url_id) {
             $this->Sitefunction->deleteData("modules_url", "modules_url_id", $modules_url_id);
+            #ActivityLog-start @Nilesh@05112026 Settings > BOT Configuration delete
+            $logData = [
+                "action" => "delete",
+                "table_name" => "modules_url",
+                "table_id" => $modules_url_id,
+                "log_type" => 'bot_api_delete',
+                "additional_data" => "Settings > BOT Configuration delete, modules_url_id = " . $modules_url_id,
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             $this->session->set_flashdata('success', 'Deleted Successfully');
             redirect($_SERVER['HTTP_REFERER']);
         }

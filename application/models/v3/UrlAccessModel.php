@@ -58,6 +58,7 @@ class UrlAccessModel extends CI_Model
             case self::ROLE_NORMAL_USER:
                 // Normal User (Web) - Access Denied
                 $this->redirectToDashboard();
+                return;
 
             case self::ROLE_IT_ADMIN:
                 // Check if the module is assigned
@@ -161,12 +162,31 @@ class UrlAccessModel extends CI_Model
     }
 
     //@mitesh@02092026#UserTaskActivityTransfer - home sidebar, no module selection required
-    public function canAccessTaskTransfer($allowed_roles = array(2))
+    //@mitesh@25112026#TaskTransferItAdminAccess - Single gate for page + preview/users/details/store
+    public function canAccessTaskTransfer()
     {
         if ($this->module_id) {
             $this->User->setSessionModuleId($this->user_id, null);
         }
-        $this->checkRoleBasedAccess($allowed_roles);
+        // Company Admin always; IT Admin only when Digital Twin "Can Access Task Transfer" is on
+        if (!$this->hasTaskTransferAccess()) {
+            $this->redirectToDashboard();
+        }
+    }
+
+    //@mitesh@25112026#TaskTransferItAdminAccess
+    public function hasTaskTransferAccess()
+    {
+        if ((int) $this->user_role === self::ROLE_COMPANY_ADMIN) {
+            return true;
+        }
+        if ((int) $this->user_role !== self::ROLE_IT_ADMIN) {
+            return false;
+        }
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_task_transfer)
+            && (int) $specialAccess->can_access_task_transfer === 1;
     }
 
     //@mitesh@26112024#brokenaccesscontrol
@@ -278,6 +298,18 @@ class UrlAccessModel extends CI_Model
         return $specialAccess
             && isset($specialAccess->can_access_manage_supervisor_jobs)
             && (int) $specialAccess->can_access_manage_supervisor_jobs === 1;
+    }
+
+    //@mitesh@26102026#BulkAssignment
+    public function hasBulkAssignmentAccess()
+    {
+        if ((int) $this->user_role !== self::ROLE_IT_ADMIN) {
+            return false;
+        }
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_bulk_assignment)
+            && (int) $specialAccess->can_access_bulk_assignment === 1;
     }
 
     //@kiran@24022026#newvapt2026 - Check workflow access

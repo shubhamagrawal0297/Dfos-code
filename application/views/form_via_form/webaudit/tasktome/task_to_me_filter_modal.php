@@ -619,7 +619,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <line x1="16" y1="17" x2="8" y2="17"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="checksheet_name" class="form-control" placeholder="e.g. Safety Audit" value="<?=(isset($_GET['checksheet_name']) ?$_GET['checksheet_name']:'')?>">
+                                <input type="text" name="checksheet_name" class="form-control" placeholder="e.g. Safety Audit" value="<?= htmlspecialchars((string) (isset($_GET['checksheet_name']) ? $_GET['checksheet_name'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
 
@@ -633,7 +633,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="ticket_no" class="form-control" placeholder="e.g. 86472" value="<?=(isset($_GET['ticket_no']) ?$_GET['ticket_no']:'')?>">
+                                <input type="text" name="ticket_no" class="form-control" placeholder="e.g. 86472" value="<?= htmlspecialchars((string) (isset($_GET['ticket_no']) ? $_GET['ticket_no'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
 
@@ -647,7 +647,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="main_answer" class="form-control" placeholder="<?= $mainFormAnswerLabel ?>" value="<?=(isset($_GET['main_answer']) ?$_GET['main_answer']:'')?>">
+                                <input type="text" name="main_answer" class="form-control" placeholder="<?= $mainFormAnswerLabel ?>" value="<?= htmlspecialchars((string) (isset($_GET['main_answer']) ? $_GET['main_answer'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
                         <?php } ?>
@@ -662,7 +662,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <circle cx="12" cy="7" r="4"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="auditor_name" class="form-control" placeholder="Auditor name" value="<?=(isset($_GET['auditor_name']) ?$_GET['auditor_name']:'')?>">
+                                <input type="text" name="auditor_name" class="form-control" placeholder="Auditor name" value="<?= htmlspecialchars((string) (isset($_GET['auditor_name']) ? $_GET['auditor_name'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
 
@@ -677,7 +677,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="resource_name" class="form-control" placeholder="Resource name" value="<?=(isset($_GET['resource_name']) ?$_GET['resource_name']:'')?>">
+                                <input type="text" name="resource_name" class="form-control" placeholder="Resource name" value="<?= htmlspecialchars((string) (isset($_GET['resource_name']) ? $_GET['resource_name'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
                         <?php } ?>
@@ -691,7 +691,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                     </svg>
                                 </span>
-                                <input type="text" name="unique_no" class="form-control" placeholder="Unique number" value="<?=(isset($_GET['unique_no']) ?$_GET['unique_no']:'')?>">
+                                <input type="text" name="unique_no" class="form-control" placeholder="Unique number" value="<?= htmlspecialchars((string) (isset($_GET['unique_no']) ? $_GET['unique_no'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
 
@@ -737,7 +737,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                             <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                                         </svg>
                                     </span>
-                                    <input autocomplete="off" type="text" name="audit_from_date" class="form-control audit_date_filter" placeholder="From date" value="<?=(isset($_GET['audit_from_date']) ?$_GET['audit_from_date']:'')?>">
+                                    <input autocomplete="off" type="text" name="audit_from_date" class="form-control audit_date_filter" placeholder="From date" value="<?= htmlspecialchars((string) (isset($_GET['audit_from_date']) ? $_GET['audit_from_date'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                                 </div>
                                 <div class="fm-input-wrap">
                                     <span class="fm-input-icon">
@@ -746,7 +746,7 @@ if (isset($dynamic_labels) && is_object($dynamic_labels) && !empty($dynamic_labe
                                             <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                                         </svg>
                                     </span>
-                                    <input autocomplete="off" type="text" name="audit_to_date" class="form-control audit_date_filter" placeholder="To date" value="<?=(isset($_GET['audit_to_date']) ?$_GET['audit_to_date']:'')?>">
+                                    <input autocomplete="off" type="text" name="audit_to_date" class="form-control audit_date_filter" placeholder="To date" value="<?= htmlspecialchars((string) (isset($_GET['audit_to_date']) ? $_GET['audit_to_date'] : ''), ENT_QUOTES, 'UTF-8') ?>">
                                 </div>
                             </div>
                         </div>

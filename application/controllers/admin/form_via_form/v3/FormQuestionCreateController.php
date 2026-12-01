@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /*
 Created by : kiran-designx
 Date : 12-12-2025
@@ -9,8 +12,6 @@ Hash : #fvfQuestionCreateTableDesignV3
 // For specific long-running scripts
 set_time_limit(0); // No time limit
 ini_set('max_execution_time', 0);
-ini_set('display_errors', 0);
-error_reporting(E_ALL);
 
 class FormQuestionCreateController extends CI_Controller {
     
@@ -121,7 +122,7 @@ class FormQuestionCreateController extends CI_Controller {
         $row_number = $this->input->post('row_number');
         if (!$row_number) {
             // Generate a unique ID for new rows
-            $row_number = time() . rand(100, 999);
+            $row_number = time() . random_int(100, 999);
         }
         // Generate a temporary field ID for new rows
         $temp_field_id = 'temp_' . time();

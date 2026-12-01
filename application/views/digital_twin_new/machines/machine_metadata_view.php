@@ -161,7 +161,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="copy_text_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$create_log['Create Table'];?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button>&nbsp;</td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_text')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button>&nbsp;</td>
           </tr>
           <tr>
             <td class="">2</td>
@@ -178,7 +178,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="insert_local_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$insert_local;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_local')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr> 
           <tr>
             <td class="">3</td>
@@ -195,7 +195,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="insert_max_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$insert_max;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'insert_max')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>        
           <tr>
             <td class="">4</td>
@@ -212,7 +212,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="copy_select_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$selquery;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_select')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>
           <tr>
             <td class="">5</td>
@@ -229,7 +229,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="copy_getdata_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$getdata_query;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_getdata')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>
           <tr>
             <td class="">6</td>
@@ -246,7 +246,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="copy_insertdata_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$insert_data;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_insertdata')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>       
           <tr>
             <td class="">7</td>
@@ -263,7 +263,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="copy_modbus_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$modbus_data;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_modbus_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>       
           <tr>
             <td class="">8</td>
@@ -280,7 +280,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="copy_other_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$other_data;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'copy_other_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>
           <tr>
             <td class="">9</td>
@@ -297,7 +297,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="max_id_get_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$max_id_get;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'max_id_get')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>       
           <tr>
             <td class="">10</td>
@@ -314,7 +314,7 @@
               &nbsp;<br/>
               <span style="display:none;" id="delete_local_data_<?=$machine_data->location_id;?>_<?=$i_row_count;?>"><?=$delete_local_data;?></span>
             </td>
-            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg" /></button></td>
+            <td><button class="btn action_btn copyBtn" onclick="functionToCopyText(this,<?=$machine_data->location_id;?>,<?=$i_row_count;?>,'delete_local_data')" title="Copy to clipboard"><img src="<?=site_url();?>assets/image_used/copy.svg"  alt="Copy"/></button></td>
           </tr>       
       </tbody>
     </table>

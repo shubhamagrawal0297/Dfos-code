@@ -246,6 +246,11 @@
                 url: apiUrl,
                 dataType: 'json',
                 timeout: 10000, // 10 seconds timeout
+                //@kiran@03112026#apiHeader - pass login method and platform type on Fetch Data
+                headers: {
+                    "X-Login-Method": "<?= $this->session->userdata('is_sociallogin') ? 1 : 0 ?>",
+                    "X-Platform-Type": "1"
+                },
                 beforeSend: function() {
                     console.log('Fetching API data from:', apiUrl);
                 },

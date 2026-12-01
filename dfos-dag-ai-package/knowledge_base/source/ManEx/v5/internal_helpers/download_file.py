@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import subprocess
+import tempfile
 import time
 
 import numpy as np
@@ -37,18 +38,19 @@ class DownloadFileMixin:
             response = requests.get(excel_url, stream=True, timeout=30)
             response.raise_for_status()
 
-            # Save to temp file first
-            temp_path = f"/tmp/{os.path.basename(file_path)}"
-            with open(temp_path, "wb") as f:
+            # Unique temp file; a fixed name under /tmp can be replaced by another user.
+            with tempfile.NamedTemporaryFile(delete=False) as temp_file:
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
                     if chunk:
-                        f.write(chunk)
+                        temp_file.write(chunk)
+                temp_path = temp_file.name
 
             # Create target dir with sudo
             subprocess.run(["sudo", "mkdir", "-p", os.path.dirname(file_path)], check=True)
 
-            # Move file with sudo
-            subprocess.run(["sudo", "mv", temp_path, file_path], check=True)
+            # install keeps the file readable after a cross-filesystem copy as root
+            subprocess.run(["sudo", "install", "-m", "0644", temp_path, file_path], check=True)
+            os.remove(temp_path)
 
             return f"File downloaded and saved to {file_path} (via sudo)"
 

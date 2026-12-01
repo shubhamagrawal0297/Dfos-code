@@ -25,6 +25,7 @@ $this->load->view("layout/header");
     }
 </style>
 <div class="m-content">
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
@@ -36,7 +37,6 @@ $this->load->view("layout/header");
 				</div>
             </div>
         </div>
-		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/module/formviaform/qrlabel/file-upload/store" id="userInsert" novalidate enctype="multipart/form-data">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
@@ -124,14 +124,14 @@ $this->load->view("layout/header");
 
                                         <?php if (in_array($extension, ['pdf'])): ?>
         
-                                            <a href="<?=$qr_label_image;?>" target="_blank" title="View PDF">
+                                            <a href="<?=$qr_label_image;?>" target="_blank" rel="noopener noreferrer" title="View PDF">
                                                 <!-- <img src="/path/to/pdf_icon.png" alt="PDF File" width="20px">  -->
                                                 <span>PDF File</span>
                                             </a>
 
                                         <?php else: ?>
 
-                                            <a href="<?=$qr_label_image;?>" target="_blank">
+                                            <a href="<?=$qr_label_image;?>" target="_blank" rel="noopener noreferrer">
                                                 <img src="<?=$qr_label_image;?>" alt="QR Label Image" width="30px">
                                             </a>
 
@@ -146,7 +146,7 @@ $this->load->view("layout/header");
                                             $clean_name = url_title($row->qr_file_name, 'dash', TRUE); 
                                             $full_url = site_url() . 'admin/qr/label/'. $clean_name . '/' . $row->qr_label_id;
                                         ?>
-                                        <!-- <a href="<?=site_url();?>admin/qr/label/<?= $clean_name;?>/<?= $row->qr_label_id; ?>" class="btn " title="<?= $row->qr_file_name;?>" target="_blank" >
+                                        <!-- <a href="<?=site_url();?>admin/qr/label/<?= $clean_name;?>/<?= $row->qr_label_id; ?>" class="btn " title="<?= $row->qr_file_name;?>" target="_blank" rel="noopener noreferrer" >
                                             <img src="<?=site_url();?>assets/image_used/pngwing.com.png" width="20px" >
                                         </a> -->
 

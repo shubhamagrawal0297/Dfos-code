@@ -3,9 +3,9 @@ $informationData = $data->information_data;
 $auditData = $data->lastaudits_data;
 if ($web_view) {
 ?>
-    <link href="https://devn.dfos.co/dfos-admin/mitesh/assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="https://devn.dfos.co/dfos-admin/mitesh/assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="https://devn.dfos.co/dfos-admin/mitesh/assets/css/custom.css?1727257165" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/vendors/base/vendors.bundle.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/demo/demo3/base/style.bundle.css') ?>" rel="stylesheet" type="text/css" />
+    <link href="<?= base_url('assets/css/custom.css?1727257165') ?>" rel="stylesheet" type="text/css" />
     <style>
         body {
             padding: 10px;

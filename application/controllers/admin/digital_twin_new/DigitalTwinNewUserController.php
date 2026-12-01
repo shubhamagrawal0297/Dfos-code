@@ -1,4 +1,7 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class DigitalTwinNewUserController extends CI_Controller
 {
@@ -41,16 +44,18 @@ class DigitalTwinNewUserController extends CI_Controller
         $searchValue = $postData['search']['value']; // Search value
         $module = $postData['module'] ?? '';    //search module
 
+        // @shiv.shankar - 23/11/26 - Uses newly created usersListDigitalTwinNewFilter function to get the users list from digital twin man
+
         $arg_total = array("company_id" => $this->company_id, "site_id" => $this->site_id, "user_role" => $this->user_role, "is_total" => 1, "module" => $module);
-        $totalRecords = $this->User->usersListDigitalTwinNew($arg_total);
+        $totalRecords = $this->User->usersListDigitalTwinNewFilter($arg_total);
         //print_r($this->db->last_query()); die;
 
         $arg = array("company_id" => $this->company_id, "site_id" => $this->site_id, "searchValue" => $searchValue, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_role" => $this->user_role, "module" => $module);
-        $records = $this->User->usersListDigitalTwinNew($arg);
+        $records = $this->User->usersListDigitalTwinNewFilter($arg);
 
         $arg['is_limit'] = 0;
         $arg['is_total'] = 1;
-        $totalRecordsWithFilter = $this->User->usersListDigitalTwinNew($arg);
+        $totalRecordsWithFilter = $this->User->usersListDigitalTwinNewFilter($arg);
 
         $response = array(
             "draw" => intval($draw),

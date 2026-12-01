@@ -35,6 +35,10 @@ if(isset($user_role) && $user_role == 1){
 	$dashboard_defualt_url = site_url('admin/company/list');
 }
 
+// Browser tab uses the screen name and Add/Edit action, not the last URL word.
+$browserPageName = browser_tab_page_name();
+$browserTabTitle = $browserPageName . ' | ' . APP_TITLE;
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,12 +46,10 @@ if(isset($user_role) && $user_role == 1){
 
 <head>
 	<meta charset="utf-8" />
-	<title>
-		<?= APP_TITLE; ?> | Dashboard
-	</title>
+	<title><?= htmlspecialchars($browserTabTitle, ENT_QUOTES, 'UTF-8'); ?></title>
 
 	<!-- Open Graph Meta Tags -->
-	<meta property="og:title" content="DFOS" />
+	<meta property="og:title" content="<?= htmlspecialchars($browserTabTitle, ENT_QUOTES, 'UTF-8'); ?>" />
 	<meta property="og:description" content="<?=getWebDescription()?>" />
 	<meta property="og:url" content="<?=$_SERVER['HTTP_HOST']?>" />
 	<meta property="og:type" content="website" />

@@ -362,19 +362,41 @@ $this->load->view("layout/header");
     }
 
     @media (max-width: 767px) {
+        /* // @shiv-shankar - UI change stacking search and Excel full width like the module images list */
+        #sample_1_wrapper .dt-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            float: none !important;
+            align-items: stretch !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #sample_1_wrapper button.dt-button.buttons-excel,
+        #sample_1_wrapper button.dt-button.buttons-pdf {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-bottom: 16px !important;
+            justify-content: center !important;
+            display: flex !important;
+        }
         #sample_1_filter {
             float: none !important;
-            text-align: center !important;
-            margin-bottom: 10px !important;
+            text-align: left !important;
+            margin-bottom: 12px !important;
+            width: 100% !important;
+            display: block !important;
         }
-        #sample_1_wrapper .dt-buttons {
-            float: none !important;
-            display: flex !important;
-            justify-content: center !important;
-            margin-bottom: 10px !important;
+        #sample_1_filter label {
+            width: 100% !important;
+            display: block !important;
         }
         #sample_1_filter input {
             width: 100% !important;
+            max-width: 100% !important;
+            display: block !important;
+            box-sizing: border-box !important;
         }
     }
     .dataTables_scroll {
@@ -586,7 +608,7 @@ $this->load->view("layout/header");
             <div class="m-portlet m-portlet--mobile bg-white user-table-portlet" id="user-table-container" style="display: none;">
                 <div class="m-portlet__body">
            <!--  <button type="button" class="btn btn-primary" id="btnAddUser" style="float:right;margin-bottom: 4px;">Add User</button>
-            <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a> -->
+            <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px" alt="">Bulk Upload</b></a> -->
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -706,7 +728,7 @@ function ajaxTableLoad(is_filter=null){
         buttons: [
             {
                 extend: 'excelHtml5',
-                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
                     columns: [0, 1, 2]
@@ -714,7 +736,7 @@ function ajaxTableLoad(is_filter=null){
             }
         ],
         language: {
-            search: '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            search: '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
             searchPlaceholder: "Search",
             lengthMenu: '_MENU_ items per page',
             info: '_START_ - _END_ of _TOTAL_ items',
@@ -776,7 +798,7 @@ function ajaxTableLoad(is_filter=null){
                     return `
                         <div class="dropdown">
                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">
                             </a>
                             <div class="dropdown-menu dropdown-menu-right">
                                 ${html_action}

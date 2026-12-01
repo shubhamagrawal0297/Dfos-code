@@ -446,7 +446,7 @@ $this->load->view('layout/header');
                     </button>
                     <div id="fvf_missed_progress" class="fvf-missed-progress is-collapsed" hidden>
                         <button type="button" class="fvf-missed-progress__toggle" id="fvf_missed_progress_toggle" aria-expanded="false">
-                            <span class="fvf-missed-progress__title">Missed audits run</span>
+                            <span class="fvf-missed-progress__title">Missed audits status</span>
                             <i class="fa fa-chevron-down fvf-missed-progress__chevron" aria-hidden="true"></i>
                         </button>
                         <div class="fvf-missed-progress__body" id="fvf_missed_progress_body">
@@ -910,6 +910,8 @@ $this->load->view('layout/header');
                 if (response.success) {
                     showUtilityResult(true, message, action !== 'missed_audits');
                     if (action === 'missed_audits') {
+                        lastMissedStatus = 'processing';
+                        showMissedStatus(message);
                         refreshMissedAuditsProgress(true);
                     }
                     return;
@@ -1093,7 +1095,7 @@ $this->load->view('layout/header');
     $('#fvf_missed_audits_btn').on('click', function() {
         confirmUtility(
             'Process missed audits?',
-            'Inserts every audit that has already been completed but is missing from the FVF Combined table. If no missing audits are found, this finishes immediately. Progress is shown below the button.',
+            'Inserts every completed audit that is missing from the FVF Combined table. The status panel under this button shows how far the check has reached and how many audits have been written.',
             function() {
                 runUtility('missed_audits');
             }
@@ -1123,8 +1125,36 @@ $this->load->view('layout/header');
         return 'Idle';
     }
 
+    function missedProgressVisible(progress) {
+        if (!progress) {
+            return false;
+        }
+        if (progress.total) {
+            return true;
+        }
+        if (progress.status === 'processing' || progress.status === 'failed') {
+            return true;
+        }
+        return progress.status === 'done' && !!progress.message;
+    }
+
+    function showMissedStatus(text) {
+        $('#fvf_missed_progress_text').text(text || 'Missed audits run started.');
+        $('#fvf_missed_progress').removeAttr('hidden');
+        setMissedPanelExpanded(true);
+    }
+
+    function missedProgressText(progress, processed, total, inCombined) {
+        if (progress.message) {
+            return progress.message;
+        }
+        return missedProgressLabel(progress.status)
+            + ': ' + processed + ' of ' + total + ' processed'
+            + ' · ' + inCombined + ' written to FVF Combined';
+    }
+
     function renderMissedAuditsProgress(progress) {
-        if (!progress || !progress.total) {
+        if (!missedProgressVisible(progress)) {
             $('#fvf_missed_progress').attr('hidden', true);
             return;
         }
@@ -1133,9 +1163,7 @@ $this->load->view('layout/header');
         var total = progress.total || 0;
         var inCombined = progress.in_combined || 0;
         var percent = total > 0 ? Math.min(100, Math.round((processed / total) * 100)) : 0;
-        var text = missedProgressLabel(progress.status)
-            + ': ' + processed + ' of ' + total + ' processed'
-            + ' · ' + inCombined + ' written to FVF Combined';
+        var text = missedProgressText(progress, processed, total, inCombined);
         if (progress.status === 'processing') {
             if (progress.current_audit_id) {
                 text += ' · current audit ' + progress.current_audit_id;
@@ -1161,13 +1189,14 @@ $this->load->view('layout/header');
         if (progress.status === 'processing' && lastMissedStatus !== 'processing') {
             setMissedPanelExpanded(true);
         }
-        if (progress.status !== 'processing' && lastMissedStatus === 'processing') {
-            setMissedPanelExpanded(false);
-        }
         if (lastMissedStatus === '' && progress.status !== 'processing') {
             setMissedPanelExpanded(false);
         }
+        var previousStatus = lastMissedStatus;
         lastMissedStatus = progress.status || '';
+        if (previousStatus === 'processing' && lastMissedStatus !== 'processing' && progress.message) {
+            showUtilityResult(lastMissedStatus !== 'failed', progress.message, false);
+        }
     }
 
     function refreshMissedAuditsProgress(keepPolling) {

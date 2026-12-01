@@ -29,19 +29,31 @@
         /* box-shadow: 1px 1px 5px 1px grey !important; */
         border-radius: 4px;
     }
-    .btn-div{
-        /* width: 15%; */
-        width: 100%; /* Standard fallback */
-        width: -webkit-fill-available; /* Chrome, Safari */
-        width: -moz-available; /* Firefox */
-        width: stretch; /* Older Safari */
-        margin-right: 10px;
+    .dt-twin-nav .btn-div{
+        width: 90% !important;
+        min-width: 0;
+        margin: 0 !important;
     }
-    .btn-div:last-child {
-        margin-right: 0;
+    .dt-twin-nav .btn-twin-header{
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+        gap: 7px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: visible;
     }
-    .btn-twin-header{
-        display: flex;
+    .dt-twin-nav .btn-twins {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        min-height: 40px;
+        height: auto;
+        padding: 8px 10px !important;
+        white-space: nowrap;
+        line-height: 1.2;
     }
     .btn.btn-default{
         background: #F8FAFC !important;
@@ -51,28 +63,28 @@
         background-color: #5670F1 !important;
         border-color: transparent !important;
     }
-    .btn-div a { font-size: 14px; font-weight: 400; } 
-    .btn-div a.btn-default { color: #6C7D91;}
-    .btn-div img.m-menu__link-icon { margin-right: 5px; }
-    @media only screen and (max-width: 600px) {
-      .btn-twin-header {
-        display: block;
-      }
-      .btn-div{
-        width: 100%;
-        margin-bottom: 10px;
-      }
-    }
-
-    /* @Nilesh@21012026#-responsive new ui  */
-    @media screen and (min-width: 320px) and (max-width: 750px) {
-        .btn-twin-header{
-            overflow-x: auto;
+    .dt-twin-nav .btn-div a { font-size: 14px; font-weight: 400; }
+    .dt-twin-nav .btn-div a.btn-default { color: #6C7D91;}
+    .dt-twin-nav .btn-div img.m-menu__link-icon { margin-right: 0; }
+    @media (max-width: 767px) {
+        .dt-twin-nav {
+            padding: 12px !important;
+        }
+        .dt-twin-nav .btn-twin-header {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .dt-twin-nav .btn-twins {
+            white-space: normal;
+            font-size: 13px;
         }
     }
-    /* @Nilesh@end */
+    @media (max-width: 340px) {
+        .dt-twin-nav .btn-twin-header {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
-<div class="row mb-0 p-4 bg-white ml-0 mr-0">
+<div class="row dt-twin-nav mb-0 p-4 bg-white ml-0 mr-0">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <?php if (!in_array($user_role, array(8))) : ?>
             <div class="btn-div">

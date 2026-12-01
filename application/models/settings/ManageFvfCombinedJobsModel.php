@@ -252,9 +252,10 @@ class ManageFvfCombinedJobsModel extends CI_Model
     {
         $auditIds = $this->normalizeAuditIds($auditIds);
         $now = date('Y-m-d H:i:s');
-        $this->writeMissedAuditsProgress(array(
+        $found = count($auditIds);
+        return $this->writeMissedAuditsProgress(array(
             'status' => 'processing',
-            'total' => count($auditIds),
+            'total' => $found,
             'processed' => 0,
             'audit_ids' => $auditIds,
             'processed_ids' => array(),
@@ -263,8 +264,45 @@ class ManageFvfCombinedJobsModel extends CI_Model
             'started_at' => $now,
             'updated_at' => $now,
             'finished_at' => '',
-            'message' => 'Processing started in the background.',
+            'message' => $found > 0
+                ? 'Processing started in the background.'
+                : 'Missed audits run started. Status stays under the button and updates as each audit is written to FVF Combined.',
         ));
+    }
+
+    public function markMissedAuditsScan($reachedAuditId, $found, $written, $currentAuditId = 0)
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            $run = $this->emptyMissedAuditsProgress();
+            $run['started_at'] = date('Y-m-d H:i:s');
+        }
+
+        $run['status'] = 'processing';
+        $run['total'] = (int) $found;
+        $run['processed'] = (int) $written;
+        $run['current_audit_id'] = (int) $currentAuditId;
+        $run['updated_at'] = date('Y-m-d H:i:s');
+        $run['finished_at'] = '';
+        $run['message'] = $this->missedAuditsScanMessage($reachedAuditId, $found, $written, $currentAuditId);
+        $this->writeMissedAuditsProgress($run);
+    }
+
+    private function missedAuditsScanMessage($reachedAuditId, $found, $written, $currentAuditId)
+    {
+        $found = (int) $found;
+        $written = (int) $written;
+        $reachedAuditId = (int) $reachedAuditId;
+        if ((int) $currentAuditId > 0) {
+            return 'Writing audit ' . (int) $currentAuditId
+                . ' to FVF Combined. Missed audits found: ' . $found
+                . '. Written: ' . $written
+                . '. Reached audit ' . $reachedAuditId . '.';
+        }
+
+        return 'Checking audits. Reached audit ' . $reachedAuditId
+            . '. Missed audits found: ' . $found
+            . '. Written to FVF Combined: ' . $written . '.';
     }
 
     public function markMissedAuditsCurrent($auditId)
@@ -299,9 +337,58 @@ class ManageFvfCombinedJobsModel extends CI_Model
         return $pid > 1 && $this->isProcessRunning($pid);
     }
 
+    public function isMissedAuditsRunActive()
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run || !isset($run['status']) || $run['status'] !== 'processing') {
+            return false;
+        }
+
+        return $this->isMissedAuditsCliRunning();
+    }
+
+    public function getMissedAuditsRun()
+    {
+        $run = $this->readMissedAuditsProgress();
+        return $run ? $run : $this->emptyMissedAuditsProgress();
+    }
+
+    public function markMissedAuditsNone()
+    {
+        $run = $this->readMissedAuditsProgress();
+        if (!$run) {
+            $run = $this->emptyMissedAuditsProgress();
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $run['status'] = 'done';
+        $run['total'] = 0;
+        $run['processed'] = 0;
+        $run['audit_ids'] = array();
+        $run['processed_ids'] = array();
+        $run['current_audit_id'] = 0;
+        $run['updated_at'] = $now;
+        $run['finished_at'] = $now;
+        $run['message'] = 'No missed audits found.';
+        $this->writeMissedAuditsProgress($run);
+    }
+
     private function isProcessRunning($pid)
     {
         return is_dir('/proc/' . (int) $pid);
+    }
+
+    private function missedAuditsRunStalled(array $run)
+    {
+        if (!isset($run['status']) || $run['status'] !== 'processing') {
+            return false;
+        }
+        if ($this->isMissedAuditsCliRunning()) {
+            return false;
+        }
+
+        $updatedAt = isset($run['updated_at']) ? strtotime((string) $run['updated_at']) : false;
+        return $updatedAt !== false && (time() - $updatedAt) > 20;
     }
 
     public function markMissedAuditsBatch(array $batchIds)
@@ -345,10 +432,12 @@ class ManageFvfCombinedJobsModel extends CI_Model
         $run['current_audit_id'] = 0;
         $run['updated_at'] = date('Y-m-d H:i:s');
         $run['finished_at'] = $run['updated_at'];
-        $run['processed'] = isset($run['processed_ids']) && is_array($run['processed_ids'])
-            ? count($run['processed_ids'])
-            : (int) $run['processed'];
-        $run['message'] = 'All missed audits are processed (' . $run['processed'] . '/' . (int) $run['total'] . ').';
+        if (!empty($run['processed_ids']) && is_array($run['processed_ids'])) {
+            $run['processed'] = count($this->normalizeAuditIds($run['processed_ids']));
+        }
+        $run['message'] = 'Missed audits run finished. Written '
+            . (int) $run['processed'] . ' of ' . (int) $run['total']
+            . ' to FVF Combined.';
         $this->writeMissedAuditsProgress($run);
     }
 
@@ -373,10 +462,20 @@ class ManageFvfCombinedJobsModel extends CI_Model
             $run = $this->emptyMissedAuditsProgress();
         }
 
+        if ($this->missedAuditsRunStalled($run)) {
+            $run['status'] = 'failed';
+            $run['finished_at'] = date('Y-m-d H:i:s');
+            $run['updated_at'] = $run['finished_at'];
+            $run['message'] = 'Missed audits worker stopped before it read any audits. Run it again.';
+            $this->writeMissedAuditsProgress($run);
+        }
+
         $auditIds = isset($run['audit_ids']) && is_array($run['audit_ids'])
             ? $this->normalizeAuditIds($run['audit_ids'])
             : array();
-        $inCombined = $this->countAuditsInCombined($auditIds);
+        $inCombined = empty($auditIds)
+            ? (int) $run['processed']
+            : $this->countAuditsInCombined($auditIds);
 
         $run['audit_ids'] = $auditIds;
         $run['in_combined'] = $inCombined;
@@ -429,9 +528,19 @@ class ManageFvfCombinedJobsModel extends CI_Model
         return $ids;
     }
 
+    public function missedAuditsStateDir()
+    {
+        $dir = APPPATH . 'cache/fvf_missed_audits';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+
+        return $dir;
+    }
+
     private function missedAuditsProgressPath()
     {
-        return APPPATH . 'logs/fvf_missed_audits_progress.json';
+        return $this->missedAuditsStateDir() . '/progress.json';
     }
 
     private function readMissedAuditsProgress()
@@ -448,7 +557,14 @@ class ManageFvfCombinedJobsModel extends CI_Model
 
     private function writeMissedAuditsProgress(array $data)
     {
-        file_put_contents($this->missedAuditsProgressPath(), json_encode($data), LOCK_EX);
+        $path = $this->missedAuditsProgressPath();
+        $written = file_put_contents($path, json_encode($data), LOCK_EX);
+        if ($written === false) {
+            return false;
+        }
+        @chmod($path, 0666);
+
+        return true;
     }
 
     private function missedAuditsExistsSql()

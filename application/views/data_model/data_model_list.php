@@ -133,6 +133,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 </div>
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
@@ -244,10 +245,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             processData: false,
             success: function (response) {
                 var res = JSON.parse(response);
-                if(confirm(res.message)){
-					// location.reload();
-				}
-				location.reload();
+                showDtNoticeSwal('Data Model', 'Notice', res.message || '').then(function () {
+                    location.reload();
+                });
                 // console.log(response);                      
             }
         });

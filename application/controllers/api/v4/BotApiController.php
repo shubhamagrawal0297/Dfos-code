@@ -1,6 +1,7 @@
-<?php
-
-if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 require APPPATH . '/libraries/REST_Controller.php';
 
@@ -43,20 +44,20 @@ class BotApiController extends REST_Controller
                 'message' => 'Something went wrong! Please try again'
             ];
 
-            $id = $input['id'];
-            $url = $input['url'];
-            
-            $botAPIData = $this->db->query("SELECT * FROM modules_url m WHERE m.modules_url_id={$id}");
+            $id = (int) $input['id'];
+            $url = (string) $input['url'];
+
+            $botAPIData = $this->db->query('SELECT * FROM modules_url m WHERE m.modules_url_id = ?', array($id));
             $botAPIData = $botAPIData->num_rows() > 0 ? $botAPIData->result() : false;
             
             if($botAPIData)
             {
-                $isUrlExist = $this->db->query("SELECT * FROM modules_url m WHERE m.url='{$url}' AND m.modules_url_id!={$id}");
+                $isUrlExist = $this->db->query('SELECT * FROM modules_url m WHERE m.url = ? AND m.modules_url_id != ?', array($url, $id));
                 $isUrlExist = $isUrlExist->num_rows() > 0 ? $isUrlExist->result() : false;
                 if(!$isUrlExist)
                 {
-                    $this->db->query("UPDATE modules_url SET url='" . $url . "' WHERE modules_url_id=" . $id);
-                    $this->db->query("UPDATE bot_configurations SET bot_url='" . $url . "' WHERE modules_url_id=" . $id);
+                    $this->db->query('UPDATE modules_url SET url = ? WHERE modules_url_id = ?', array($url, $id));
+                    $this->db->query('UPDATE bot_configurations SET bot_url = ? WHERE modules_url_id = ?', array($url, $id));
                     $response = [
                         'status' => 'success',
                         'message' => 'Url updated successfully.',

@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 /**
  * 
  */
@@ -37,7 +40,10 @@ class BMWController extends CI_Controller
                 $data['checksheet_year'] = $year;
                 $data['company_id'] = $company_id ;
                 
-                $data['bmw_list'] = $this->db->query("SELECT * FROM `opd_bmw_form`where chalan_month like '%".$year."-".$month."%'")->result();
+                $data['bmw_list'] = $this->db->query(
+                    "SELECT * FROM `opd_bmw_form` WHERE chalan_month LIKE ?",
+                    array('%' . $year . '-' . $month . '%')
+                )->result();
                 $this->load->view('opd/bmw/bmw_form',$data);
             }
             else
@@ -59,7 +65,10 @@ class BMWController extends CI_Controller
             $year = $this->input->post('checksheet_year');
             $month = $this->input->post('checksheet_date');
             $challan_date = $year.'-'.$month;
-            $challan_no1 = $this->db->query("SELECT challan_no FROM `opd_bmw_form`where chalan_month like '%".$challan_date."%'")->row_array();
+            $challan_no1 = $this->db->query(
+                "SELECT challan_no FROM `opd_bmw_form` WHERE chalan_month LIKE ?",
+                array('%' . $challan_date . '%')
+            )->row_array();
             if(empty($challan_no1)){
                 $challan_no = $this->db->query("SELECT max(challan_no) as m_challan FROM `opd_bmw_form`")->row_array()['m_challan'];
                 $challan_no = $challan_no + 1;
@@ -70,14 +79,14 @@ class BMWController extends CI_Controller
             $dirc = $year.$month;
             $sign_dir = IMAGES_UPLOAD_DISPLAY_PATH."bmw_signature/".$dirc."/";
             if (!file_exists($sign_dir)) {
-                mkdir($sign_dir, 0777, true);
+                mkdir($sign_dir, DIR_WRITE_MODE, true);
             }
             $file = $_FILES['signature']['tmp_name'];
             if(!empty($file)){
                 //vipin@19062023
                 $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['signature']['name'],'image');
                 if($valid_img){
-                    $sign_photo = $challan_no."_".rand(100,999)."-".$_FILES["signature"]["name"];
+                    $sign_photo = $challan_no."_".random_int(100,999)."-".$_FILES["signature"]["name"];
                     $path = $sign_dir;
                     move_uploaded_file($file, $sign_dir.$sign_photo);
                     $img['company_id'] = $company_id;
@@ -86,14 +95,20 @@ class BMWController extends CI_Controller
                     $img['bmw_signature'] = $sign_photo;
                     $img['upload_path'] = $sign_dir;
                     $img['challan_no'] = $challan_no;
-                    $count = $this->db->query("SELECT count(challan_no) as c FROM `opd_bmw_signature` where challan_no = $challan_no")->row();
+                    $count = $this->db->query(
+                        "SELECT count(challan_no) as c FROM `opd_bmw_signature` WHERE challan_no = ?",
+                        array($challan_no)
+                    )->row();
                     if($count->c == '0')
                     {
                         $data_insert_id = $this->Sitefunction->insertData("opd_bmw_signature",$img);
                     }
                     else
                     {
-                        $this->db->query("UPDATE opd_bmw_signature SET bmw_signature = '$sign_photo',updated_at='".CURRENT_DATETIME."' WHERE challan_no = $challan_no");    
+                        $this->db->where('challan_no', $challan_no)->update('opd_bmw_signature', array(
+                            'bmw_signature' => $sign_photo,
+                            'updated_at' => CURRENT_DATETIME,
+                        ));
                     }
                 }
             }
@@ -150,8 +165,8 @@ class BMWController extends CI_Controller
                     $year = $_GET['year'];
                     $month = $_GET['month'];
                     $mName = date("F", mktime(0, 0, 0, $month, 10)).'-'.$year;
-                    $dataa = $this->db->query("SELECT * FROM `opd_bmw_form` where challan_no = $challan_no")->result();
-                    $sig = $this->db->query("SELECT bmw_signature,upload_path FROM `opd_bmw_signature` where challan_no = $challan_no")->row();
+                    $dataa = $this->db->query("SELECT * FROM `opd_bmw_form` where challan_no = ?", array((int) $challan_no))->result();
+                    $sig = $this->db->query("SELECT bmw_signature,upload_path FROM `opd_bmw_signature` where challan_no = ?", array((int) $challan_no))->row();
                     if(isset($sig->bmw_signature)){
                     $pathFile = base_url().$sig->upload_path.$sig->bmw_signature;
                     $abc = '<img src="'.$pathFile.'" width="100px" height="70px">';
@@ -172,7 +187,7 @@ class BMWController extends CI_Controller
                 $dompdf->setPaper('A4', 'landscape');
                 $dompdf->render();
                 $curr_time = strtotime(CURRENT_DATETIME);
-                $pdf_name = 'PatientForm_'.$curr_time.rand(5,50).".pdf";
+                $pdf_name = 'PatientForm_'.$curr_time.random_int(5,50).".pdf";
                 $dompdf->stream($pdf_name);
             }
         }

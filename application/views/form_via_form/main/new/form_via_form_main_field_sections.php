@@ -229,6 +229,11 @@ $enable_sub_section = !empty($enable_sub_section);
     .fa-image{
         color:gray;
     }
+
+    .m-portlet .m-portlet__body
+    {
+        padding: 10px 20px;
+    }
 </style>
 
 
@@ -253,10 +258,8 @@ $enable_sub_section = !empty($enable_sub_section);
 <!-- end@maulik@30082024 -->
 
 <div class="m-content">
-    <div class="col-md-12 d-flex flex-column flex-md-row align-items-center justify-content-between">
-        <!-- BACK Button (left) -->
-        <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 mb-md-0">BACK</a> -->
-         <?php 
+    <div class="row sf-section-toolbar">
+        <?php 
          if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
             $url_back = $_GET['backUrl']; 
         }
@@ -268,62 +271,80 @@ $enable_sub_section = !empty($enable_sub_section);
         {
             $url_back = site_url().'admin/formviaform/gui/flow';
         }
-         ?>
-        <a href="<?= $url_back; ?>" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
-
-        <!-- Section Name (center) -->
-        <h4 class="mx-auto mb-2 mb-md-0" style="color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?></h4>
-
-        <!-- Flowy and View Controls Buttons (right) -->
-        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
+        ?>
+        <div class="sf-section-title">
+            <h5><?= $mainform_data->fvf_main_form_name; ?></h5>
+        </div>
+        <div class="sf-top-btns-row">
+            <a href="<?= htmlspecialchars((string) $url_back, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-white">BACK</a>
             <?php if ($isEditIconAvailable) : ?>
                 <?php if ($is_show == 0 || $is_information_show == 0) : ?>
-                <a href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list" class="btn btn-primary mb-2 mb-md-0">Flowy</a>
+                <a href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list" class="btn btn-white">
+                    <img class="add_btns" src="<?= base_url('assets/image_used/data-2.svg') ?>" alt="icon">
+                    FLOWY
+                </a>
                 <?php else : ?>
-                <a href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list" class="btn btn-primary mb-2 mb-md-0">Flowy</a>
+                <a href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list" class="btn btn-white">
+                    <img class="add_btns" src="<?= base_url('assets/image_used/data-2.svg') ?>" alt="icon">
+                    FLOWY
+                </a>
                 <?php endif; ?>
             <?php endif; ?>
-
+        </div>
+        <div class="sf-view-controls-wrap">
             <?php if ($isViewControlsAvailable) : ?>
-                <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list" class="btn btn-primary ml-2 mb-md-0">View Controls</a>
+                <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list" class="btn btn-white sf-btn-view-controls">
+                    <img class="add_btns" src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
+                    VIEW CONTROLS
+                </a>
             <?php endif; ?>
         </div>
     </div>
-
 
     <!--  create section -->
     <?php $this->load->view("layout/flash_messages"); ?>
-    <div class="row" style="padding-top: 19px;">
-        <!-- @Maulik@09042024-old code is committed -->
-        <div class="col-md-12">
-            <!-- <?php $this->load->view("layout/flash_messages"); ?> -->
-            <div class="m-portlet m-portlet--tab section-add-div">
-                <form class="" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
-                    <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                    <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
-                        <!-- //@mitesh@06072026#sub_section - Posted on sections-store to create child row under parent -->
-                        <input type="hidden" name="parent_section_id" value="<?= (int) $parent_section_id; ?>">
-                        <?php if (!empty($move_existing_questions)) : ?>
-                        <!-- //@mitesh@06072026#sub_section - User confirmed moving existing main-section questions into first sub-section -->
-                        <input type="hidden" name="move_existing_questions" value="1">
-                        <?php endif; ?>
-                    <?php endif; ?>
-                    <div class="m-portlet__body">
-                        <div class="row">
-                            <div class="col-md-10">
-                                <label class="form-label"><?= $entity_label; ?> Name<span id="alert">*</span></label>
-                                <input class="form-control m-input" type="text" value="" name="fvf_section_name" placeholder="Enter <?= $entity_label; ?> Name" required="">
-                            </div>
-                            <div class="col-2 section-name-button">
-                                <button type="Submit" class="btn btn-success">Submit</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+    <?php if ($allowQuestionCreation) { ?>
+    <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12 sf-create-section-card">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">
+                        Create New <?= $entity_label; ?>
+                    </h3>
+                </div>
             </div>
         </div>
+        <div class="m-portlet__body">
+            <form id="createSectionForm" class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store" novalidate>
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                <?php if ($is_sub_section_context && !empty($parent_section_id)) : ?>
+                    <input type="hidden" name="parent_section_id" value="<?= (int) $parent_section_id; ?>">
+                    <?php if (!empty($move_existing_questions)) : ?>
+                    <input type="hidden" name="move_existing_questions" value="1">
+                    <?php endif; ?>
+                <?php endif; ?>
+
+                <div class="form-group mb-3">
+                    <label for="fvf_section_name" class="form-label">
+                        <?= $entity_label; ?> Name <span class="required-star text-danger">*</span>
+                    </label>
+                    <input id="fvf_section_name" placeholder="Enter <?= $entity_label; ?> Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required>
+                    <span class="section-name-error text-danger" id="fvf_section_name_error" hidden><?= $entity_label; ?> Name is required.</span>
+                </div>
+
+                <div class="sf-form-actions">
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-secondary sf-btn-cancel">
+                        Cancel
+                    </a>
+                    <button type="Submit" class="btn btn-success sf-btn-submit">
+                        Submit
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
+    <?php } ?>
     <!--  end -->
 
     <!-- Sections -->
@@ -333,7 +354,6 @@ $enable_sub_section = !empty($enable_sub_section);
                 <div class="m-portlet__body">
                     <div class="col-12 row mb-2">
                         <div>
-
                             <!-- // @maulik @30082024 ##userpersona -->
                             <!-- @kiran@240902024 - $is_show removed -->
                             <?php if ($isChangePreviewAvailable) : ?>
@@ -484,7 +504,7 @@ $enable_sub_section = !empty($enable_sub_section);
                                                     <div class="form-group m-form__group ">
                                                         <div class="custom-control custom-checkbox pl-0">
 
-                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
+                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" rel="noopener noreferrer" <?php
                                                                                                                                 if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
                                                                 <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
                                                                                                                                         if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
@@ -502,7 +522,7 @@ $enable_sub_section = !empty($enable_sub_section);
                                                             Click here to copy open url
                                                         <?php } ?>
                                                     </p>
-                                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                                    <!-- <a target="_blank" rel="noopener noreferrer" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
                                                     Click to render open url
                                                     </a> -->
                                                 </div>
@@ -566,9 +586,7 @@ $this->load->view("layout/footer");
 $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNew
 ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<?php $this->load->view('layout/cdn/toastr'); ?>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 
 <!-- New Design Script -->

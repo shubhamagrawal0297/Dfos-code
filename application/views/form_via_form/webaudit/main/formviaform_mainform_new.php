@@ -63,7 +63,7 @@ foreach ($form_list as $key => $value_f) {
 	$is_tblank = "";
 	if ($value_f->is_enable_deep_link == 1 && $value_f->web_package):
 		$url = $value_f->web_package;
-		$is_tblank = "target='_blank'";
+		$is_tblank = "target='_blank' rel='noopener noreferrer'";
 	endif;
 	/*end*/
 
@@ -899,6 +899,50 @@ foreach ($form_list as $key => $value_f) {
 }
 </style>
 
+<!-- @shiv.shankar - 23/11/26 - Added the empty state for the my forms new -->
+<style>
+	.mf-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		margin: 24px;
+		padding: 72px 24px;
+		min-height: 300px;
+		border: 1.5px dashed #cbd5e1;
+		border-radius: 12px;
+		background-color: #ffffff;
+	}
+
+	.mf-empty-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		background-color: #f1f5f9;
+		color: #64748b;
+		margin-bottom: 16px;
+	}
+
+	.mf-empty-title {
+		font-size: 16px;
+		font-weight: 600;
+		color: #0f172a;
+		margin: 0 0 8px 0;
+	}
+
+	.mf-empty-desc {
+		font-size: 14px;
+		color: #64748b;
+		max-width: 400px;
+		margin: 0;
+		line-height: 1.5;
+	}
+</style>
+
 <div class="m-content mf-page-content">
 	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="mf-page">
@@ -992,12 +1036,15 @@ foreach ($form_list as $key => $value_f) {
 					</div>
 				</div>
 
+				<!-- @shiv.shankar - 26/11/26 - Added the empty state for the my forms new -->
 				<div class="mf-form-list section-list-container question-list-container">
 					<?php if (!empty($req_data)): ?>
 						<?php $this->load->view('form_via_form/webaudit/main/formviaform_mainform_list', array('req_data' => $req_data, 'uat_status_text' => $uatStatusText)); ?>
 					<?php else: ?>
 						<div class="mf-empty">
-							<img src="<?= site_url(); ?>assets/image_used/No_record_found.jpg" alt="No records found">
+							<img src="<?= site_url(); ?>assets/image_used/No_record_found.jpg" alt="No records found" class="mf-empty-img">
+							<h4 class="mf-empty-title">No Data Found</h4>
+							<p class="mf-empty-desc">There are currently no records available to display. Try adjusting your filters or check back later.</p>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -1025,7 +1072,7 @@ foreach ($form_list as $key => $value_f) {
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
-<script type="text/javascript" src="//gyrocode.github.io/jquery-datatables-pageLoadMore/1.0.0/js/dataTables.pageLoadMore.min.js"></script>
+<?php $this->load->view('layout/cdn/datatable_pageloadmore'); ?>
 <script type="text/javascript">
 	$(document).ajaxStart(function () {
 		$("#loading_ajax").hide();

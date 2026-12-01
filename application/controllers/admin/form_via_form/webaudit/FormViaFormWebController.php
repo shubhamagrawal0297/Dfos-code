@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class FormViaFormWebController extends CI_Controller
 {
@@ -246,7 +249,7 @@ class FormViaFormWebController extends CI_Controller
                     $is_tblank = "";
                     if($value_f->is_enable_deep_link == 1 && $value_f->web_package):
                         $url = $value_f->web_package;
-                        $is_tblank = "target='_blank'";
+                        $is_tblank = "target='_blank' rel='noopener noreferrer'";
                     endif;
                     /*end*/
 
@@ -351,6 +354,7 @@ class FormViaFormWebController extends CI_Controller
     }
     public function mainformSection($fvf_main_form_id)
     {
+        deny_npd_master_page($fvf_main_form_id, 'information'); //@mitesh@05112026#NpdMasterPqcsLock
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
@@ -1105,7 +1109,7 @@ class FormViaFormWebController extends CI_Controller
                             $img_ex = explode('.',$img);
                             $newPath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/";
                             $curr_time = strtotime(CURRENT_DATETIME);
-                            $imagename = $curr_time.rand(10,50).".".$img_ex[1];
+                            $imagename = $curr_time.random_int(10,50).".".$img_ex[1];
                             $newName  = $newPath.$imagename;
                             $copied = copy($img , $newName);
                             if (($copied)) {
@@ -1540,7 +1544,9 @@ class FormViaFormWebController extends CI_Controller
             "pending_task" => $taskToMeData->total_pending_taskcount
         );
 
-        echo json_encode($response);
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($response));
 
         // echo json_encode($resp);
 
@@ -1770,6 +1776,28 @@ class FormViaFormWebController extends CI_Controller
         $this->load->view('form_via_form/webaudit/sub/formviaform_subform_audit_detail', $data);
     }
 
+    //@mitesh@18112026#ImageCompression - pass the open module so upload can compress only when that module asks for it
+    private function imageUploadModuleId()
+    {
+        if (isset($this->module_id) && (int) $this->module_id > 0) {
+            return (int) $this->module_id;
+        }
+        $sessionUser = $this->session->userdata("is_user_logged_in");
+        if (is_array($sessionUser) && isset($sessionUser['module_id']) && (int) $sessionUser['module_id'] > 0) {
+            return (int) $sessionUser['module_id'];
+        }
+        return 0;
+    }
+
+    private function withImageCompressionModule(array $postData)
+    {
+        $moduleId = $this->imageUploadModuleId();
+        if ($moduleId > 0) {
+            $postData['module_id'] = $moduleId;
+        }
+        return $postData;
+    }
+
     public function tempImageUpload()
     {
         $date = $this->input->post('date');
@@ -1786,6 +1814,7 @@ class FormViaFormWebController extends CI_Controller
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date, "is_open_url" => $is_open_url);
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_result = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, 'return');
 
             if (!empty($api_result->status) && $api_result->status === 'success' && !empty($api_result->Root)) {
@@ -1816,6 +1845,7 @@ class FormViaFormWebController extends CI_Controller
 
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image);
+            $post_data = $this->withImageCompressionModule($post_data);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
             $api_response->csrf_token = $this->security->get_csrf_hash();
             print_r(json_encode($api_response));
@@ -1825,27 +1855,90 @@ class FormViaFormWebController extends CI_Controller
 
     public function tempFileUpload()
     {
-        // echo "<pre>";print_r($_FILES['answer_attachment']);exit;
-        if ($_FILES['answer_attachment']['name']) {
-            $answer_attachment = '';
-            if ($_FILES['answer_attachment'] && $_FILES['answer_attachment'] != '') {
-                $tmpfile = $_FILES['answer_attachment']['tmp_name'];
-                $filename = basename($_FILES['answer_attachment']['name']);
-                $answer_attachment = curl_file_create($tmpfile, $_FILES['answer_attachment']['type'], $filename);
-            }
-            $url = site_url() . "api/v2/formviaform/tempfile/upload";
-            $is_open_url = $this->input->get("is_open_url");
-            $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment, "is_open_url" => $is_open_url);
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
-            if($api_response){
-                $api_response->csrf_token = $this->security->get_csrf_hash();
-            }else{
-                $api_response = (object) array();
-                $api_response->csrf_token = $this->security->get_csrf_hash();
-            }
-            print_r(json_encode($api_response));
-            die();
+        $blockedMessage = $this->answerAttachmentBlockedMessage();
+        if ($blockedMessage !== '') {
+            $this->printAttachmentUploadJson((object) array(
+                'status' => 'error',
+                'message' => $blockedMessage,
+            ));
         }
+
+        $tmpfile = $_FILES['answer_attachment']['tmp_name'];
+        $filename = basename($_FILES['answer_attachment']['name']);
+        $answer_attachment = curl_file_create($tmpfile, $_FILES['answer_attachment']['type'], $filename);
+        $url = site_url() . "api/v2/formviaform/tempfile/upload";
+        $is_open_url = $this->input->get("is_open_url");
+        $post_data = array("user_id" => $this->user_id, "audit_temp_file" => $answer_attachment, "is_open_url" => $is_open_url);
+        $post_data = $this->withImageCompressionModule($post_data);
+        $api_result = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, 'return');
+        $this->printAttachmentUploadJson($this->attachmentUploadPayload($api_result));
+    }
+
+    private function answerAttachmentBlockedMessage()
+    {
+        $contentLength = isset($_SERVER['CONTENT_LENGTH']) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
+        if ($contentLength > 0 && empty($_POST) && empty($_FILES)) {
+            return 'The file is too large. Maximum request size is ' . ini_get('post_max_size') . '.';
+        }
+        if (!isset($_FILES['answer_attachment']) || !is_array($_FILES['answer_attachment'])) {
+            return 'No file was received.';
+        }
+        $error = isset($_FILES['answer_attachment']['error']) ? (int) $_FILES['answer_attachment']['error'] : UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_OK) {
+            if (empty($_FILES['answer_attachment']['name']) || empty($_FILES['answer_attachment']['tmp_name'])) {
+                return 'No file was received.';
+            }
+            return '';
+        }
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            return 'The file is too large. Maximum upload size is ' . ini_get('upload_max_filesize') . '.';
+        }
+        if ($error === UPLOAD_ERR_PARTIAL) {
+            return 'The file was only partially uploaded. Please try again.';
+        }
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return 'No file was received.';
+        }
+        return 'The file could not be uploaded. Please try again.';
+    }
+
+    private function attachmentUploadPayload($apiResult)
+    {
+        if (is_array($apiResult)) {
+            $apiResult = (object) $apiResult;
+        }
+        if (!is_object($apiResult)) {
+            return (object) array(
+                'status' => 'error',
+                'message' => 'The file could not be uploaded. Please try again.',
+            );
+        }
+        $root = isset($apiResult->Root) ? $apiResult->Root : null;
+        if (isset($apiResult->status) && $apiResult->status === 'success' && is_object($root) && !empty($root->audit_temp_file)) {
+            return $root;
+        }
+        $message = isset($apiResult->message) ? trim((string) $apiResult->message) : '';
+        if ($message === '') {
+            $message = 'The file could not be uploaded. Please try again.';
+        }
+        $status = (isset($apiResult->status) && $apiResult->status !== '') ? $apiResult->status : 'error';
+        return (object) array(
+            'status' => $status,
+            'message' => $message,
+        );
+    }
+
+    private function printAttachmentUploadJson($payload)
+    {
+        if (!is_object($payload)) {
+            $payload = (object) array(
+                'status' => 'error',
+                'message' => 'The file could not be uploaded. Please try again.',
+            );
+        }
+        $payload->csrf_token = $this->security->get_csrf_hash();
+        print_r(json_encode($payload));
+        die();
     }
 
     /* Approval flow*/

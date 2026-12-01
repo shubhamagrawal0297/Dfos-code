@@ -71,14 +71,14 @@
         scrollX: true,
         autoWidth: false, // Disable auto width
         "language": {
-                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
                 "searchPlaceholder": "Search",
                 "lengthMenu": '_MENU_ items per page',
                 "info": '_START_ - _END_ of _TOTAL_ items',
             },
         buttons: [{
             extend: 'excel',
-            text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+            text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
             filename: 'UserLog-<?= date("d-m-Y") ?>', // Rename the exported file
             title: 'User Log', // Optional: Set the sheet title
             exportOptions: {

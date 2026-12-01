@@ -1,4 +1,7 @@
-<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 //@mitesh@31082026#Announcements
 class AnnouncementController extends CI_Controller
@@ -133,6 +136,17 @@ class AnnouncementController extends CI_Controller
         }
 
         $this->announcement->soft_delete($id, $this->company_id, $this->user_id);
+        #ActivityLog-start @Nilesh@05112026 Settings > Announcement delete
+        $logData = [
+            "action" => "delete",
+            "table_name" => "announcements",
+            "table_id" => $id,
+            "log_type" => 'announcement_delete',
+            "additional_data" => "Settings > Announcement delete, id = " . $id,
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
         $this->session->set_flashdata('success', 'Announcement deleted successfully.');
         redirect('admin/settings/announcements');
     }

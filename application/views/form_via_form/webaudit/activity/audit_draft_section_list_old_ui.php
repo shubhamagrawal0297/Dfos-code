@@ -154,7 +154,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 				} 
 
 				?>
-				<a href="<?=$url_back;?>" class="btn btn-secondary show_loader" style="background: #ccc; float: left;margin-top: -5px;">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
+				<a href="<?= htmlspecialchars((string) $url_back, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary show_loader" style="background: #ccc; float: left;margin-top: -5px;">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
 				<strong style="text-align: center;font-size: 15px;">Section List</strong>
 			</div>
 			<?php
@@ -239,8 +239,8 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 					<a 
 					class="show_loader confirm-link draft-section-row__link" 
 					style="color: black;text-decoration: none;<?=$disable_click;?>"
-					href="<?= $url; ?>"
-					data-href="<?=$dataHrefUrl?>"
+					href="<?= htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8'); ?>"
+					data-href="<?= htmlspecialchars((string) $dataHrefUrl, ENT_QUOTES, 'UTF-8'); ?>"
 					data-showalert="<?=$showAlert?>"
 					data-alert-message="<?=$alertMessage?>"
 					 >
@@ -272,7 +272,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 						<?php
 						if($showSectionNaBtn) 
 						{ ?>
-							<a href="<?= $url; ?>&mark_na=1" class="btn btn-sm section_na_btn"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
+							<a href="<?= htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8'); ?>&mark_na=1" class="btn btn-sm section_na_btn"><span class="section_na_check"><i class="fa fa-check"></i></span><?=$value->section_na_label ?? 'Mark All NA'?></a>
 
 						<?php }	
 						?>

@@ -190,7 +190,7 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         if($array_arg['filter_search'] !== NULL && $array_arg['filter_search'] !== ''){
-            $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
+            $query .= " AND fv.fvf_main_form_name like " . $this->sqlSearchLike($array_arg['filter_search']) . " ";
         }
 
         //@kiran@24-01-2024-Remove empty form-name forms
@@ -344,7 +344,7 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         if ($array_arg['filter_search'] !== NULL && $array_arg['filter_search'] !== '') {
-            $query .= " AND fv.fvf_main_form_name like '%$array_arg[filter_search]%' ";
+            $query .= " AND fv.fvf_main_form_name like " . $this->sqlSearchLike($array_arg['filter_search']) . " ";
         }
 
         //@kiran@12102026 - Suzuki - Form form unique number is not empty then allow only access qrcode enabled forms to audit
@@ -484,7 +484,7 @@ Class FormViaFormMainModel extends CI_Model
         }
 
         if($array_arg['filter_search']){
-            $this->db->where("(fvf.fvf_main_form_name LIKE '%".$array_arg['filter_search']."%' OR fa.form_unique_number = '".$array_arg['filter_search']."')");
+            $this->db->where("(fvf.fvf_main_form_name LIKE " . $this->sqlSearchLike($array_arg['filter_search']) . " OR fa.form_unique_number = " . $this->db->escape((string) $array_arg['filter_search']) . ")", null, false);
             $this->db->where("fa.is_draft_save !=",1);
         }else{
             //$end_date = date("Y-m-d");
@@ -546,7 +546,7 @@ Class FormViaFormMainModel extends CI_Model
             $this->db->where($sub_q);
         }
         if($array_arg['filter_search']){
-            $this->db->where("(form_unique_number = '".$array_arg['filter_search']."')");
+            $this->db->where("(form_unique_number = " . $this->db->escape((string) $array_arg['filter_search']) . ")", null, false);
         }
         
         if($array_arg['activity_type'] == 1)://Audit
@@ -619,7 +619,7 @@ Class FormViaFormMainModel extends CI_Model
         }
         
         if ($array_arg['filter_search']) {
-            $this->db->where("(a.form_unique_number = '" . $array_arg['filter_search'] . "' OR ( is_checksheet_display_type = 1 AND f.fvf_main_form_name LIKE '%" . $array_arg['filter_search'] . "%') OR a.fvf_main_audit_id = '" . $array_arg['filter_search'] . "' OR (is_checksheet_display_type = 2 AND checksheet_masking_name like '%". $array_arg['filter_search'] ."%') OR (is_checksheet_display_type = 3 AND ((select answer from form_via_form_main_audit_answers where fvf_main_field_id = f.is_checksheet_question AND fvf_main_audit_id = a.fvf_main_audit_id) like '%". $array_arg['filter_search'] ."%')))",'',false);
+            $this->db->where("(a.form_unique_number = " . $this->db->escape((string) $array_arg['filter_search']) . " OR ( is_checksheet_display_type = 1 AND f.fvf_main_form_name LIKE " . $this->sqlSearchLike($array_arg['filter_search']) . ") OR a.fvf_main_audit_id = " . $this->db->escape((string) $array_arg['filter_search']) . " OR (is_checksheet_display_type = 2 AND checksheet_masking_name like " . $this->sqlSearchLike($array_arg['filter_search']) . ") OR (is_checksheet_display_type = 3 AND ((select answer from form_via_form_main_audit_answers where fvf_main_field_id = f.is_checksheet_question AND fvf_main_audit_id = a.fvf_main_audit_id) like " . $this->sqlSearchLike($array_arg['filter_search']) . ")))",'',false);
         }
 
         if ($array_arg['activity_type'] == 1) { // Audit
@@ -3912,5 +3912,11 @@ Class FormViaFormMainModel extends CI_Model
         ];
     }
     //end@mitesh@16092026
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }
 ?> 

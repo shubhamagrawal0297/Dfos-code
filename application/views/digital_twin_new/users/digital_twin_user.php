@@ -121,7 +121,9 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     }
 
     .dataTables_scroll {
-        display: inline-grid;
+        display: block;
+        width: 100% !important;
+        max-width: 100%;
     }
 
     input.select2-search__field:placeholder-shown {
@@ -162,10 +164,10 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__body">
+        <div class="m-portlet__body mt-4">
             <!-- @bhavesh@24032025 - module selection filter part -->
-            <div class="col-md-3 pl-0 hidden md-filter" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
+            <div class="col-md-3 pl-0 hidden md-filter" style="display: flex; position: absolute; margin-left: calc(16vw); margin-top: -22px; z-index: 1;">
+                <div class="form-group col-md-8 col-sm-12 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
                         <!-- <option value="">Select Module</option> -->
@@ -174,7 +176,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-4 col-sm-12">
                     <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 9px 30px;">Apply</button>
                 </div>
             </div>
@@ -272,8 +274,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
-        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
                     User Details
@@ -314,62 +316,466 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
-<!-- @Nilesh@21012026# mobile responsive css  -->
 <style>
-    div.dt-buttons{
-        right: 0 !important;
+    .m-content {
+        max-width: 100%;
     }
-    @media (max-width: 767px) {
-        /* Make the DataTable Search bar full width on mobile */
-        .dataTables_filter {
-            text-align: left !important;
-            width: 100%;
+    #sample_1_wrapper {
+        max-width: 100%;
+        margin-top: 0 !important;
+    }
+    #sample_1_wrapper .user-toolbar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0 0 16px;
+    }
+    #sample_1_wrapper .user-toolbar .dataTables_filter,
+    #sample_1_wrapper .user-toolbar .md-filter,
+    #sample_1_wrapper .user-toolbar div.dt-buttons {
+        float: none !important;
+        position: static !important;
+        right: auto !important;
+        margin: 0 !important;
+        min-width: 0;
+        text-align: left;
+        box-sizing: border-box;
+    }
+    #sample_1_wrapper .user-toolbar .dataTables_filter {
+        /* flex: 0 1 220px; */
+        width: 220px;
+        max-width: 240px;
+    }
+    #sample_1_wrapper .user-toolbar .dataTables_filter label {
+        display: block;
+        width: 100%;
+        margin: 0;
+        position: relative;
+    }
+    #sample_1_wrapper .user-toolbar .dataTables_filter input {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 38px !important;
+        margin: 0 !important;
+        border: 1px solid #E1E2E9 !important;
+        box-sizing: border-box;
+        background-color: #fff !important;
+    }
+    #sample_1_wrapper .user-toolbar #sample_1_filter img {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        margin: 0 !important;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter {
+        display: flex !important;
+        /* flex: 0 1 340px; */
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        max-width: 420px;
+        padding: 0 !important;
+        z-index: 2;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .moduleSelect,
+    #sample_1_wrapper .user-toolbar .md-filter .col-md-4,
+    #sample_1_wrapper .user-toolbar .md-filter .col-sm-12 {
+        width: auto !important;
+        max-width: none !important;
+        flex: 0 1 auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-width: 0;
+        height: auto;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .col-md-4 {
+        flex: 0 0 auto !important;
+        width: auto !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    /* Same module dropdown as the Machine list: tags wrap inside the box, and the caret stays on the first row. */
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple {
+        position: relative;
+        min-height: 38px !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible;
+        border: 1px solid #E1E2E9 !important;
+        border-radius: 4px;
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        line-height: normal !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-selection--multiple:before {
+        top: 16px;
+        right: 10px;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        width: 100%;
+        margin: 0;
+        padding: 4px 44px 4px 8px !important;
+        line-height: normal !important;
+        overflow: visible;
+        white-space: normal;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        float: none !important;
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        height: 26px;
+        margin: 2px 4px 2px 0 !important;
+        padding: 0 6px !important;
+        line-height: 24px !important;
+        font-size: 13px !important;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__clear {
+        position: absolute !important;
+        right: 22px;
+        top: 8px;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 20px !important;
+        font-size: 16px !important;
+        font-weight: 400;
+        z-index: 2;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        position: static !important;
+        top: auto !important;
+        float: none;
+        margin: 0 4px 0 0 !important;
+        line-height: 1 !important;
+        font-family: inherit;
+        font-size: 14px !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline {
+        float: none !important;
+        flex: 1 1 90px;
+        width: auto;
+        min-width: 90px;
+        margin: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field {
+        margin: 0 !important;
+        width: 90px;
+        min-width: 90px;
+        height: 26px !important;
+        line-height: 26px !important;
+        font-size: 13px !important;
+        font-weight: 400;
+        padding: 0 !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-search--inline:only-child {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-search--inline:only-child .select2-search__field {
+        width: 100% !important;
+        min-width: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field::placeholder {
+        color: #6C7D91;
+        opacity: 1;
+    }
+    .machine-module-dropdown {
+        border: 1px solid #E1E2E9;
+        border-radius: 4px;
+    }
+    .machine-module-dropdown .select2-results__option {
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
+    }
+    #sample_1_wrapper .user-toolbar #btnFilterModule,
+    #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+    #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button {
+        height: 38px !important;
+        min-height: 38px;
+        margin: 0 !important;
+        padding: 0 14px !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        box-sizing: border-box;
+        line-height: 1;
+    }
+    #sample_1_wrapper .user-toolbar div.dt-buttons {
+        display: flex !important;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        width: auto;
+        margin-left: auto !important;
+    }
+    #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+    #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
+    #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
+    #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
+        width: auto !important;
+    }
+    #sample_1_wrapper .dataTables_scroll,
+    #sample_1_wrapper .dataTables_scrollHead,
+    #sample_1_wrapper .dataTables_scrollBody {
+        width: 100% !important;
+        max-width: 100%;
+    }
+    #sample_1_wrapper .dataTables_scrollBody {
+        overflow-x: auto !important;
+    }
+    @media (max-width: 1199px) {
+        #sample_1_wrapper,
+        #sample_1_wrapper .user-toolbar {
+            max-width: 100%;
+            min-width: 0;
         }
-        .dataTables_filter label {
-            width: 100%;
-            display: flex !important;
+        #sample_1_wrapper .user-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
             align-items: center;
+            gap: 10px;
+            overflow: visible;
         }
-        .dataTables_filter input {
-            width: 100% !important;
-            margin-left: 10px !important;
-        }
-
-        /* Stack the Excel button and Search bar */
-        .dt-buttons {
+        #sample_1_wrapper .user-toolbar .dataTables_filter {
+            grid-column: 1;
+            grid-row: 1;
             width: 100%;
-            justify-content: center;
-            display: block;
-            float: left !important;
+            max-width: none;
         }
-        
-        /* Ensure the table doesn't break the container */
-        .dataTables_wrapper {
-            overflow-x: auto;
+        #sample_1_wrapper .user-toolbar .md-filter {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center;
+            width: 100%;
+            max-width: none;
+            height: auto;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto !important;
+            max-width: none;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            margin-left: 0 !important;
+            gap: 10px;
+            overflow: visible;
+            white-space: normal !important;
+            height: auto !important;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
+        #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            max-width: 100%;
+            min-width: max-content;
+        }
+    }
+
+    /* Keep the user form below the fixed app header. The title and close stay put; the fields scroll. */
+    #userAddEditView.modal.show {
+        margin: 0 !important;
+        padding-top: 88px !important;
+        overflow: hidden !important;
+    }
+    #userAddEditView .modal-dialog {
+        max-width: 90% !important;
+        width: 90%;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 auto 12px !important;
+    }
+    #userAddEditView .modal-content {
+        margin: 0 !important;
+        max-height: calc(100vh - 108px);
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+    #userAddEditView .modal-header {
+        flex: 0 0 auto;
+    }
+    #userAddEditView .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: calc(100vh - 180px);
+        overflow-y: auto;
+    }
+    @media (max-width: 992px) {
+        #userAddEditView.modal.show {
+            padding-top: 68px !important;
+        }
+        #userAddEditView .modal-content {
+            max-height: calc(100vh - 88px);
+        }
+        #userAddEditView .modal-body {
+            max-height: calc(100vh - 160px);
+        }
+    }
+    
+    /* @media (max-width: 767px) {
+        /* Mobile layout fixes for toolbar spacing */
+        /* #sample_1_wrapper .user-toolbar {
+            display: block !important;
+            height: auto !important;
+        }
+        #sample_1_wrapper .user-toolbar > .dataTables_filter,
+        #sample_1_wrapper .user-toolbar > .md-filter,
+        #sample_1_wrapper .user-toolbar > div.dt-buttons {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 0 15px 0 !important;
+            padding: 0 !important;
+        } 
+        #sample_1_wrapper .user-toolbar .md-filter {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto !important;
+            max-width: none !important;
+            width: auto !important;
+            margin: 0 !important;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            gap: 8px !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            max-width: 100% !important;
+            min-width: max-content;
+            margin: 0 !important;
         }
 
-        .md-filter{
-            position: relative !important;
-            margin-left:0px !important;
-            margin-top:8px !important;
-        }
-
-        #sample_1_wrapper{
-            margin-top: 0px;
-        }
-        button.dt-button.buttons-excel{
-            margin-left: 0;
-            margin-bottom: 0.5rem !important;
-        }
-        div.dt-buttons{
-            float: left !important;
+        #sample_1_wrapper .dataTables_length,
+        #sample_1_wrapper .dataTables_info,
+        #sample_1_wrapper .dataTables_paginate {
+            float: none !important;
+            width: 100%;
             text-align: left !important;
+            margin-left: 0 !important;
         }
-        .dropdown-menu.dropdown-menu-right{
-            left: 100px !important;
+        .m-portlet .m-portlet__body {
+            padding: 12px !important;
         }
-        #sample_1_filter img, #sample_2_filter img{
-            margin-top:0px !important;
+        #map-usermodel .modal-dialog,
+        #mapSitearea .modal-dialog,
+        #maparea .modal-dialog,
+        #userAddEditView .modal-dialog {
+            margin: 8px auto !important;
+            max-width: calc(100% - 16px) !important;
+        }
+    } */
+
+    /* @shiv.shankar - 23/11/26 - added styles for mobile view */
+    @media (max-width: 767px) {
+        /* Mobile layout fixes for toolbar */
+        #sample_1_wrapper .user-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #sample_1_wrapper .user-toolbar .dataTables_filter {
+            width: 100%;
+            max-width: 100%;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            width: 100%;
+            max-width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto !important;
+            max-width: none;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons {
+            display: flex !important;
+            flex-wrap: wrap; /* Allows buttons to drop to next line if needed */
+            justify-content: flex-start;
+            width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
+        #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
+            flex: 1 1 auto;
+            width: auto !important;
+            margin: 0 !important;
+        }
+
+        /* Existing mobile styles */
+        #sample_1_wrapper .dataTables_length,
+        #sample_1_wrapper .dataTables_info,
+        #sample_1_wrapper .dataTables_paginate {
+            float: none !important;
+            width: 100%;
+            text-align: left !important;
+            margin-left: 0 !important;
+        }
+        .m-portlet .m-portlet__body {
+            padding: 12px !important;
+        }
+        #map-usermodel .modal-dialog,
+        #mapSitearea .modal-dialog,
+        #maparea .modal-dialog,
+        #userAddEditView .modal-dialog {
+            margin: 8px auto !important;
+            max-width: calc(100% - 16px) !important;
         }
     }
 </style>
@@ -429,8 +835,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     $(document).ready(function() {
         //ajaxTableLoad();
         $("#moduleSelect").select2({
-            placeholder: "Select Module", // Placeholder text
-            allowClear: true
+            placeholder: "Search module",
+            allowClear: true,
+            width: "100%"
+        });
+        $('#moduleSelect').on('select2:open', function() {
+            $('.select2-container--open .select2-dropdown').addClass('machine-module-dropdown');
         });
 
         $('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
@@ -449,6 +859,16 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         let isPasswordResetAvailable = `<?= $isPasswordResetAvailable ? true : false; ?>`;
         var isStatusAvailable = `<?= $isStatusAvailable ? true : false; ?>`;
         var isNotificationAvailable = `<?= $isNotificationAvailable ? true : false; ?>`;
+
+        function manCellDisplay(data, type) {
+            if (type !== 'display') {
+                return data;
+            }
+            if (data === null || data === undefined || String(data).trim() === '') {
+                return '-';
+            }
+            return data;
+        }
 
         $('#sample_1').DataTable().destroy();
         var table = $('#sample_1').DataTable({
@@ -501,6 +921,15 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
                     );
                 <?php endif; ?>
+                var $wrapper = $('#sample_1_wrapper');
+                if (!$wrapper.children('.user-toolbar').length) {
+                    var $toolbar = $('<div class="user-toolbar"></div>');
+                    $toolbar.append($wrapper.children('.dataTables_filter'));
+                    $toolbar.append($('.md-filter'));
+                    $toolbar.append($wrapper.children('div.dt-buttons'));
+                    $wrapper.prepend($toolbar);
+                }
+                this.api().columns.adjust();
             },
             "drawCallback": function(settings) {
                 // $(".user_status_change").bootstrapSwitch();
@@ -552,11 +981,11 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                             html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
                         }
                         if (showLogHistoryIcon) {
-                            //html_action +=  `<a target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-                            html_action += `<a class="dropdown-item" target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
+                            //html_action +=  `<a target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
+                            html_action += `<a class="dropdown-item" target="_blank" rel="noopener noreferrer" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
                         }
                         if (detail.user_qrcode && detail.user_qrcode_url) {
-                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                            //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
                             //target="_blank" href="${detail.user_qrcode_url}"
                             html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                         }
@@ -587,33 +1016,46 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 },
                 //End Action Column
                 {
-                    data: 'name'
+                    data: 'name',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'email'
+                    data: 'email',
+                    render: manCellDisplay
                 },
                 // @maulik@28102024 - ## seemore user module
                 {
                     data: 'user_modules_name',
                     render: function(data, type, row) {
+                        if (type !== 'display') {
+                            return data;
+                        }
+                        if (data === null || data === undefined || String(data).trim() === '') {
+                            return '-';
+                        }
                         return renderContent(data, 'user_modules_name');
                     }
                 },
                 // end
                 {
-                    data: 'user_role_name'
+                    data: 'user_role_name',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'user_type'
+                    data: 'user_type',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'department'
+                    data: 'department',
+                    render: manCellDisplay
                 },
                 {
-                    data: 'user_designation'
+                    data: 'user_designation',
+                    render: manCellDisplay
                 }, // @maulik@13122024 ## add designation field
                 {
-                    data: 'role_type'
+                    data: 'role_type',
+                    render: manCellDisplay
                 }, // @maulik@13122024 ## add role type field
                 { // @maulik@13122024 ## add doj field
                     // data: 'date_of_joining' 
@@ -621,13 +1063,16 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                     render: function(data, type, detail, meta) {
                         if (detail.date_of_joining != null) {
                             return moment(detail.date_of_joining).format('DD/MM/YYYY');
-                        } else {
+                        }
+                        if (type !== 'display') {
                             return '';
                         }
+                        return '-';
                     }
                 },
                 {
-                    data: 'employee_id'
+                    data: 'employee_id',
+                    render: manCellDisplay
                 },
                 {
                     data: '',
@@ -764,6 +1209,10 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 },
                 //End@kiran
             ]
+        });
+
+        $(window).on('resize.dtUsers', function () {
+            table.columns.adjust();
         });
 
         // Remove sensitive columns based on role
@@ -1294,34 +1743,31 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         $('#qrCodeModel').modal('toggle');
     });
 
-    // Use Select2's event to ensure the container exists
-    $('#moduleSelect').on('select2:select', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when selected:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-
-    });
-    $('#moduleSelect').on('select2:unselect', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when remove:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-        // Reset padding-left for search field
-        $(".select2-search__field").css("padding-left", 10 + "px");
+    // The module filter sits in the toolbar and grows with the selected tags. Extra top margin would push the user list down.
+    $('#moduleSelect').on('select2:select select2:unselect', function() {
+        $(".dataTables_scroll").css("margin-top", "0");
     });
 </script>
 
 <!-- @maulik@28102024 - ## seemore user module -->
 <script type="text/javascript">
+    function modulePreviewText(text, maxLength) {
+        var slice = text.substr(0, maxLength);
+        var lastComma = slice.lastIndexOf(',');
+        var lastSpace = slice.lastIndexOf(' ');
+        var lastBreak = lastComma > lastSpace ? lastComma : lastSpace;
+        if (lastBreak <= 0) {
+            return slice;
+        }
+        return slice.substr(0, lastBreak).replace(/[,\s]+$/, '');
+    }
+
     function renderContent(data, columnId) {
         var maxLength = 100;
         var content = data;
 
         if (data != null && data.length > maxLength) {
-            content = '<span class="truncated">' + data.substr(0, maxLength) + '</span>' +
+            content = '<span class="truncated">' + modulePreviewText(data, maxLength) + '...</span>' +
                 '<span class="complete" style="display:none;">' + data + '</span>' +
                 '<div style="margin-left:3px;"><a href="#" class="show-more">See More...</a></div>';
         }

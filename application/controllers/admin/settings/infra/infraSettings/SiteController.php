@@ -1,4 +1,7 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php 
+if (!defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 class SiteController extends CI_Controller {
 
@@ -42,6 +45,11 @@ class SiteController extends CI_Controller {
         $url = $baseUrl;
 
         $id= $this->input->post("site_id"); //update
+        $spaceOnlyMessage = $this->siteNameSpaceOnlyMessage($site_name);
+        if ($spaceOnlyMessage !== '') {
+            $this->session->set_flashdata('error', $spaceOnlyMessage);
+            redirect($url);die();
+        }
         if(!$site_name) {
             redirect($url);die();
         }
@@ -51,7 +59,7 @@ class SiteController extends CI_Controller {
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
         
         if($already !='') {
-            $this->session->set_flashdata('error', 'Name is already exits.');
+            $this->session->set_flashdata('error', 'Name is already exists.');
             redirect($url);die();
         }
 
@@ -187,6 +195,17 @@ class SiteController extends CI_Controller {
             )
         );
         redirect($url);
+    }
+
+    private function siteNameSpaceOnlyMessage($siteName)
+    {
+        if (!is_string($siteName) || $siteName === '') {
+            return '';
+        }
+        if (trim($siteName) === '') {
+            return 'Site name cannot contain only spaces.';
+        }
+        return '';
     }
 }
 

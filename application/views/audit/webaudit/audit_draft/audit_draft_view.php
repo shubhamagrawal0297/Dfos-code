@@ -5,7 +5,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 ?>
 <?php $this->load->view("layout/header");?>
 
-<link rel="stylesheet" type="text/css" href="https://seiyria.com/bootstrap-slider/css/bootstrap-slider.css">
+<?php $this->load->view('layout/cdn/bootstrap_slider_head'); ?>
 
 <style type="text/css">
 
@@ -526,8 +526,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('layout/cdn/bootstrap_slider_scripts'); ?>
 
-<script type="text/javascript" src="https://seiyria.com/bootstrap-slider/js/bootstrap-slider.js"></script>
 <?php
 	$cookieTaskassignViewDisplay = get_cookie("taskassign_view_display");
 	if($cookieTaskassignViewDisplay !=''){

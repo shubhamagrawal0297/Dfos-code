@@ -45,8 +45,6 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
 </style>
 <script type="text/javascript" src="<?=ASSET_RESOURCE;?>assets/externaljscss/datatable/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="<?=ASSET_RESOURCE;?>assets/externaljscss/moment.min.js"></script>
-<!-- <script type="text/javascript" src="https://cdn.datatables.net/plug-ins/1.13.4/filtering/row-based/range_dates.js"></script> -->
-
 <!-- End making Pagination and Proxy date Edit/Show :changes by vipin@14Apr2023 --> 
 
 <div class="m-content">
