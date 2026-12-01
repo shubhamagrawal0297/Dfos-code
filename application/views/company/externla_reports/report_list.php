@@ -1,6 +1,6 @@
 <?php
-$user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $company_id = $this->session->userdata('company_data')['company_id'];
+$canAssignBoldReportUsers = $this->UrlAccessModel->hasBoldReportAssignAccess();
 ?>
 <?php $this->load->view("layout/header");?>
 <style type="text/css">
@@ -189,7 +189,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a href="<?=site_url();?>admin/external/report/add?report_id=<?=$row->report_id;?>" title="Edit" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                                <?php if ((int) $user_role === 2 && (int) $row->module_id !== 0) : ?>
+                                                <?php if ($canAssignBoldReportUsers && (int) $row->module_id !== 0) : ?>
                                                     <a href="#" title="Assign Users" class="dropdown-item assign-xreport-users" data-report-id="<?= (int) $row->report_id; ?>" data-report-title="<?= htmlspecialchars((string) $row->report_title, ENT_QUOTES, 'UTF-8'); ?>"><i class="fa fa-user" aria-hidden="true"></i> Assign Users </a>
                                                 <?php endif; ?>
                                                 <a href="<?=site_url('admin/company/ExternalReportController/externalReportDelete');?>?id=<?=$row->report_id;?>&type=delete" title="Delete" class="dropdown-item delete-group dt-confirm-nav" data-confirm-badge="Delete" data-confirm-message="Are you sure want to delete?" data-confirm-button="Yes, Delete"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>

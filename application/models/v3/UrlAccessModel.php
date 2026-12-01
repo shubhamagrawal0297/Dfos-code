@@ -189,6 +189,28 @@ class UrlAccessModel extends CI_Model
             && (int) $specialAccess->can_access_task_transfer === 1;
     }
 
+    public function hasBoldReportAssignAccess()
+    {
+        if ((int) $this->user_role === self::ROLE_COMPANY_ADMIN) {
+            return true;
+        }
+        if ((int) $this->user_role !== self::ROLE_IT_ADMIN) {
+            return false;
+        }
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_bold_report_assign)
+            && (int) $specialAccess->can_access_bold_report_assign === 1;
+    }
+
+    public function canAccessBoldReportAssign()
+    {
+        $this->canAcessSettings([self::ROLE_COMPANY_ADMIN, self::ROLE_IT_ADMIN]);
+        if (!$this->hasBoldReportAssignAccess()) {
+            $this->redirectToDashboard();
+        }
+    }
+
     //@mitesh@26112024#brokenaccesscontrol
     public function canAcessSetupInfra($allowed_roles = array(2, 5, 7))
     {
