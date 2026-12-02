@@ -209,8 +209,9 @@
             let apiUrl = apiUrlInput.val().trim();
             
             if (!apiUrl) {
-                Swal.fire({
-                    icon: 'warning',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'API',
                     title: 'API URL Required',
                     text: 'Please enter an API URL first',
                     timer: 2000,
@@ -222,12 +223,14 @@
             
             // Validate URL format
             if (!isValidUrl(apiUrl)) {
-                Swal.fire({
-                    icon: 'error',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'API',
                     title: 'Invalid URL',
                     text: 'Please enter a valid URL (e.g., https://api.example.com/data)',
                     timer: 2500,
-                    showConfirmButton: false
+                    showConfirmButton: false,
+                    confirmColor: '#ef4444'
                 });
                 return;
             }
@@ -267,8 +270,9 @@
                     // Extract and populate parameters
                     extractParameters(response);
                     
-                    Swal.fire({
-                        icon: 'success',
+                    showSfStatusPopup({
+                        tone: 'success',
+                        badge: 'API',
                         title: 'Success',
                         text: 'API data fetched successfully',
                         timer: 1500,
@@ -300,12 +304,14 @@
                     
                     apiPreview.html('<div class="alert alert-danger">' + errorMessage + '</div>');
                     
-                    Swal.fire({
-                        icon: 'error',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'API',
                         title: 'API Error',
                         text: errorMessage,
                         timer: 3000,
-                        showConfirmButton: false
+                        showConfirmButton: false,
+                        confirmColor: '#ef4444'
                     });
                 }
             });
@@ -328,8 +334,9 @@
             parametersSelect.empty().append('<option value="">Select Additional Parameters</option>');
             
             if (!data) {
-                Swal.fire({
-                    icon: 'warning',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'API',
                     title: 'No Data',
                     text: 'API returned empty response',
                     timer: 2000,
@@ -345,8 +352,9 @@
             } else if (typeof data === 'object' && data !== null) {
                 sampleItem = data;
             } else {
-                Swal.fire({
-                    icon: 'warning',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'API',
                     title: 'Invalid Format',
                     text: 'API response should be JSON object or array',
                     timer: 2000,
@@ -359,8 +367,9 @@
             const keys = Object.keys(sampleItem);
             
             if (keys.length === 0) {
-                Swal.fire({
-                    icon: 'warning',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'API',
                     title: 'No Parameters',
                     text: 'API response has no parameters',
                     timer: 2000,
@@ -399,12 +408,14 @@
             
             parametersSelect.trigger('change.select2');
             
-            Swal.fire({
-                icon: 'info',
+            showSfStatusPopup({
+                tone: 'success',
+                badge: 'API',
                 title: 'Parameters Found',
                 text: 'Found ' + keys.length + ' parameters in API response',
                 timer: 1500,
-                showConfirmButton: false
+                showConfirmButton: false,
+                confirmColor: '#1E6BAD'
             });
         }
         

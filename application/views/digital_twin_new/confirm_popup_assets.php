@@ -87,12 +87,14 @@
         font-weight: 700;
         color: #1f2937;
         line-height: 1.3;
+        text-align: center;
     }
     .sf-status-popup__text {
         margin: 0;
         font-size: 14px;
         line-height: 1.6;
         color: #64748b;
+        text-align: center;
     }
     /* @Nilesh@16102026##-Keep the fixed header in place when the popup hides the page scrollbar */
     body.swal2-shown .m-header {
