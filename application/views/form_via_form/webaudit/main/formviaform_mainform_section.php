@@ -104,6 +104,41 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 	.repeat_section_btn .section_na_check {
 		background: #4b5563;
 	}
+
+	a.audit-flow-back-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		float: left;
+		margin: 0 12px 0 0;
+		padding: 5px 12px;
+		min-height: 32px;
+		border-radius: 6px;
+		border: 1px solid #5570F1;
+		background: transparent;
+		color: #5570F1;
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 1.2;
+		text-decoration: none;
+		text-transform: none;
+		box-shadow: none;
+		cursor: pointer;
+	}
+
+	a.audit-flow-back-btn:hover,
+	a.audit-flow-back-btn:focus {
+		background: rgba(85, 112, 241, 0.06);
+		border-color: #5570F1;
+		color: #4461E8;
+		text-decoration: none;
+	}
+
+	.audit-flow-back-btn .activity-detail-back-btn__chev {
+		font-size: 15px;
+		line-height: 1;
+		font-weight: 400;
+	}
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -133,7 +168,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 				//End
 				?>
-				<a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary show_loader" style="background: #efefef; float: left; margin-top:-6px">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
+				<a href="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8'); ?>" class="audit-flow-back-btn show_loader"><span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>Back</a>&nbsp; &nbsp;&nbsp; &nbsp;
 				<strong style="text-align: center;font-size: 15px;">Section List</strong>
 			</div>
 			<?php

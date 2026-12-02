@@ -6,10 +6,15 @@ class GrafanaClientController extends CI_Controller {
     {
         parent::__construct();
         $session = $this->session->userdata("is_user_logged_in");
-        $role = is_array($session) ? (int) ($session['USER_ROLE'] ?? 0) : 0;
-        if ($role !== 1) {
-            redirect('login', 'refresh');
+        $session = is_array($session) ? $session : array();
+        $role = (int) ($session['USER_ROLE'] ?? 0);
+        if (!isset($session['USER_ID'])) {
+            redirect('login');
             exit;
+        }
+        //@Nilesh@27112026## - A refresh redirect to login is an empty HTTP 200. Send a signed-in non-super-admin to the dashboard.
+        if ($role !== 1) {
+            $this->UrlAccessModel->allowAccessForSuperAdmin(array(1));
         }
     }
 

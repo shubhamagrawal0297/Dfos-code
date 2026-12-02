@@ -120,15 +120,78 @@ class UserPersonaController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $group_id = $this->input->get('group_id');
-        $group_list = $this->Sitefunction->fetchData("user_persona_groups", array("company_id"=>$this->company_id,"deleted_at" => NULL), 'id,name,deleted_at');
+        $group_list = $this->companyPersonaGroups();
         $data['group_list'] = $group_list;
-        $data['group_id'] = $group_id ?? $group_list[0]->id;
-        // echo '<pre>';print_r($data);exit;
+        $data['invalid_group'] = false;
+        $data['group_error'] = '';
+        //@Nilesh@27112026## - A missing group still opens the first company group. An unknown id must not.
+        if ($group_id === null || $group_id === '') {
+            $data['group_id'] = isset($group_list[0]) ? $group_list[0]->id : '';
+        } elseif ($this->isCompanyGroupId($group_id, $group_list)) {
+            $data['group_id'] = $group_id;
+        } else {
+            $data['group_id'] = '';
+            $data['invalid_group'] = true;
+            $data['group_error'] = 'The selected group is not valid.';
+        }
         $this->load->view("user_persona/manage-controls", $data);
+    }
+
+    //@Nilesh@27112026## - Groups this company can open on Manage Controls
+    private function companyPersonaGroups()
+    {
+        $group_list = $this->Sitefunction->fetchData("user_persona_groups", array("company_id"=>$this->company_id,"deleted_at" => NULL), 'id,name,deleted_at');
+        return is_array($group_list) ? $group_list : array();
+    }
+
+    //@Nilesh@27112026## - True only for a numeric id that belongs to this company
+    private function isCompanyGroupId($groupId, $groupList)
+    {
+        if (!is_scalar($groupId) || !is_array($groupList)) {
+            return false;
+        }
+        $groupId = trim((string) $groupId);
+        if ($groupId === '' || ctype_digit($groupId) !== true) {
+            return false;
+        }
+        foreach ($groupList as $group) {
+            if (isset($group->id) && (string) $group->id === $groupId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //@Nilesh@27112026## - A save must name at least one group, and every group must belong to this company
+    private function formUsesOnlyCompanyGroups($formData, $groupList)
+    {
+        if (!is_array($formData) || $formData === array()) {
+            return false;
+        }
+        foreach ($formData as $groups) {
+            if (!is_array($groups) || $groups === array()) {
+                return false;
+            }
+            foreach (array_keys($groups) as $groupId) {
+                if (!$this->isCompanyGroupId($groupId, $groupList)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public function getUserGroupData($userGroupId)
     {
+        //@Nilesh@27112026## - Do not build a save form for a group this company does not have
+        if (!$this->isCompanyGroupId($userGroupId, $this->companyPersonaGroups())) {
+            $data['invalid_group'] = true;
+            $data['group_error'] = 'The selected group is not valid.';
+            $data['group_id'] = '';
+            $data['screen_data'] = array();
+            $this->load->view('user_persona/view_access_controls', $data);
+            return;
+        }
         // Fetch screen data
         $screen_data = $this->Sitefunction->fetchData("user_persona_screens", [], "id,name");
 
@@ -169,6 +232,12 @@ class UserPersonaController extends CI_Controller
         $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $formData = $this->input->post('data');
         $lastGroupId = null;
+        //@Nilesh@27112026## - Stop a save that targets a group this company does not have
+        if (!$this->formUsesOnlyCompanyGroups($formData, $this->companyPersonaGroups())) {
+            $this->session->set_flashdata('error', 'The selected group is not valid.');
+            redirect('admin/user-persona/manage-controls');
+            return;
+        }
 
         // Loop through the form data
         foreach ($formData as $screenId => $groups) {

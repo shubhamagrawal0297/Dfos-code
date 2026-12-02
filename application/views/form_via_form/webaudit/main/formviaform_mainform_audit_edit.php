@@ -1101,8 +1101,8 @@ if (!function_exists('editAuditSelectOptionMeta')) {
                     <!-- <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control" step="any" required onkeyup="return checkNCworkflow(<?= $audit_data->fvf_main_field_id; ?>)"> -->
                     
                     <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added, id added, is_remark_outrange added  -->
-                    <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control"
-                        step="any" required
+                    <input type="text" inputmode="decimal" autocomplete="off" name="answer" value="<?= htmlspecialchars((string) $audit_data->answer, ENT_QUOTES, 'UTF-8'); ?>" class="form-control"
+                        required
                         id="numberidv_<?= $audit_data->fvf_main_field_id; ?>"
                         is_outrange_nc_enabled="<?= $audit_data->is_outrange_nc_enabled ?>"
                         is_remark_outrange="<?= $audit_data->is_remark_outrange ?>"
@@ -2236,6 +2236,13 @@ if (!function_exists('editAuditSelectOptionMeta')) {
     $("#submitQuestionForm").submit(function(event) {
         console.log("IN");
         let fieldType = $("input[name=fvf_main_field_type]").val();
+        if (fieldType == "Number") {
+            var $numberAnswer = $(this).find('input[name="answer"][inputmode="decimal"]');
+            var trimmedNumber = trimTrailingNumberZeros($numberAnswer.val());
+            if (trimmedNumber !== $numberAnswer.val()) {
+                $numberAnswer.val(trimmedNumber);
+            }
+        }
 
         if (fieldType == "Attachment") {
             let maxAttachment = $(".maxAttachment").val();
@@ -2783,7 +2790,35 @@ if (!function_exists('editAuditSelectOptionMeta')) {
             return;
         }
 
+        // Same notice as the Attachment answer type. Image block and 10 MB check stay above this.
+        if (!isEditAttachmentExtensionAllowed(file.name)) {
+            notifyEditRejectedAttachmentExtension(id, file.name);
+            input.value = '';
+            return;
+        }
+
         uploadEnableAttachmentAnswer(input, file, id);
+    }
+
+    function editAttachmentAllowedExtensions() {
+        return ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt', 'mp4'];
+    }
+
+    function isEditAttachmentExtensionAllowed(fileName) {
+        var extension = String(fileName || '').split('.').pop().toLowerCase();
+        return editAttachmentAllowedExtensions().indexOf(extension) !== -1;
+    }
+
+    function notifyEditRejectedAttachmentExtension(id, fileName) {
+        var allowed = editAttachmentAllowedExtensions().join(', ');
+        var safeName = String(fileName || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        $('#error_msg' + id).html('<strong>Note : </strong>Invalid file type: ' + safeName + '. Allowed formats: ' + allowed);
+        if (typeof swal !== 'undefined') {
+            swal.fire('❌ Invalid file type: ' + safeName + '\n\nAllowed formats: ' + allowed);
+        }
     }
 
     function isEnableAttachmentImageBlocked(input, file) {
@@ -2807,12 +2842,27 @@ if (!function_exists('editAuditSelectOptionMeta')) {
             processData: false,
             contentType: false,
             success: function(res) {
-                var data = JSON.parse(res);
-                console.log('data=>', data)
-                $("#csrf_token_id").val(data.csrf_token);
-                //  #M01@maulik@01072024 - hide error msg after valid file upload
-                $('#error_msg' + id).html('');
-                $(thisa).closest('div').find("#audit_temp_file_id" + id).val(data.audit_temp_image);
+                var data = null;
+                try {
+                    data = (typeof res === 'string') ? JSON.parse(res) : res;
+                } catch (e) {
+                    data = null;
+                }
+                if (data && data.csrf_token) {
+                    $("#csrf_token_id").val(data.csrf_token);
+                }
+                if (data && data.audit_temp_image) {
+                    //  #M01@maulik@01072024 - hide error msg after valid file upload
+                    $('#error_msg' + id).html('');
+                    $(thisa).closest('div').find("#audit_temp_file_id" + id).val(data.audit_temp_image);
+                    return;
+                }
+                $(thisa).val('');
+                $('#error_msg' + id).html('<strong>Note : </strong>There is some issue with uploaded file. Please check and try again.');
+            },
+            error: function() {
+                $(thisa).val('');
+                $('#error_msg' + id).html('<strong>Note : </strong>There is some issue with uploaded file. Please check and try again.');
             }
         });
     }
@@ -4313,9 +4363,49 @@ if ($audit_data->is_nc_marked){
         $('#fvf_main_field_option_value').val(selected_radiovalue);
     }
 
+    function keepEnteredNumberText(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (value === '' || value === '-' || value === '.' || value === '-.' || value === '+') {
+            return value;
+        }
+        if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) {
+            return value;
+        }
+        var negative = value.charAt(0) === '-';
+        var body = negative ? value.slice(1) : value;
+        body = body.replace(/[^\d.]/g, '');
+        var dotIndex = body.indexOf('.');
+        if (dotIndex !== -1) {
+            body = body.slice(0, dotIndex + 1) + body.slice(dotIndex + 1).replace(/\./g, '');
+        }
+        return (negative ? '-' : '') + body;
+    }
+
+    function trimTrailingNumberZeros(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (!/^[+-]?\d+\.\d+$/.test(value)) {
+            return value;
+        }
+        return value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
+
+    $(document).on('blur', 'input[name="answer"][inputmode="decimal"]', function () {
+        var trimmedNumber = trimTrailingNumberZeros($(this).val());
+        if (trimmedNumber !== $(this).val()) {
+            $(this).val(trimmedNumber);
+        }
+    });
+
     function changeNumberAns(thiselement, json_object) {
         var question_id = json_object.question_id;
-        var current_val = $(thiselement).val();
+        var current_val = keepEnteredNumberText($(thiselement).val());
+        if (current_val !== $(thiselement).val()) {
+            $(thiselement).val(current_val);
+        }
+        if (thiselement && thiselement.setCustomValidity) {
+            var enteredNumberComplete = current_val === '' || /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(current_val);
+            thiselement.setCustomValidity(enteredNumberComplete ? '' : 'Enter a valid number.');
+        }
         
         // @mitesh@25042025#is_outrange_nc_enabled
         var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
