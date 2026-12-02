@@ -3575,9 +3575,14 @@ class UserController extends CI_Controller
             'role_type' => isset($role_type) ? $role_type : null,
             //@Nilesh@15102026## - Store the DD/MM/YYYY joining date as Y-m-d
             'date_of_joining' => $this->joiningDateForSave($date_of_joining),
-            'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null,
             'employee_salary' => $employee_salary ?? null
         );
+
+        // The user form no longer posts these flags. Write them only when this request includes the field, so an edit does not clear them.
+        $postedFields = $this->input->post();
+        if (is_array($postedFields) && array_key_exists('special_access', $postedFields)) {
+            $insert_array['special_access'] = !empty($specialAccess) ? json_encode($specialAccess) : null;
+        }
 
         //@kiran@24072026#mobileOtpLogin - Persist country code when provided (default +91 on form)
         if ($country_code !== '') {
@@ -3678,6 +3683,84 @@ class UserController extends CI_Controller
         return true;
     }
     /*end*/
+
+    // Saves the same special_access JSON the user edit form used to save, for an IT Admin in this company.
+    public function updateSpecialAccess()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin();
+        header('Content-Type: application/json');
+
+        $userId = (int) $this->input->post('user_id');
+        if ($this->findItAdminForSpecialAccess($userId) === null) {
+            echo json_encode(array('success' => false, 'error' => 'Special access is available only for an IT Admin user.'));
+            return;
+        }
+
+        $existingUser = $this->getUserDetails($userId);
+        $encoded = $this->encodePostedSpecialAccess();
+        $this->Sitefunction->updateData('users', 'user_id', $userId, array(
+            'special_access' => $encoded,
+            'updated_at' => CURRENT_DATETIME,
+        ));
+        $this->addUserLog('user', 'update', $userId, $existingUser);
+
+        echo json_encode(array(
+            'success' => true,
+            'message' => 'Special access updated successfully.',
+            'special_access' => $encoded,
+        ));
+    }
+
+    private function findItAdminForSpecialAccess($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return null;
+        }
+
+        $user = $this->db
+            ->select('user_id, user_role, company_id')
+            ->from('users')
+            ->where('user_id', $userId)
+            ->where('company_id', $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        if (!$user || (int) $user->user_role !== 7) {
+            return null;
+        }
+
+        return $user;
+    }
+
+    private function encodePostedSpecialAccess()
+    {
+        $allowed = array(
+            'can_access_data_api',
+            'can_access_external_bot_api',
+            'can_access_data_model_api',
+            'can_access_manage_supervisor_jobs',
+            'can_access_bulk_assignment',
+            'can_access_task_transfer',
+            'can_access_bold_report_assign',
+        );
+        $posted = $this->input->post('special_access');
+        $specialAccess = array();
+        if (is_array($posted)) {
+            foreach ($allowed as $key) {
+                if (isset($posted[$key]) && (string) $posted[$key] === '1') {
+                    $specialAccess[$key] = '1';
+                }
+            }
+        }
+        if (count($specialAccess) === 0) {
+            return null;
+        }
+
+        return json_encode($specialAccess);
+    }
 
     //@mitesh@01042025#UserLog
     public function addUserLog($callFrom,$type, $user_id, $existingUser = null,$additionalData=null)

@@ -310,6 +310,73 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     </div>
 </div>
 
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/digital-twin-special-access.css?<?= time(); ?>">
+<div class="modal fade" id="dtSpecialAccessModal" tabindex="-1" role="dialog" aria-hidden="true" data-save-url="<?= htmlspecialchars(site_url('admin/user/UserController/updateSpecialAccess'), ENT_QUOTES, 'UTF-8'); ?>">
+    <div class="modal-dialog dt-sa-dialog" role="document">
+        <div class="modal-content dt-sa-shell">
+            <div class="dt-sa-hero">
+                <div>
+                    <p class="dt-sa-kicker">IT Admin</p>
+                    <h5 class="dt-sa-title">Special Access</h5>
+                    <div class="dt-sa-person">
+                        <span class="dt-sa-avatar" id="dtSpecialAccessAvatar">I</span>
+                        <span>
+                            <span class="dt-sa-user" id="dtSpecialAccessUser">IT Admin</span>
+                            <span class="dt-sa-email" id="dtSpecialAccessEmail"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="dt-sa-meter" id="dtSpecialAccessMeter">
+                    <strong id="dtSpecialAccessMeterValue">0</strong>
+                </div>
+                <button type="button" class="dt-sa-close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form class="dt-sa-form" id="dtSpecialAccessForm" method="post" action="<?= htmlspecialchars(site_url('admin/user/UserController/updateSpecialAccess'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
+                <input type="hidden" name="user_id" id="dtSpecialAccessUserId" value="">
+                <div class="dt-sa-toolbar">
+                    <div>
+                        <p class="dt-sa-count" id="dtSpecialAccessCount">0 of 7 enabled</p>
+                        <p class="dt-sa-note">Turn a tool on to grant it. Turning all of them off clears special access.</p>
+                    </div>
+                    <button type="button" class="dt-sa-text-btn" id="dtSpecialAccessToggleAll">Enable all</button>
+                </div>
+                <div class="dt-sa-grid">
+                    <?php
+                    $dtSpecialAccessOptions = array(
+                        array('key' => 'can_access_data_api', 'label' => 'Can Access Data API Builder', 'hint' => 'Build and open data APIs', 'tone' => 'api'),
+                        array('key' => 'can_access_external_bot_api', 'label' => 'Can Access BOT API Builder', 'hint' => 'Build and open bot APIs', 'tone' => 'bot'),
+                        array('key' => 'can_access_data_model_api', 'label' => 'Can Access Data Model', 'hint' => 'Open the data model', 'tone' => 'model'),
+                        array('key' => 'can_access_manage_supervisor_jobs', 'label' => 'Can Access Manage Supervisor Jobs', 'hint' => 'Manage supervisor jobs', 'tone' => 'jobs'),
+                        array('key' => 'can_access_bulk_assignment', 'label' => 'Can Access Bulk Assignment', 'hint' => 'Assign work in bulk', 'tone' => 'bulk'),
+                        array('key' => 'can_access_task_transfer', 'label' => 'Can Access Task Transfer', 'hint' => 'Transfer tasks between users', 'tone' => 'transfer'),
+                        array('key' => 'can_access_bold_report_assign', 'label' => 'Can Access Bold Report Assign Users', 'hint' => 'Assign users on Bold Reports', 'tone' => 'report'),
+                    );
+                    foreach ($dtSpecialAccessOptions as $dtSpecialAccessOption) :
+                        $dtSpecialAccessKey = htmlspecialchars($dtSpecialAccessOption['key'], ENT_QUOTES, 'UTF-8');
+                        $dtSpecialAccessTone = htmlspecialchars($dtSpecialAccessOption['tone'], ENT_QUOTES, 'UTF-8');
+                    ?>
+                    <label class="dt-sa-card">
+                        <input type="checkbox" name="special_access[<?= $dtSpecialAccessKey; ?>]" value="1" data-sa-key="<?= $dtSpecialAccessKey; ?>">
+                        <span class="dt-sa-card__icon dt-sa-card__icon--<?= $dtSpecialAccessTone; ?>"></span>
+                        <span class="dt-sa-card__copy">
+                            <span class="dt-sa-card__name"><?= htmlspecialchars($dtSpecialAccessOption['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span class="dt-sa-card__hint"><?= htmlspecialchars($dtSpecialAccessOption['hint'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        </span>
+                        <span class="dt-sa-switch" aria-hidden="true"></span>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="dt-sa-foot">
+                    <button type="button" class="dt-sa-cancel" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="dt-sa-save" id="dtSpecialAccessSave">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- end  -->
 
 <?php $this->load->view("layout/footer"); ?>
@@ -975,6 +1042,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         if (isEditIconAvailable) {
                             //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
                             html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                            if (parseInt(detail.user_role, 10) === 7) {
+                                var specialAccessUserId = parseInt(detail.user_id, 10);
+                                if (specialAccessUserId > 0) {
+                                    html_action += `<a class="dropdown-item dt-special-access" data-user-id="${specialAccessUserId}" href="#"><img src="<?= site_url(); ?>assets/image_used/finger-scan.svg" alt="Special Access"> Special Access </a>`;
+                                }
+                            }
                         }
                         if (isMappingAvailable) {
                             //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
@@ -1795,4 +1868,5 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         }
     });
 </script>
+<script src="<?= site_url(); ?>assets/js/digital-twin-special-access.js?<?= time(); ?>"></script>
 <!-- end -->
