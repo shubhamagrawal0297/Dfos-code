@@ -311,7 +311,7 @@
     }
 
     //@Nilesh@19102026##-Success alerts use the same popup shell with a green check
-    function showDtResultSwal(badge, title, message) {
+    function showDtResultSwal(badge, title, message, timer) {
         var safeBadge = $('<div>').text(badge).html();
         var safeTitle = $('<div>').text(title).html();
         var safeMessage = $('<div>').text(message).html();
@@ -331,6 +331,7 @@
             allowOutsideClick: false,
             focusConfirm: false,
             heightAuto: false,
+            timer: timer || undefined,
             customClass: {
                 popup: 'sf-status-swal sf-status-swal-confirm sf-status-swal-result'
             }

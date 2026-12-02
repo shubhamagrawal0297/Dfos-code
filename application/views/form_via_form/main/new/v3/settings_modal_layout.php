@@ -393,8 +393,8 @@
                     badge: 'Option',
                     title: 'Deleted!',
                     text: 'Option has been removed.',
-                    confirmText: 'OK',
-                    timer: 1500
+                    timer: 1500,
+                    showConfirmButton: false
                 });
             }
         });
