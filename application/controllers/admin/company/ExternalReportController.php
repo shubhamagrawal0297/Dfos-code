@@ -201,4 +201,216 @@ class ExternalReportController extends CI_Controller
         $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_external_reports","report_id",$id);
         $this->load->view("company/externla_reports/report_view",$this->data);
     }
+
+    public function externalReportAssignData()
+    {
+        $this->UrlAccessModel->canAccessBoldReportAssign();
+        $report = $this->assignableExternalReport($this->input->get('report_id'));
+        if ($report === null) {
+            $this->assignJson(['status' => 'error', 'message' => 'Report not found.'], 404);
+            return;
+        }
+        $moduleUsers = $this->moduleUsersForReport((int) $report->module_id);
+        $access = $this->xreportAccess()->readAccess(
+            $report->report_url,
+            $this->assignActorEmail(),
+            $this->moduleUserEmails($moduleUsers),
+            $this->assignCandidateEmails($moduleUsers)
+        );
+        if (!$access['ok']) {
+            $this->assignJson(['status' => 'error', 'message' => $access['message']], 502);
+            return;
+        }
+        $this->assignJson([
+            'status' => 'success',
+            'message' => (string) ($access['message'] ?? ''),
+            'report_title' => (string) $report->report_title,
+            'module_name' => $this->linkedModuleName((int) $report->module_id),
+            'users' => $this->assignUserRows($moduleUsers, $access['users']),
+        ], 200);
+    }
+
+    public function externalReportAssignSave()
+    {
+        $this->UrlAccessModel->canAccessBoldReportAssign();
+        $report = $this->assignableExternalReport($this->input->post('report_id'));
+        if ($report === null) {
+            $this->assignJson(['status' => 'error', 'message' => 'Report not found.'], 404);
+            return;
+        }
+        $moduleUsers = $this->moduleUsersForReport((int) $report->module_id);
+        $result = $this->xreportAccess()->syncAccess(
+            $report->report_url,
+            $this->assignActorEmail(),
+            $this->selectedModulePeople($moduleUsers, $this->input->post('user_ids')),
+            $this->assignCandidateEmails($moduleUsers)
+        );
+        $this->assignJson([
+            'status' => $result['ok'] ? 'success' : 'error',
+            'message' => $result['message'],
+            'warnings' => $result['warnings'] ?? [],
+        ], $result['ok'] ? 200 : 502);
+    }
+
+    private function xreportAccess()
+    {
+        $this->load->library('Xreport_client');
+        return $this->xreport_client;
+    }
+
+    private function assignableExternalReport($reportId)
+    {
+        $reportId = (int) $reportId;
+        if ($reportId <= 0) {
+            return null;
+        }
+        $rows = $this->Sitefunction->fetchData('tbl_external_reports', [
+            'report_id' => $reportId,
+            'company_id' => $this->company_id,
+        ]);
+        if (empty($rows[0]) || (int) $rows[0]->module_id === 0) {
+            return null;
+        }
+        return $rows[0];
+    }
+
+    private function linkedModuleName($moduleId)
+    {
+        if ($moduleId <= 0) {
+            return '';
+        }
+        $module = $this->Sitefunction->getIdWiseData('modules', 'module_id', $moduleId);
+        return $module ? (string) $module->module_name : '';
+    }
+
+    private function moduleUsersForReport($moduleId)
+    {
+        $moduleId = (string) (int) $moduleId;
+        $this->db->select('user_id, firstname, lastname, email');
+        $this->db->from('users');
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('user_status', 0);
+        $this->db->where('email !=', '');
+        $this->db->where('FIND_IN_SET(' . $this->db->escape($moduleId) . ', user_modules) >', 0, false);
+        $this->db->order_by('firstname', 'ASC');
+        $this->db->order_by('lastname', 'ASC');
+        return $this->db->get()->result();
+    }
+
+    private function moduleUserEmails(array $moduleUsers)
+    {
+        $emails = [];
+        foreach ($moduleUsers as $user) {
+            $emails[] = (string) $user->email;
+        }
+        return $emails;
+    }
+
+    private function assignCandidateEmails(array $moduleUsers)
+    {
+        return $this->uniqueAssignEmails(array_merge(
+            $this->companyAdminEmails(),
+            $this->moduleUserEmails($moduleUsers)
+        ));
+    }
+
+    private function companyAdminEmails()
+    {
+        $this->db->select('email');
+        $this->db->from('users');
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('user_status', 0);
+        $this->db->where('email !=', '');
+        $this->db->where_in('user_role', [2, 7]);
+        $this->db->order_by('user_id', 'ASC');
+        $this->db->limit(20);
+        $emails = [];
+        foreach ($this->db->get()->result() as $row) {
+            $emails[] = (string) $row->email;
+        }
+        return $emails;
+    }
+
+    private function uniqueAssignEmails(array $emails)
+    {
+        $seen = [];
+        $unique = [];
+        foreach ($emails as $email) {
+            $key = strtolower(trim((string) $email));
+            if ($key === '' || isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $unique[] = $email;
+        }
+        return $unique;
+    }
+
+    private function assignUserRows(array $moduleUsers, array $accessByEmail)
+    {
+        $rows = [];
+        foreach ($moduleUsers as $user) {
+            $emailKey = strtolower(trim((string) $user->email));
+            $access = $accessByEmail[$emailKey] ?? ['can_open' => false, 'in_xreport' => false, 'wider_access' => false];
+            $name = trim($user->firstname . ' ' . $user->lastname);
+            $rows[] = [
+                'user_id' => (int) $user->user_id,
+                'name' => $name !== '' ? $name : (string) $user->email,
+                'email' => (string) $user->email,
+                'checked' => !empty($access['can_open']),
+                'in_xreport' => !empty($access['in_xreport']),
+                'wider_access' => !empty($access['wider_access']),
+            ];
+        }
+        return $rows;
+    }
+
+    private function selectedModulePeople(array $moduleUsers, $postedIds)
+    {
+        $selected = $this->selectedUserIdMap($postedIds);
+        $people = [];
+        foreach ($moduleUsers as $user) {
+            $name = trim($user->firstname . ' ' . $user->lastname);
+            $people[] = [
+                'email' => (string) $user->email,
+                'firstname' => (string) $user->firstname,
+                'lastname' => (string) $user->lastname,
+                'name' => $name !== '' ? $name : (string) $user->email,
+                'selected' => isset($selected[(int) $user->user_id]),
+            ];
+        }
+        return $people;
+    }
+
+    private function selectedUserIdMap($postedIds)
+    {
+        $raw = trim((string) $postedIds);
+        if ($raw === '') {
+            return [];
+        }
+        $map = [];
+        foreach (explode(',', $raw) as $id) {
+            $id = (int) $id;
+            if ($id > 0) {
+                $map[$id] = true;
+            }
+        }
+        return $map;
+    }
+
+    private function assignActorEmail()
+    {
+        $session = $this->session->userdata('is_user_logged_in');
+        return is_array($session) ? (string) ($session['USER_EMAIL'] ?? '') : '';
+    }
+
+    private function assignJson(array $payload, $statusCode)
+    {
+        $this->output
+            ->set_status_header((int) $statusCode)
+            ->set_content_type('application/json')
+            ->set_output(json_encode($payload));
+    }
 }
