@@ -293,6 +293,10 @@ class MicroservicesApiController extends REST_Controller
 
         //@mitesh@30112026#PqcsGenerateNameAlreadyFlagged - flag already 1: success so confirmation can continue
         if ($requestedMainFormId > 0 && $this->mainFormGenerateNameFlagIsSet($requestedMainFormId)) {
+            //@mitesh@02122026#PqcsCopyFormName - confirmation only: drop a trailing -Copy before success
+            if ($strictComplete) {
+                $this->renameMainFormWhenNameEndsWithCopy($requestedMainFormId, $moduleId);
+            }
             $this->response(array(
                 'status' => 'Success',
                 'message' => 'Form Name Appended Sucessfully',
@@ -346,6 +350,10 @@ class MicroservicesApiController extends REST_Controller
                         //@gunjan@18122024 - Remove special characters from $formName
                         //@mitesh@17092026#FormNameAppendKeepAllChars - allow all special chars; only collapse 2+ spaces to one
                         $formName = preg_replace('/ {2,}/', ' ', $formName);
+                        //@mitesh@02122026#PqcsCopyFormName - confirmation only: store a generated name without a trailing -Copy
+                        if ($strictComplete) {
+                            $formName = $this->availableMainFormNameWithoutCopy($moduleId, $formName, (int) $info->linked_main_form);
+                        }
 
                         //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                         // Fetch data to check if form name already exists
@@ -375,6 +383,9 @@ class MicroservicesApiController extends REST_Controller
 
                         } else if ($strictComplete && $this->assignNameFlagWhenNameAlreadyOnForm($moduleId, $formName, $info->linked_main_form)) {
                             //@mitesh@30112026#PqcsConfirmNameTransaction - same form already has this name; set the flag only
+                            $nameApplied = true;
+                        } else if ($strictComplete && $this->renameMainFormWhenNameEndsWithCopy((int) $info->linked_main_form, $moduleId)) {
+                            //@mitesh@02122026#PqcsCopyFormName - confirmation only: copied name already exists, so use the next _1/_2 name
                             $nameApplied = true;
                         } else {
                             $repeatName++;
@@ -1416,6 +1427,23 @@ class MicroservicesApiController extends REST_Controller
             return false;
         }
         return strtoupper((string) $query->row()->Null) === 'YES';
+    }
+
+    //@mitesh@02122026#PqcsCopyFormName
+    private function availableMainFormNameWithoutCopy($moduleId, $formName, $formId)
+    {
+        $this->load->model('PqcsCopyFormNameModel');
+        return $this->PqcsCopyFormNameModel->availableMainFormNameWithoutCopy($moduleId, $formName, $formId);
+    }
+
+    /**
+     * @return bool True when this form's name ended with -Copy and was saved without it.
+     */
+    //@mitesh@02122026#PqcsCopyFormName
+    private function renameMainFormWhenNameEndsWithCopy($mainFormId, $moduleId)
+    {
+        $this->load->model('PqcsCopyFormNameModel');
+        return $this->PqcsCopyFormNameModel->renameIfNameEndsWithCopy($mainFormId, $moduleId) !== '';
     }
 
     /**
