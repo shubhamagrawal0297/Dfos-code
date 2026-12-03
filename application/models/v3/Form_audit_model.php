@@ -1365,6 +1365,8 @@ class Form_audit_model extends CI_Model
                 // User-entered Number answers stay exactly as stored.
                 if ($this->isUserEnteredNumberAnswer($value)) {
                     $value->answer = $this->trimTrailingDecimalZeros($value->answer);
+                } elseif ($this->isFormulaNumberAnswer($value) && is_numeric($value->answer)) {
+                    $value->answer = $this->cleanFormulaDecimal($value->answer);
                 } elseif (is_numeric($value->answer)) { //@mitesh@16072025 - To show number as decimal if 10.00 then 10, if 10.223 then 10.22
                     $floatVal = (float)$value->answer;
                     $intVal = (int)$floatVal;
@@ -1829,6 +1831,25 @@ class Form_audit_model extends CI_Model
             return $answer;
         }
         return rtrim($trimmed, '.');
+    }
+
+    private function cleanFormulaDecimal($answer)
+    {
+        $answer = trim((string) $answer);
+        if (!is_numeric($answer)) {
+            return $answer;
+        }
+        $text = number_format(round((float) $answer, 12), 12, '.', '');
+        return $this->trimTrailingDecimalZeros($text);
+    }
+
+    private function isFormulaNumberAnswer($value)
+    {
+        if (!isset($value->fvf_main_field_type) || $value->fvf_main_field_type !== 'Number') {
+            return false;
+        }
+        $formula = isset($value->esg_answer_formula) ? trim((string) $value->esg_answer_formula) : '';
+        return $formula !== '';
     }
 
     private function isUserEnteredNumberAnswer($value)
