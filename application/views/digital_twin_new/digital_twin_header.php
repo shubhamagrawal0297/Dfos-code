@@ -30,18 +30,21 @@
         border-radius: 4px;
     }
     .dt-twin-nav .btn-div{
-        width: 90% !important;
-        min-width: 0;
+        flex: 1 0 auto;
+        width: auto !important;
+        min-width: max-content;
         margin: 0 !important;
     }
     .dt-twin-nav .btn-twin-header{
-        display: grid !important;
-        grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-        gap: 7px;
+        display: flex !important;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        overflow: visible;
+        overflow-x: auto;
+        overflow-y: hidden;
     }
     .dt-twin-nav .btn-twins {
         display: inline-flex !important;
@@ -69,18 +72,6 @@
     @media (max-width: 767px) {
         .dt-twin-nav {
             padding: 12px !important;
-        }
-        .dt-twin-nav .btn-twin-header {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .dt-twin-nav .btn-twins {
-            white-space: normal;
-            font-size: 13px;
-        }
-    }
-    @media (max-width: 340px) {
-        .dt-twin-nav .btn-twin-header {
-            grid-template-columns: 1fr;
         }
     }
 </style>
