@@ -31,10 +31,8 @@
     gap: 20px;
     padding: 22px 24px 20px;
     color: #fff;
-    background:
-        radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.18), transparent 32%),
-        radial-gradient(circle at 90% 0%, rgba(126, 224, 195, 0.35), transparent 28%),
-        linear-gradient(135deg, #10243f 0%, #1e6bad 62%, #3c92cf 100%);
+    background-color: #1E4DB7;
+    background-image: none;
 }
 
 #dtSpecialAccessModal .dt-sa-kicker {
