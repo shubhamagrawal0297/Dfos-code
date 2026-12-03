@@ -390,11 +390,14 @@ $enable_sub_section = !empty($enable_sub_section);
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: nowrap;
         background: #F8FAFC;
         border: 1px solid #E1E2E9;
         border-radius: 8px;
-        padding: 10px 16px;
+        padding: 0 16px;
+        height: 48px;
         min-height: 48px;
+        box-sizing: border-box;
     }
     .sf-section-title-wrap {
         display: flex;
@@ -422,13 +425,22 @@ $enable_sub_section = !empty($enable_sub_section);
         flex-shrink: 0;
     }
     .sf-section-dropdown {
-        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        margin: 0;
     }
     .sf-dots-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 32px !important;
+        margin: 0 !important;
         background: transparent !important;
         border: none !important;
         padding: 4px 6px !important;
         box-shadow: none !important;
+        float: none !important;
     }
     .sf-dots-btn img {
         width: 16px;
@@ -436,10 +448,24 @@ $enable_sub_section = !empty($enable_sub_section);
     }
 
     /* Image action controls */
-    .sf-section-image-actions {
+    .sf-section-image-actions,
+    .sf-section-upload-actions {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
         gap: 8px;
+        box-sizing: border-box;
+    }
+    .sf-section-card .previewBtn,
+    .sf-section-card .delete-section-image,
+    .sf-section-card .uploadImageButton {
+        position: static !important;
+        float: none !important;
+        top: auto !important;
+        right: auto !important;
+        left: auto !important;
+        margin: 0 !important;
+        align-self: center !important;
     }
     .previewBtn {
         position: static !important;
@@ -536,34 +562,38 @@ $enable_sub_section = !empty($enable_sub_section);
 
     /* TABLET & DESKTOP (>= 768px): Section card inline layout */
     @media (min-width: 768px) {
-        .sf-section-card.has-image {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 8px !important;
-        }
-        .sf-section-card.has-image .sf-section-card-head {
-            width: 100% !important;
-        }
-        .sf-section-card.has-image .sf-section-image-actions .previewBtn {
-            min-width: 140px !important;
-        }
-
+        .sf-section-card.has-image,
         .sf-section-card.no-image {
             display: flex !important;
             flex-direction: row !important;
+            flex-wrap: nowrap !important;
             align-items: center !important;
             gap: 12px !important;
+            width: 100% !important;
         }
+        .sf-section-card.has-image .sf-section-card-head,
         .sf-section-card.no-image .sf-section-card-head {
             flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
         }
+        .sf-section-card.has-image .sf-section-image-actions,
         .sf-section-card.no-image .sf-section-upload-actions {
-            flex: 0 0 auto !important;
+            flex: 0 0 210px !important;
+            width: 210px !important;
+            height: 48px !important;
+        }
+        .sf-section-card.has-image .sf-section-image-actions .previewBtn {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
+        .sf-section-card.has-image .sf-section-image-actions .delete-section-image {
+            flex: 0 0 38px !important;
         }
         .sf-section-card.no-image .sf-section-upload-actions .uploadImageButton {
-            min-width: 150px !important;
-            width: auto !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }
     }
 </style>
@@ -1452,6 +1482,7 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
                 formData.append('section_id', sectionId);
                 formData.append('form_id', formId);
 
+                $('#loading_ajax').show();
                 $.ajax({
                     url: "<?= site_url(); ?>admin/formviaform/main/section/upload-section-image",
                     type: "POST",
@@ -1459,6 +1490,7 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
                     processData: false,
                     contentType: false,
                     success: function (response) {
+                        $('#loading_ajax').hide();
                         try {
                             var data = JSON.parse(response);
                             showSectionImageResult(data, 'Invalid response from server.');
@@ -1467,7 +1499,11 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
                         }
                     },
                     error: function () {
+                        $('#loading_ajax').hide();
                         showSectionImageResult(null, 'An error occurred while uploading the image.');
+                    },
+                    complete: function () {
+                        $('#loading_ajax').hide();
                     }
                 });
             }
