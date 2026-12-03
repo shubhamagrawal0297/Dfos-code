@@ -29,6 +29,13 @@
         /* box-shadow: 1px 1px 5px 1px grey !important; */
         border-radius: 4px;
     }
+    .dt-twin-nav {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
     .dt-twin-nav .btn-div{
         flex: 1 0 auto;
         width: auto !important;
@@ -37,14 +44,24 @@
     }
     .dt-twin-nav .btn-twin-header{
         display: flex !important;
+        flex: 1 1 auto;
         flex-wrap: nowrap;
         align-items: center;
         gap: 10px;
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
         overflow-x: auto;
         overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .dt-twin-nav .btn-twin-header::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
     }
     .dt-twin-nav .btn-twins {
         display: inline-flex !important;
@@ -147,3 +164,4 @@
         <?php endif; ?>
     </div>
 </div>
+<script src="<?= site_url(); ?>assets/js/digital-twin-header-scroll.js"></script>

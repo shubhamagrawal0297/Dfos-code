@@ -372,6 +372,9 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         width: 14px;
         height: 14px;
     }
+    .m-portlet__body > .md-filter {
+        display: none !important;
+    }
     #sample_1_wrapper .user-toolbar .md-filter {
         display: flex !important;
         /* flex: 0 1 340px; */
@@ -800,6 +803,23 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     }
 
     //@Nilesh@19102026##-Badge label for the auth-flag success popup
+    function placeUserToolbar() {
+        var $wrapper = $('#sample_1_wrapper');
+        if (!$wrapper.length || $wrapper.children('.user-toolbar').length) {
+            return;
+        }
+        var $filter = $wrapper.children('.dataTables_filter');
+        var $buttons = $wrapper.children('div.dt-buttons');
+        if (!$filter.length && !$buttons.length) {
+            return;
+        }
+        var $toolbar = $('<div class="user-toolbar"></div>');
+        $toolbar.append($filter);
+        $toolbar.append($('.md-filter'));
+        $toolbar.append($buttons);
+        $wrapper.prepend($toolbar);
+    }
+
     function dtAuthResultBadge(errorTitle) {
         var title = String(errorTitle || '');
         if (title.indexOf('MFA') !== -1) {
@@ -921,14 +941,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
                     );
                 <?php endif; ?>
-                var $wrapper = $('#sample_1_wrapper');
-                if (!$wrapper.children('.user-toolbar').length) {
-                    var $toolbar = $('<div class="user-toolbar"></div>');
-                    $toolbar.append($wrapper.children('.dataTables_filter'));
-                    $toolbar.append($('.md-filter'));
-                    $toolbar.append($wrapper.children('div.dt-buttons'));
-                    $wrapper.prepend($toolbar);
-                }
+                placeUserToolbar();
                 this.api().columns.adjust();
             },
             "drawCallback": function(settings) {
@@ -1210,6 +1223,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 //End@kiran
             ]
         });
+
+        placeUserToolbar();
 
         $(window).on('resize.dtUsers', function () {
             table.columns.adjust();

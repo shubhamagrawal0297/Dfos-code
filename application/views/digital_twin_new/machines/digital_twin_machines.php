@@ -121,8 +121,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         display: flex;
         flex-wrap: nowrap;
         align-items: center;
+        justify-content: flex-start;
         gap: 12px;
         width: 100%;
+        min-width: 0;
         margin: 0 0 12px;
     }
     #sample_1_wrapper .machine-toolbar .dataTables_filter,
@@ -135,12 +137,28 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         text-align: left;
         box-sizing: border-box;
     }
+    #sample_1_wrapper .machine-toolbar .md-filter {
+        display: flex !important;
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        max-width: none !important;
+        margin-left: 0 !important;
+        gap: 12px;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .moduleSelect {
+        flex: 0 0 220px;
+        width: 220px !important;
+        min-width: 220px;
+        max-width: 220px;
+    }
     #sample_1_wrapper .machine-toolbar .dataTables_filter {
-        flex: 0 1 260px;
-        width: 260px;
-        min-width: 160px;
-        max-width: 100%;
+        flex: 0 0 220px;
+        width: 220px;
+        min-width: 220px;
+        max-width: 220px;
         position: relative;
+        overflow: hidden;
     }
     #sample_1_wrapper .machine-toolbar .dataTables_filter label {
         display: block;
@@ -154,15 +172,18 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         flex-wrap: nowrap;
         align-items: center;
         justify-content: flex-end;
-        gap: 8px;
+        gap: 12px;
+        max-width: 100%;
         margin-left: auto !important;
     }
     #sample_1_wrapper .machine-toolbar div.dt-buttons .btn,
     #sample_1_wrapper .machine-toolbar div.dt-buttons .dt-button,
     #sample_1_wrapper .machine-toolbar #btnFilterModule {
+        flex: 0 0 auto !important;
         height: 38px !important;
         min-height: 38px;
         width: auto !important;
+        min-width: max-content;
         margin: 0 !important;
         padding: 0 14px !important;
         display: inline-flex !important;
@@ -185,6 +206,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         z-index: 2;
         box-sizing: border-box;
         gap: 8px;
+    }
+    /* Stay out of the first row until the toolbar move. Inline display:flex would otherwise paint it on the left during reload. */
+    .m-portlet__body > .md-filter {
+        display: none !important;
     }
     .md-filter .moduleSelect {
         flex: 1 1 auto;
@@ -330,9 +355,21 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     }
     #sample_1_wrapper .machine-toolbar .dataTables_filter input {
         width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         height: 38px !important;
         margin: 0 !important;
         box-sizing: border-box;
+    }
+    @media (max-width: 1080px) {
+        #sample_1_wrapper .machine-toolbar {
+            flex-wrap: wrap;
+        }
+        #sample_1_wrapper .machine-toolbar div.dt-buttons {
+            flex: 1 1 100%;
+            justify-content: flex-start;
+            margin-left: 0 !important;
+        }
     }
     @media (max-width: 767px) {
         #sample_1_wrapper .machine-toolbar {
@@ -352,6 +389,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         #sample_1_wrapper .machine-toolbar .md-filter {
             flex-direction: column;
             align-items: stretch;
+        }
+        #sample_1_wrapper .machine-toolbar .dataTables_filter,
+        #sample_1_wrapper .machine-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto;
+            width: 100% !important;
+            min-width: 0;
+            max-width: 100%;
         }
         #sample_1_wrapper .machine-toolbar .md-filter .col-md-4,
         #sample_1_wrapper .machine-toolbar #btnFilterModule,
@@ -608,6 +652,26 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 <!-- #end -->
 <script type="text/javascript">
     var user_role = '<?= $user_role; ?>';
+
+    function placeMachineToolbar() {
+        var $wrapper = $('#sample_1_wrapper');
+        if (!$wrapper.length || $wrapper.children('.machine-toolbar').length) {
+            return;
+        }
+        var $filter = $wrapper.children('.dataTables_filter');
+        var $buttons = $wrapper.children('div.dt-buttons');
+        if (!$filter.length && !$buttons.length) {
+            return;
+        }
+        var $toolbar = $('<div class="machine-toolbar"></div>');
+        $toolbar.append($filter);
+        $toolbar.append($('.md-filter'));
+        $toolbar.append($buttons);
+        $wrapper.prepend($toolbar);
+        if (!$('#sample_1').parent().hasClass('machine-table-scroll')) {
+            $('#sample_1').wrap('<div class="machine-table-scroll"></div>');
+        }
+    }
     $("#moduleSelect").select2({
         placeholder: "Search module",
         allowClear: true,
@@ -697,16 +761,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         );
                     <?php } ?>
                 <?php endif; ?>
-                // @shiv-shankar - UI change moving the module filter onto the search and button row
-                var $wrapper = $('#sample_1_wrapper');
-                var $toolbar = $('<div class="machine-toolbar"></div>');
-                $toolbar.append($wrapper.children('.dataTables_filter'));
-                $toolbar.append($('.md-filter'));
-                $toolbar.append($wrapper.children('div.dt-buttons'));
-                $wrapper.prepend($toolbar);
-                if (!$('#sample_1').parent().hasClass('machine-table-scroll')) {
-                    $('#sample_1').wrap('<div class="machine-table-scroll"></div>');
-                }
+                placeMachineToolbar();
             },
             "drawCallback": function( settings ) {
                 page_limit = settings.oAjaxData.length;
@@ -987,6 +1042,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 },
             ]
         });
+
+        placeMachineToolbar();
 
         //@Nilesh@12112025 - module filter apply button.
         $(document).on('click', '#btnFilterModule', function() {
