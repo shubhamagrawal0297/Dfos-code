@@ -1065,9 +1065,9 @@ $(document).ready(function() {
                 $saveBtn.html(originalText).prop('disabled', false);
                 
                 if (response.success) {
-                    // Show success message
-                    Swal.fire({
-                        icon: 'success',
+                    showSfStatusPopup({
+                        tone: 'success',
+                        badge: 'Settings',
                         title: 'Success!',
                         text: response.message || 'Settings saved successfully.',
                         timer: 2000,
@@ -1081,11 +1081,13 @@ $(document).ready(function() {
                     
                 } else {
                     // Show error message
-                    Swal.fire({
-                        icon: 'error',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Settings',
                         title: 'Error!',
                         text: response.message || 'Failed to save settings.',
-                        confirmButtonText: 'OK'
+                        confirmText: 'OK',
+                        confirmColor: '#ef4444'
                     });
                 }
             },
@@ -1094,11 +1096,13 @@ $(document).ready(function() {
                 $saveBtn.html(originalText).prop('disabled', false);
                 
                 // Show error message
-                Swal.fire({
-                    icon: 'error',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'Settings',
                     title: 'Error!',
                     text: 'An error occurred while saving settings. Please try again.',
-                    confirmButtonText: 'OK'
+                    confirmText: 'OK',
+                    confirmColor: '#ef4444'
                 });
                 
                 console.error('AJAX Error:', error);

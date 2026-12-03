@@ -493,12 +493,8 @@
             jQuery('.module-add-form').on('submit', function(e) {
                 var imageSrc = jQuery('#imgPreview').attr('src');
                 if (!imageSrc) {
-                    Swal.fire({
-                        title: 'Error!',
-                        text: 'Module image is required.',
-                        icon: 'error',
-                    });
                     e.preventDefault();
+                    showDtNoticeSwal('Add Module', 'Error!', 'Module image is required.');
                 }
             });
         });

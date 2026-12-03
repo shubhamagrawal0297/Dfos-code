@@ -97,6 +97,9 @@ $enable_sub_section = !empty($enable_sub_section);
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
+    .swal2-container {
+        z-index: 20000;
+    }
     .section_btns {
         text-align: left;
         font-size: 16px;
@@ -387,11 +390,14 @@ $enable_sub_section = !empty($enable_sub_section);
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: nowrap;
         background: #F8FAFC;
         border: 1px solid #E1E2E9;
         border-radius: 8px;
-        padding: 10px 16px;
+        padding: 0 16px;
+        height: 48px;
         min-height: 48px;
+        box-sizing: border-box;
     }
     .sf-section-title-wrap {
         display: flex;
@@ -419,13 +425,22 @@ $enable_sub_section = !empty($enable_sub_section);
         flex-shrink: 0;
     }
     .sf-section-dropdown {
-        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        margin: 0;
     }
     .sf-dots-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 32px !important;
+        margin: 0 !important;
         background: transparent !important;
         border: none !important;
         padding: 4px 6px !important;
         box-shadow: none !important;
+        float: none !important;
     }
     .sf-dots-btn img {
         width: 16px;
@@ -433,10 +448,24 @@ $enable_sub_section = !empty($enable_sub_section);
     }
 
     /* Image action controls */
-    .sf-section-image-actions {
+    .sf-section-image-actions,
+    .sf-section-upload-actions {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
         gap: 8px;
+        box-sizing: border-box;
+    }
+    .sf-section-card .previewBtn,
+    .sf-section-card .delete-section-image,
+    .sf-section-card .uploadImageButton {
+        position: static !important;
+        float: none !important;
+        top: auto !important;
+        right: auto !important;
+        left: auto !important;
+        margin: 0 !important;
+        align-self: center !important;
     }
     .previewBtn {
         position: static !important;
@@ -533,34 +562,38 @@ $enable_sub_section = !empty($enable_sub_section);
 
     /* TABLET & DESKTOP (>= 768px): Section card inline layout */
     @media (min-width: 768px) {
-        .sf-section-card.has-image {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 8px !important;
-        }
-        .sf-section-card.has-image .sf-section-card-head {
-            width: 100% !important;
-        }
-        .sf-section-card.has-image .sf-section-image-actions .previewBtn {
-            min-width: 140px !important;
-        }
-
+        .sf-section-card.has-image,
         .sf-section-card.no-image {
             display: flex !important;
             flex-direction: row !important;
+            flex-wrap: nowrap !important;
             align-items: center !important;
             gap: 12px !important;
+            width: 100% !important;
         }
+        .sf-section-card.has-image .sf-section-card-head,
         .sf-section-card.no-image .sf-section-card-head {
             flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
         }
+        .sf-section-card.has-image .sf-section-image-actions,
         .sf-section-card.no-image .sf-section-upload-actions {
-            flex: 0 0 auto !important;
+            flex: 0 0 210px !important;
+            width: 210px !important;
+            height: 48px !important;
+        }
+        .sf-section-card.has-image .sf-section-image-actions .previewBtn {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
+        .sf-section-card.has-image .sf-section-image-actions .delete-section-image {
+            flex: 0 0 38px !important;
         }
         .sf-section-card.no-image .sf-section-upload-actions .uploadImageButton {
-            min-width: 150px !important;
-            width: auto !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }
     }
 </style>
@@ -905,7 +938,7 @@ $enable_sub_section = !empty($enable_sub_section);
                                     <a title="Clone" class="dropdown-item cloneButton" href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Clone"> Clone </a>
                                     <?php endif; ?>
                                     <?php if ($isSectionDeleteAvailable && $allowQuestionCreation) : ?>
-                                    <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                    <a title="Delete" class="dropdown-item js-section-delete" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -1308,25 +1341,121 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
 <!-- end -->
 <!-- #CloneSection - @maulik@15072024 - section clone -->
 <script type="text/javascript">
-    // $(document).ready(function() {
-    //     $('#cloneButton').on('click', function(e) {
-    //         e.preventDefault(); // Prevent the default action
+    function escapeSfStatusText(value) {
+        return $('<div>').text(value == null ? '' : String(value)).html();
+    }
 
-    //         $('#loading_ajax').show();
-    //         // $("#loading_ajax").css("display", "block");
-    //         // $("#loading_ajax").html("<span style='position: fixed;margin-top: 26%;margin-left: 36%;width: 100%;height: 100%;top: 0;bottom: 0;color: white;'>Please wait for a few minutes. We are cloning your checksheet. <br/>Please do not perform any other activity until the cloning process is complete.</span>");
-    //         window.location.href = $(this).attr('href');
-    //     });
-    // });
+    function showSfStatusPopup(options) {
+        var tone = options.tone || 'warning';
+        var isSuccess = tone === 'success';
+        var iconClass = isSuccess ? 'is-enable' : 'is-disable';
+        var icon = isSuccess ? '&#10003;' : '&#9888;';
+        var confirmColor = options.confirmColor;
+        if (!confirmColor) {
+            if (isSuccess) {
+                confirmColor = '#10b981';
+            } else if (tone === 'delete') {
+                confirmColor = '#ef4444';
+            } else if (tone === 'confirm') {
+                confirmColor = '#1E6BAD';
+            } else {
+                confirmColor = '#f59e0b';
+            }
+        }
+        var popupHtml = '<div class="sf-status-popup">'
+            + '<div class="sf-status-popup__icon ' + iconClass + '">' + icon + '</div>'
+            + '<span class="sf-status-popup__badge ' + iconClass + '">' + escapeSfStatusText(options.badge) + '</span>'
+            + '<h3 class="sf-status-popup__title">' + escapeSfStatusText(options.title) + '</h3>'
+            + '<p class="sf-status-popup__text">' + escapeSfStatusText(options.text) + '</p>'
+            + '</div>';
+        var popupClass = 'sf-status-swal sf-status-swal-confirm';
+        if (isSuccess) {
+            popupClass += ' sf-status-swal-result';
+        }
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: options.showCancel === true,
+            confirmButtonText: options.confirmText || 'OK',
+            cancelButtonText: options.cancelText || 'Cancel',
+            confirmButtonColor: confirmColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            allowEscapeKey: options.allowEscapeKey === true,
+            focusConfirm: false,
+            customClass: { popup: popupClass }
+        });
+    }
+
+    function sfStatusAccepted(result) {
+        return !!(result && (result.isConfirmed || result.value));
+    }
+
+    function showSectionImageResult(data, fallbackMessage) {
+        if (data && data.success) {
+            showSfStatusPopup({
+                tone: 'success',
+                badge: 'Section Image',
+                title: 'Success',
+                text: data.message,
+                confirmText: 'OK'
+            }).then(function (result) {
+                if (sfStatusAccepted(result)) {
+                    window.location.reload();
+                }
+            });
+            return;
+        }
+        showSfStatusPopup({
+            tone: 'warning',
+            badge: 'Section Image',
+            title: 'Error',
+            text: (data && data.message) ? data.message : fallbackMessage,
+            confirmText: 'OK',
+            confirmColor: '#ef4444'
+        });
+    }
 
     $(document).ready(function() {
         var cloneUrl = '';
 
-        // $('.cloneButton').on('click', function(e) {
         $(document).on('click', '.cloneButton', function(e) {
             e.preventDefault();
             cloneUrl = $(this).attr('href');
-            $('#cloneConfirmationModal').modal('show'); // Show the confirmation modal
+            showSfStatusPopup({
+                tone: 'confirm',
+                badge: 'Clone',
+                title: 'Are you sure?',
+                text: 'Are you sure you want to clone this section?',
+                showCancel: true,
+                confirmText: 'Yes, Clone It',
+                cancelText: 'No',
+                confirmColor: '#1E6BAD'
+            }).then(function (result) {
+                if (!sfStatusAccepted(result)) {
+                    return;
+                }
+                $('#loading_ajax').show();
+                window.location.href = cloneUrl;
+            });
+        });
+
+        $(document).on('click', '.js-section-delete', function(e) {
+            e.preventDefault();
+            var deleteUrl = $(this).attr('href');
+            showSfStatusPopup({
+                tone: 'delete',
+                badge: 'Delete',
+                title: 'Are you sure?',
+                text: 'Are you sure want to delete?',
+                showCancel: true,
+                confirmText: 'OK',
+                cancelText: 'Cancel',
+                confirmColor: '#ef4444'
+            }).then(function (result) {
+                if (sfStatusAccepted(result)) {
+                    window.location.href = deleteUrl;
+                }
+            });
         });
 
         $('#confirmClone').on('click', function() {
@@ -1353,6 +1482,7 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
                 formData.append('section_id', sectionId);
                 formData.append('form_id', formId);
 
+                $('#loading_ajax').show();
                 $.ajax({
                     url: "<?= site_url(); ?>admin/formviaform/main/section/upload-section-image",
                     type: "POST",
@@ -1360,32 +1490,20 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
                     processData: false,
                     contentType: false,
                     success: function (response) {
+                        $('#loading_ajax').hide();
                         try {
                             var data = JSON.parse(response);
-                            if (data.success) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Success',
-                                    text: data.message,
-                                    allowOutsideClick: false,
-                                    allowEscapeKey: false
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        window.location.reload();
-                                    }
-                                });
-
-                                // Optionally update UI or image preview here
-                            } else {
-                                swal.fire(data.message)
-                            }
+                            showSectionImageResult(data, 'Invalid response from server.');
                         } catch (e) {
-                            swal.fire('Invalid response from server.');
+                            showSectionImageResult(null, 'Invalid response from server.');
                         }
                     },
-                    error: function (xhr, status, error) {
-                        console.error(error);
-                        swal.fire('An error occurred while uploading the image.');
+                    error: function () {
+                        $('#loading_ajax').hide();
+                        showSectionImageResult(null, 'An error occurred while uploading the image.');
+                    },
+                    complete: function () {
+                        $('#loading_ajax').hide();
                     }
                 });
             }
@@ -1395,15 +1513,17 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
         $('.delete-section-image').on('click', function (e) {
             e.preventDefault();
 
-            Swal.fire({
+            showSfStatusPopup({
+                tone: 'delete',
+                badge: 'Section Image',
                 title: 'Are you sure?',
-                text: "You want to remove this section image!",
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#aaa',
-                confirmButtonText: 'Yes, remove it!'
+                text: 'You want to remove this section image!',
+                showCancel: true,
+                confirmText: 'Yes, remove it!',
+                cancelText: 'Cancel',
+                confirmColor: '#ef4444'
             }).then((result) => {
-                if (result.isConfirmed) {
+                if (sfStatusAccepted(result)) {
                     
                     var sectionId = $(this).data('section-id');
                     var formId = $(this).data('form-id');
@@ -1421,29 +1541,13 @@ $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNe
                         success: function (response) {
                             try {
                                 var data = JSON.parse(response);
-                                if (data.success) {
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Success',
-                                        text: data.message,
-                                        allowOutsideClick: false,
-                                        allowEscapeKey: false
-                                    }).then((result) => {
-                                        if (result.isConfirmed) {
-                                            window.location.reload();
-                                        }
-                                    });
-
-                                } else {
-                                    swal.fire(data.message)
-                                }
+                                showSectionImageResult(data, 'Invalid response from server.');
                             } catch (e) {
-                                swal.fire('Invalid response from server.');
+                                showSectionImageResult(null, 'Invalid response from server.');
                             }
                         },
-                        error: function (xhr, status, error) {
-                            console.error(error);
-                            swal.fire('An error occurred while uploading the image.');
+                        error: function () {
+                            showSectionImageResult(null, 'An error occurred while uploading the image.');
                         }
                     });
                 }

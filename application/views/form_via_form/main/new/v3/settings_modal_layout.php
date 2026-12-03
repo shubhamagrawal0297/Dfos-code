@@ -139,6 +139,83 @@
 </script>
 
 <script>
+    function escapeSfStatusText(value) {
+        return $('<div>').text(value == null ? '' : String(value)).html();
+    }
+
+    function showSfStatusPopup(options) {
+        var tone = options.tone || 'warning';
+        var isSuccess = tone === 'success';
+        var iconClass = isSuccess ? 'is-enable' : 'is-disable';
+        var icon = isSuccess ? '&#10003;' : '&#9888;';
+        var confirmColor = options.confirmColor;
+        var iconStyle = isSuccess
+            ? 'background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);color:#047857;'
+            : 'background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);color:#b45309;';
+        var badgeStyle = isSuccess
+            ? 'background:#ecfdf5;color:#047857;'
+            : 'background:#fffbeb;color:#b45309;';
+        if (!confirmColor) {
+            if (isSuccess) {
+                confirmColor = '#10b981';
+            } else if (tone === 'delete') {
+                confirmColor = '#ef4444';
+            } else {
+                confirmColor = '#f59e0b';
+            }
+        }
+        var popupHtml = '<div class="sf-status-popup" style="text-align:center;">'
+            + '<div class="sf-status-popup__icon ' + iconClass + '" style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;' + iconStyle + '">' + icon + '</div>'
+            + '<span class="sf-status-popup__badge ' + iconClass + '" style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:12px;' + badgeStyle + '">' + escapeSfStatusText(options.badge) + '</span>'
+            + '<h3 class="sf-status-popup__title" style="margin:0 0 8px;font-size:20px;font-weight:700;color:#1f2937;line-height:1.3;text-align:center;">' + escapeSfStatusText(options.title) + '</h3>'
+            + '<p class="sf-status-popup__text" style="margin:0;font-size:14px;line-height:1.6;color:#64748b;text-align:center;">' + escapeSfStatusText(options.text) + '</p>'
+            + '</div>';
+        var popupClass = 'sf-status-swal sf-status-swal-confirm';
+        if (isSuccess) {
+            popupClass += ' sf-status-swal-result';
+        }
+        return Swal.fire({
+            html: popupHtml,
+            showCancelButton: options.showCancel === true,
+            showConfirmButton: options.showConfirmButton !== false,
+            confirmButtonText: options.confirmText || 'OK',
+            cancelButtonText: options.cancelText || 'Cancel',
+            confirmButtonColor: confirmColor,
+            cancelButtonColor: '#94a3b8',
+            allowOutsideClick: false,
+            focusConfirm: false,
+            timer: options.timer || undefined,
+            customClass: { popup: popupClass },
+            onOpen: function (popup) {
+                var defaultIcons = popup.querySelectorAll('.swal2-icon');
+                var iconIndex;
+                var confirmBtn = popup.querySelector('.swal2-confirm');
+                var cancelBtn = popup.querySelector('.swal2-cancel');
+                for (iconIndex = 0; iconIndex < defaultIcons.length; iconIndex++) {
+                    defaultIcons[iconIndex].style.display = 'none';
+                }
+                popup.style.borderRadius = '16px';
+                popup.style.padding = '28px 28px 22px';
+                if (confirmBtn) {
+                    confirmBtn.style.backgroundColor = confirmColor;
+                    confirmBtn.style.borderRadius = '999px';
+                    confirmBtn.style.minWidth = '110px';
+                    confirmBtn.style.fontWeight = '600';
+                    confirmBtn.style.boxShadow = 'none';
+                }
+                if (cancelBtn) {
+                    cancelBtn.style.backgroundColor = '#94a3b8';
+                    cancelBtn.style.borderRadius = '999px';
+                    cancelBtn.style.fontWeight = '600';
+                }
+            }
+        });
+    }
+
+    function sfStatusAccepted(result) {
+        return !!(result && (result.isConfirmed || result.value));
+    }
+
     // Form submission handler
     function saveQuestionOptions(fieldId) {
         var formId = 'optionSettingsForm_' + fieldId;
@@ -146,12 +223,13 @@
         var answer_type = `<?= htmlspecialchars($answer_type ?? '', ENT_QUOTES, 'UTF-8'); ?>`;
         
         if (!$form.length) {
-            console.error('Form not found: ' + formId);
-            Swal.fire({
-                icon: 'error',
+            showSfStatusPopup({
+                tone: 'warning',
+                badge: 'Settings',
                 title: 'Error!',
                 text: 'Form not found. Please refresh the page.',
-                confirmButtonText: 'OK'
+                confirmText: 'OK',
+                confirmColor: '#ef4444'
             });
             return;
         }
@@ -185,10 +263,12 @@
                 $saveBtn.html(originalText).prop('disabled', false);
                 
                 if (response && response.success) {
-                    Swal.fire({
-                        icon: 'success',
+                    showSfStatusPopup({
+                        tone: 'success',
+                        badge: 'Settings',
                         title: 'Success!',
-                        text: response.message || 'Settings saved successfully.',
+                        text: (response && response.message) ? response.message : 'Settings saved successfully.',
+                        confirmText: 'OK',
                         timer: 2000,
                         showConfirmButton: false
                     });
@@ -204,11 +284,13 @@
                     }, 1500);
                     
                 } else {
-                    Swal.fire({
-                        icon: 'error',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Settings',
                         title: 'Error!',
-                        text: (response && response.message) || 'Failed to save settings.',
-                        confirmButtonText: 'OK'
+                        text: (response && response.message) ? response.message : 'Failed to save settings.',
+                        confirmText: 'OK',
+                        confirmColor: '#ef4444'
                     });
                 }
             },
@@ -231,11 +313,13 @@
                     }
                 }
                 
-                Swal.fire({
-                    icon: 'error',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'Settings',
                     title: 'Error ' + xhr.status,
                     text: errorMsg,
-                    confirmButtonText: 'OK'
+                    confirmText: 'OK',
+                    confirmColor: '#ef4444'
                 });
             }
         });
@@ -263,11 +347,13 @@
         }
         
         if (!isValid) {
-            Swal.fire({
-                icon: 'warning',
+            showSfStatusPopup({
+                tone: 'warning',
+                badge: 'Settings',
                 title: 'Validation Error',
-                html: errorMessages.join('<br>'),
-                confirmButtonText: 'OK'
+                text: errorMessages.join(' '),
+                confirmText: 'OK',
+                confirmColor: '#f59e0b'
             });
         }
         
@@ -278,17 +364,17 @@
         var $btn = $(this);
         var option_id = $btn.data('option-id');
         
-        Swal.fire({
+        showSfStatusPopup({
+            tone: 'delete',
+            badge: 'Option',
             title: 'Are you sure?',
-            html: "<b>Do you really want to delete this Option?</b>",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
+            text: 'Do you really want to delete this Option?',
+            showCancel: true,
+            confirmText: 'Yes',
+            cancelText: 'Cancel',
+            confirmColor: '#ef4444'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (sfStatusAccepted(result)) {
                 var $form = $btn.closest('form');
                 var $removedContainer = $form.find('[name="removed_option_ids"]');
                 
@@ -301,9 +387,10 @@
                 }
                 
                 $btn.closest('tr').remove();
-                
-                Swal.fire({
-                    icon: 'success',
+
+                showSfStatusPopup({
+                    tone: 'success',
+                    badge: 'Option',
                     title: 'Deleted!',
                     text: 'Option has been removed.',
                     timer: 1500,
