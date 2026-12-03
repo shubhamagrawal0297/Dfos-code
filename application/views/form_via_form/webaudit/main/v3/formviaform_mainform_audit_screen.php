@@ -1078,8 +1078,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if (isAllValueFilled) {
                     formula = formula.split('{').join('(');
                     formula = formula.split('}').join(')');
-                    const result = math.evaluate(formula);
-                    $("#numberidv_" + selector).val(result);
+                    const rawResult = math.evaluate(formula);
+                    const formulaText = cleanFormulaNumber(rawResult);
+                    const result = isFinite(Number(formulaText)) ? Number(formulaText) : rawResult;
+                    $("#numberidv_" + selector).val(isFinite(Number(formulaText)) ? formulaText : rawResult);
                     var formulaInput = document.getElementById("numberidv_" + selector);
                     if (formulaInput && formulaInput.setCustomValidity) {
                         formulaInput.setCustomValidity('');
@@ -2027,6 +2029,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             return value;
         }
         return value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
+
+    function cleanFormulaNumber(result) {
+        var numeric = typeof result === 'number' ? result : Number(result);
+        if (!isFinite(numeric)) {
+            return result;
+        }
+        return trimTrailingNumberZeros(numeric.toFixed(12));
     }
 
     $(document).on('blur', 'input[inputmode="decimal"]', function () {
