@@ -990,12 +990,12 @@ class UserLoginController extends CI_Controller
         // Input sanitization
         $email = trim($this->input->post('email', TRUE));
 
+        // Same response for a valid address, a rejected address, and a rejected payload.
+        $genericMessage = 'If your email address is registered with us, you will receive the password reset instructions.';
+
         // Basic validation (no enumeration)
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->session->set_flashdata(
-                'success',
-                'If your email address is registered with us, you will receive further instructions.'
-            );
+            $this->session->set_flashdata('success', $genericMessage);
             redirect('forgot-password');
             return;
         }
@@ -1029,10 +1029,7 @@ class UserLoginController extends CI_Controller
         * Regardless of API response, always show generic success
         * to prevent user enumeration.
         */
-        $this->session->set_flashdata(
-            'success',
-            'If your email address is registered with us, you will receive the password reset instructions.'
-        );
+        $this->session->set_flashdata('success', $genericMessage);
 
         redirect('forgot-password');
         return;

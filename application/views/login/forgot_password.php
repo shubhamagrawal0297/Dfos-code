@@ -251,11 +251,11 @@ $login_logo = $logo_data['login_logo'];
 
 						<div class="forgot-radio-group">
 							<label class="forgot-radio-wrap">
-								<input type="radio" name="recovery_method" value="email" checked />
+								<input type="radio" name="recovery_method" value="recover_mail" checked />
 								<span>Email</span>
 							</label>
 							<label class="forgot-radio-wrap">
-								<input type="radio" name="recovery_method" value="mobile" />
+								<input type="radio" name="recovery_method" value="recover_phone" />
 								<span>Mobile number</span>
 							</label>
 						</div>
@@ -411,12 +411,12 @@ $login_logo = $logo_data['login_logo'];
 		var resendLabel = $resendBtn.text();
 
 		function getRecoveryMethod() {
-			return $('input[name="recovery_method"]:checked').val() || 'email';
+			return $('input[name="recovery_method"]:checked').val() || 'recover_mail';
 		}
 
 		function updateRecoveryMethodUi() {
 			var method = getRecoveryMethod();
-			var isEmail = method === 'email';
+			var isEmail = method === 'recover_mail';
 
 			$('#forgotEmailWrap').toggle(isEmail);
 			$('#forgotMobileWrap').toggle(!isEmail);
@@ -704,7 +704,7 @@ $login_logo = $logo_data['login_logo'];
 			});
 
 			$('#forgotpassForm').on('submit', function (e) {
-				if (getRecoveryMethod() === 'mobile') {
+				if (getRecoveryMethod() === 'recover_phone') {
 					e.preventDefault();
 					sendMobileOtp();
 				}
