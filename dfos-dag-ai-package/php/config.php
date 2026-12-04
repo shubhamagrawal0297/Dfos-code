@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+$dfosRoot = dirname(__DIR__, 2);
+$dfosSecretLoader = $dfosRoot . '/application/helpers/gcp_secret_loader.php';
+if (is_file($dfosSecretLoader)) {
+    require_once $dfosSecretLoader;
+    dfos_load_gcp_secrets($dfosRoot);
+}
+
+
 function env_required(string $name): string
 {
     $value = getenv($name);

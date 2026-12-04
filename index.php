@@ -58,6 +58,12 @@ if (!function_exists('dfos_curl_ssl_verify_peer')) {
 }
 //end@bhavesh@23102026#curl_ssl_verify_peer
 
+//@bhavesh@30112026#gcp_secret_manager
+require_once __DIR__ . '/application/helpers/gcp_secret_loader.php';
+dfos_load_gcp_secrets(__DIR__);
+//end@bhavesh@30112026#gcp_secret_manager
+
+
 
 /**
  * CodeIgniter

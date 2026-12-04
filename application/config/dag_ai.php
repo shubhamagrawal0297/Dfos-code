@@ -83,12 +83,17 @@ if (!function_exists('dag_ai_load_dotenv')) {
     function dag_ai_load_dotenv()
     {
         $envFile = defined('FCPATH') ? FCPATH . '.env' : dirname(APPPATH) . '/.env';
-        if (!is_file($envFile) || !is_readable($envFile)) {
-            return;
+        if (is_file($envFile) && is_readable($envFile)) {
+            foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                dag_ai_apply_env_line($line);
+            }
         }
 
-        foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
-            dag_ai_apply_env_line($line);
+        $root = defined('FCPATH') ? rtrim(FCPATH, '/\\') : dirname(APPPATH);
+        $loader = $root . '/application/helpers/gcp_secret_loader.php';
+        if (is_file($loader)) {
+            require_once $loader;
+            dfos_load_gcp_secrets($root);
         }
     }
 }
