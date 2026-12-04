@@ -123,23 +123,27 @@
                         questionSelect.trigger('change');
                     } catch (e) {
                         console.error('Error parsing questions data:', e);
-                        Swal.fire({
-                            icon: 'error',
+                        showSfStatusPopup({
+                            tone: 'warning',
+                            badge: 'Questions',
                             title: 'Error',
                             text: 'Failed to load questions',
                             timer: 2000,
-                            showConfirmButton: false
+                            showConfirmButton: false,
+                            confirmColor: '#ef4444'
                         });
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('AJAX Error:', error);
-                    Swal.fire({
-                        icon: 'error',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Questions',
                         title: 'Error',
                         text: 'Failed to load questions from server',
                         timer: 2000,
-                        showConfirmButton: false
+                        showConfirmButton: false,
+                        confirmColor: '#ef4444'
                     });
                 }
             });
@@ -292,12 +296,14 @@
                         console.error('Error parsing checksheets data:', e);
                         checksheetSelect.empty().append('<option value="">Error loading checksheets</option>');
                         checksheetSelect.trigger('change.select2');
-                        Swal.fire({
-                            icon: 'error',
+                        showSfStatusPopup({
+                            tone: 'warning',
+                            badge: 'Checksheet',
                             title: 'Error',
                             text: 'Failed to load checksheets',
                             timer: 2000,
-                            showConfirmButton: false
+                            showConfirmButton: false,
+                            confirmColor: '#ef4444'
                         });
                     }
                 },
@@ -306,12 +312,14 @@
                     checksheetSelect.empty().append('<option value="">Error loading checksheets</option>');
                     checksheetSelect.trigger('change.select2');
                     console.error('AJAX Error:', error);
-                    Swal.fire({
-                        icon: 'error',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Checksheet',
                         title: 'Error',
                         text: 'Failed to load checksheets from server',
                         timer: 2000,
-                        showConfirmButton: false
+                        showConfirmButton: false,
+                        confirmColor: '#ef4444'
                     });
                 }
             });
@@ -409,12 +417,14 @@
                         parametersSelect.empty().append('<option value="">Error loading parameters</option>');
                         questionSelect.trigger('change.select2');
                         parametersSelect.trigger('change.select2');
-                        Swal.fire({
-                            icon: 'error',
+                        showSfStatusPopup({
+                            tone: 'warning',
+                            badge: 'Questions',
                             title: 'Error',
                             text: 'Failed to load questions',
                             timer: 2000,
-                            showConfirmButton: false
+                            showConfirmButton: false,
+                            confirmColor: '#ef4444'
                         });
                     }
                 },
@@ -427,12 +437,14 @@
                     questionSelect.trigger('change.select2');
                     parametersSelect.trigger('change.select2');
                     console.error('AJAX Error:', error);
-                    Swal.fire({
-                        icon: 'error',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Questions',
                         title: 'Error',
                         text: 'Failed to load questions from server',
                         timer: 2000,
-                        showConfirmButton: false
+                        showConfirmButton: false,
+                        confirmColor: '#ef4444'
                     });
                 }
             });

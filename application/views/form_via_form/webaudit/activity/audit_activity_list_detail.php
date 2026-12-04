@@ -1495,6 +1495,31 @@
                             $url_rediect = $backbtn;
                         }
                         //end
+                        //@Nilesh@27112026## - A section detail opened from Task To Me should return to that section list.
+                        $detailRedirect = isset($_GET['redirect']) ? (string) $_GET['redirect'] : '';
+                        if ($detailRedirect === 'tasktome_secondary'
+                            && !empty($fvf_section_id)
+                            && empty($is_informationform)
+                            && strpos((string) $url_rediect, '/main/section/') === false
+                            && !empty($main_form->fvf_main_form_id)) {
+                            $detailLinkedId = isset($_GET['linked_mainaudit_id']) ? (string) $_GET['linked_mainaudit_id'] : '';
+                            if ($detailLinkedId === '' && !empty($main_form->lastAuditData->linked_mainaudit_id)) {
+                                $detailLinkedId = (string) $main_form->lastAuditData->linked_mainaudit_id;
+                            }
+                            if ($detailLinkedId !== '' && $detailLinkedId !== '0') {
+                                $sectionQuery = array(
+                                    'linked_mainaudit_id' => $detailLinkedId,
+                                    'redirect' => 'tasktome_secondary',
+                                );
+                                if (!empty($_GET['is_detailbtn_form'])) {
+                                    $sectionQuery['is_detailbtn_form'] = 1;
+                                }
+                                if (!empty($_GET['backbtn'])) {
+                                    $sectionQuery['backbtn'] = $_GET['backbtn'];
+                                }
+                                $url_rediect = site_url('admin/web/formviaform/main/section/' . (int) $main_form->fvf_main_form_id) . '?' . http_build_query($sectionQuery);
+                            }
+                        }
 
                         ?>
                         <div class="activity-detail-header__text">

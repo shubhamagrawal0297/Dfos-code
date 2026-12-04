@@ -107,6 +107,7 @@ class DigitalTwinNewShiftController extends CI_Controller {
             $data['shift_edit'] = $this->Sitefunction->fetchData("tbl_shift",array("shift_id"=>$shift_id))[0] ?? "";
             // echo "<pre>";print_r($data['shift_edit']);exit();
         }
+        $data['existing_shifts_json'] = json_encode($this->companyShiftWindows());
         $this->load->view("digital_twin_new/shift/shift_add_new",$data);
     }
     public function shiftInsert(){
@@ -125,6 +126,7 @@ class DigitalTwinNewShiftController extends CI_Controller {
         //@end
 
         $shift_name = $this->input->post("shift_name");
+        $shift_name = is_string($shift_name) ? trim($shift_name) : '';
         //$shift_name = preg_replace('/[0-9+]/', '', $shift_name);
         $start_time = $this->input->post("start_time");
         $end_time = $this->input->post("end_time");
@@ -136,18 +138,39 @@ class DigitalTwinNewShiftController extends CI_Controller {
         $end_day_status = $this->input->post("end_day_status");
         $auto_population = $this->input->post("auto_population");
         $module_id = $this->input->post("module_id");
+        $cleanDays = $this->allowedWorkingDays($working_days);
+        // [Shiv shankar - 27 Nov 2026 - reject a shift name that already exists in any letter case]
+        $duplicateName = $this->shiftNameDuplicateMessage($shift_name, $shift_id, $module_id);
+        if ($duplicateName !== '') {
+            echo json_encode(array("message" => $duplicateName, "status" => 0));
+            die();
+        }
+        if (count($cleanDays) === 0) {
+            echo json_encode(array("message" => "Select at least one working day.", "status" => 0));
+            die();
+        }
         if(!empty($shift_name) && !empty($start_time) && !empty($end_time)){
+            if (strtotime((string) $start_time) === false || strtotime((string) $end_time) === false) {
+                echo json_encode(array("message" => "Enter a valid start and end time.", "status" => 0));
+                die();
+            }
             $start_time = date('H:i:s',strtotime($start_time));
+            $end_time = date('H:i:s',strtotime($end_time));
+            $overlapMessage = $this->shiftOverlapMessage($start_time, $end_time, $start_day_status, $end_day_status, $cleanDays, $shift_id, $module_id);
+            if ($overlapMessage !== '') {
+                echo json_encode(array("message" => $overlapMessage, "status" => 0));
+                die();
+            }
             $dataArray = array(
                 // "company_id" => $this->company_id,
                 "shift_name" => $shift_name,
-                "start_time" => date('H:i:s',strtotime($start_time)),
+                "start_time" => $start_time,
                 "start_day" => isset($start_day_status) && $start_day_status == "1" ? "1" : "0",
-                "end_time" => date('H:i:s',strtotime($end_time)),
+                "end_time" => $end_time,
                 "end_day" => isset($end_day_status) && $end_day_status == "1" ? "1" : "0",
                 "total_hours" => !empty($total_hours) ? $total_hours : 0,
                 "all_days" => isset($checkAll) && $checkAll == "1" ? "1" : "0",
-                "working_days" => !empty($working_days) ? implode(",",$working_days) : "",
+                "working_days" => implode(",", $cleanDays),
                 "updated_at" => CURRENT_DATETIME,
             );
             if(isset($module_id) && !empty($module_id)){
@@ -289,5 +312,149 @@ class DigitalTwinNewShiftController extends CI_Controller {
     }
     public function shiftModuleStore(){
         echo "<pre>";print_r($this->input->post());
+    }
+
+    private function companyShiftWindows()
+    {
+        $rows = $this->db->select('shift_id, shift_name, start_time, end_time, start_day, end_day, working_days')
+            ->from('tbl_shift')
+            ->where('company_id', $this->company_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->result_array();
+        return is_array($rows) ? $rows : array();
+    }
+
+    // [Shiv shankar - 27 Nov 2026 - same shift name in any letter case is a duplicate]
+    private function shiftNameDuplicateMessage($shiftName, $shiftId, $moduleId)
+    {
+        $name = is_string($shiftName) ? trim($shiftName) : '';
+        if ($name === '') {
+            return '';
+        }
+        $key = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+        $this->db->from('tbl_shift');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if (!empty($moduleId)) {
+            $this->db->where('module_id', $moduleId);
+        } else {
+            $this->db->where('company_id', $this->company_id);
+        }
+        if (!empty($shiftId)) {
+            $this->db->where('shift_id !=', (int) $shiftId);
+        }
+        $this->db->where('LOWER(TRIM(shift_name)) =', $key);
+        if ($this->db->get()->row() !== null) {
+            return 'This shift name already exists.';
+        }
+        return '';
+    }
+
+    private function allowedWorkingDays($workingDays)
+    {
+        $allowed = array('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday');
+        $clean = array();
+        if (!is_array($workingDays)) {
+            return $clean;
+        }
+        foreach ($workingDays as $day) {
+            if (is_string($day) && in_array($day, $allowed, true) && !in_array($day, $clean, true)) {
+                $clean[] = $day;
+            }
+        }
+        return $clean;
+    }
+
+    private function shiftDayList($workingDays)
+    {
+        if (!is_string($workingDays) || trim($workingDays) === '') {
+            return array();
+        }
+        $days = array();
+        foreach (explode(',', $workingDays) as $day) {
+            $day = trim($day);
+            if ($day !== '') {
+                $days[] = $day;
+            }
+        }
+        return $days;
+    }
+
+    private function shiftDaysOverlap($left, $right)
+    {
+        if (count($left) === 0 || count($right) === 0) {
+            return true;
+        }
+        return count(array_intersect($left, $right)) > 0;
+    }
+
+    private function clockSeconds($time)
+    {
+        $stamp = strtotime((string) $time);
+        if ($stamp === false) {
+            return null;
+        }
+        return ((int) date('H', $stamp) * 3600) + ((int) date('i', $stamp) * 60) + (int) date('s', $stamp);
+    }
+
+    private function shiftRangeSeconds($startTime, $endTime, $startDay, $endDay)
+    {
+        $start = $this->clockSeconds($startTime);
+        $end = $this->clockSeconds($endTime);
+        if ($start === null || $end === null) {
+            return null;
+        }
+        if ((string) $startDay === '1') {
+            $start += 86400;
+        }
+        if ((string) $endDay === '1') {
+            $end += 86400;
+        }
+        if ($end <= $start) {
+            $end += 86400;
+        }
+        return array($start, $end);
+    }
+
+    private function rangesOverlap($startA, $endA, $startB, $endB)
+    {
+        return $startA < $endB && $startB < $endA;
+    }
+
+    private function shiftWindowsOverlap($left, $right)
+    {
+        return $this->rangesOverlap($left[0], $left[1], $right[0], $right[1])
+            || $this->rangesOverlap($left[0], $left[1], $right[0] + 86400, $right[1] + 86400)
+            || $this->rangesOverlap($left[0] + 86400, $left[1] + 86400, $right[0], $right[1]);
+    }
+
+    private function shiftOverlapMessage($startTime, $endTime, $startDay, $endDay, $days, $shiftId, $moduleId)
+    {
+        $nextRange = $this->shiftRangeSeconds($startTime, $endTime, $startDay, $endDay);
+        if ($nextRange === null) {
+            return 'Enter a valid start and end time.';
+        }
+        $this->db->select('shift_id, start_time, end_time, start_day, end_day, working_days');
+        $this->db->from('tbl_shift');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        if (!empty($moduleId)) {
+            $this->db->where('module_id', $moduleId);
+        } else {
+            $this->db->where('company_id', $this->company_id);
+        }
+        if (!empty($shiftId)) {
+            $this->db->where('shift_id !=', (int) $shiftId);
+        }
+        $rows = $this->db->get()->result();
+        foreach ($rows as $row) {
+            if (!$this->shiftDaysOverlap($days, $this->shiftDayList($row->working_days))) {
+                continue;
+            }
+            $other = $this->shiftRangeSeconds($row->start_time, $row->end_time, $row->start_day, $row->end_day);
+            if ($other !== null && $this->shiftWindowsOverlap($nextRange, $other)) {
+                return 'This shift overlaps an existing shift. No time is left in this window.';
+            }
+        }
+        return '';
     }
 }

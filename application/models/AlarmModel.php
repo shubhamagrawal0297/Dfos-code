@@ -446,7 +446,8 @@ Class AlarmModel extends CI_Model
 		$this->db->where("a.company_id",$company_id);
         if(isset($post['fromdate']) && $post['fromdate'] != '' && isset($post['todate']) && $post['todate'] != '')
         {
-            $this->db->where("DATE(atpn.created_at) BETWEEN '".$post['fromdate']."' AND '".$post['todate']."'");
+            $this->db->where('DATE(atpn.created_at) >=', $post['fromdate']);
+            $this->db->where('DATE(atpn.created_at) <=', $post['todate']);
         }
 		$this->db->where("a.alarm_id",$alarm_id);
 		$this->db->order_by("atpn.id", "desc");
@@ -598,7 +599,8 @@ Class AlarmModel extends CI_Model
         $this->db->where("a.company_id",$company_id);
         if(isset($post['fromdate']) && $post['fromdate'] != '' && isset($post['todate']) && $post['todate'] != '')
         {
-            $this->db->where("DATE(atpn.created_at) BETWEEN '".$post['fromdate']."' AND '".$post['todate']."'");
+            $this->db->where('DATE(atpn.created_at) >=', $post['fromdate']);
+            $this->db->where('DATE(atpn.created_at) <=', $post['todate']);
         }
         $this->db->where("a.alarm_id",$alarm_id);
         $this->db->where("fvma.alarm_type",'alarm_audit');

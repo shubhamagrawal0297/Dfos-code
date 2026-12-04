@@ -225,7 +225,14 @@
             if (newValue < 0) newValue = 0;
             if (newValue > 365) {
                 newValue = 365;
-                Swal.fire('Maximum 365 days allowed', 'warning');
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'Days',
+                    title: 'Maximum 365 days allowed',
+                    text: 'Maximum 365 days allowed',
+                    confirmText: 'OK',
+                    confirmColor: '#f59e0b'
+                });
             }
             
             // Update value with animation
@@ -263,7 +270,14 @@
                 if (numValue < 0) numValue = 0;
                 if (numValue > 365) {
                     numValue = 365;
-                    Swal.fire('Maximum 365 days allowed', 'warning');
+                    showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'Days',
+                    title: 'Maximum 365 days allowed',
+                    text: 'Maximum 365 days allowed',
+                    confirmText: 'OK',
+                    confirmColor: '#f59e0b'
+                });
                 }
                 value = numValue.toString();
             }
@@ -457,19 +471,21 @@
             // Validate range (1 to 20)
             if (newValue < 1) {
                 newValue = 1;
-                Swal.fire({
-                    icon: 'warning',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'Limit',
                     title: 'Minimum Limit',
-                    text: `Minimum 1 ${fileType} required`,
+                    text: 'Minimum 1 ' + fileType + ' required',
                     timer: 2000,
                     showConfirmButton: false
                 });
             } else if (newValue > 20) {
                 newValue = 20;
-                Swal.fire({
-                    icon: 'warning',
+                showSfStatusPopup({
+                    tone: 'warning',
+                    badge: 'Limit',
                     title: 'Maximum Limit',
-                    text: `Maximum 20 ${fileType}s allowed`,
+                    text: 'Maximum 20 ' + fileType + 's allowed',
                     timer: 2000,
                     showConfirmButton: false
                 });
@@ -507,19 +523,21 @@
                 let numValue = parseInt(value);
                 if (numValue < 1) {
                     numValue = 1;
-                    Swal.fire({
-                        icon: 'warning',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Limit',
                         title: 'Minimum Limit',
-                        text: `Minimum 1 ${fileType} required`,
+                        text: 'Minimum 1 ' + fileType + ' required',
                         timer: 2000,
                         showConfirmButton: false
                     });
                 } else if (numValue > 20) {
                     numValue = 20;
-                    Swal.fire({
-                        icon: 'warning',
+                    showSfStatusPopup({
+                        tone: 'warning',
+                        badge: 'Limit',
                         title: 'Maximum Limit',
-                        text: `Maximum 20 ${fileType}s allowed`,
+                        text: 'Maximum 20 ' + fileType + 's allowed',
                         timer: 2000,
                         showConfirmButton: false
                     });

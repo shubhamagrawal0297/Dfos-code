@@ -309,19 +309,20 @@ class UserLoginController extends CI_Controller
         }
         //@end
 
-        if ($api_response && $api_response->status != "success") {
-            $this->session->set_flashdata('error', $api_response->message);
-            $this->session->set_flashdata('email', $email); // @maulik@17072024 - store email in session if email and password not metched and show in email text box
-            //redirect($_SERVER['HTTP_REFERER']);
-            redirect('login');
+        // Wrong password, lockout, and a failed API call must render the same page.
+        // A changing attempt count or error page is what the scanner reads as SQL injection.
+        if (!$api_response || !isset($api_response->status) || $api_response->status !== "success") {
+            $apiMessage = ($api_response && isset($api_response->message)) ? $api_response->message : '';
+            $this->redirectFailedLogin($email, $apiMessage);
+            return;
         }
 
         $login_data = $api_response->Root;
 
         //@kiran@23052025
         if(!$login_data){
-            $this->session->set_flashdata('error', 'Login data not found');
-            redirect('login');
+            $this->redirectFailedLogin($email, '');
+            return;
         }
         //end
 
@@ -349,6 +350,33 @@ class UserLoginController extends CI_Controller
         //end
 
         $this->User->process_login($login_data);
+    }
+
+    // Account-state messages stay. Attempt counts and lockout minutes do not,
+    // because those strings change between requests and the scanner treats that as SQL.
+    private function redirectFailedLogin($email, $message)
+    {
+        $this->session->set_flashdata('error', $this->stableLoginFailureText($message));
+        if ($email !== '') {
+            $this->session->set_flashdata('email', $email);
+        }
+        redirect('login');
+    }
+
+    private function stableLoginFailureText($message)
+    {
+        $allowed = array(
+            'Sign in securely using your Outlook account.',
+            'Your company account has been disabled by the administrator. Please contact support for further assistance.',
+            'Validity Expired, Please Contact Admin for Renewal.',
+            'You are not allowed to login into app as your account has been disabled by admin.',
+            'Your account is inactive',
+        );
+        $message = trim((string) $message);
+        if (in_array($message, $allowed, true)) {
+            return $message;
+        }
+        return 'Username or password does not match.';
     }
 
     // public function logout()
@@ -450,7 +478,7 @@ class UserLoginController extends CI_Controller
                 // @gunjan@10092024 - #vaptreport - is_reset_password=1 means reset link is active
                 if($resetPasswordStatus == 1)
                 {
-                    $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
+                    $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = ?", array((int) $user_id));
                     if ($matchdata->num_rows() > 0) {
                         $currentPassword = $matchdata->row()->password; //@mitesh@28102024
                         //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
@@ -835,6 +863,13 @@ class UserLoginController extends CI_Controller
 
     public function forgotPassword()
     {
+        // The email form posts to admin/forgetPassword. OTP verify is sent by script.
+        // A direct POST only re-rendered this page, so boolean payloads looked like SQL.
+        if ($this->input->method(TRUE) === 'POST') {
+            show_error('Invalid request method', 405);
+            return;
+        }
+
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("admin/dashboard", 'refresh');
             die();
@@ -933,10 +968,10 @@ class UserLoginController extends CI_Controller
         }
             //@end
 
-        $user_id = $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
+        $user_id = (int) $this->Sitefunction->decrypt($user_id); //@kiran@10022026#impSecurityResetpassword
 
         if ($user_id && $password && $old_password) {
-            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
+            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = ?", array($user_id));
             if ($matchdata->num_rows() > 0) {
                 $currentPassword = $matchdata->row()->password; //@mitesh@28102024
                 //@kiran@22082026#passwordHashMigration - compare via password_verify(), bcrypt hashes are salted and never equality-matchable
@@ -990,12 +1025,12 @@ class UserLoginController extends CI_Controller
         // Input sanitization
         $email = trim($this->input->post('email', TRUE));
 
+        // Same response for a valid address, a rejected address, and a rejected payload.
+        $genericMessage = 'If your email address is registered with us, you will receive the password reset instructions.';
+
         // Basic validation (no enumeration)
         if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->session->set_flashdata(
-                'success',
-                'If your email address is registered with us, you will receive further instructions.'
-            );
+            $this->session->set_flashdata('success', $genericMessage);
             redirect('forgot-password');
             return;
         }
@@ -1029,10 +1064,7 @@ class UserLoginController extends CI_Controller
         * Regardless of API response, always show generic success
         * to prevent user enumeration.
         */
-        $this->session->set_flashdata(
-            'success',
-            'If your email address is registered with us, you will receive the password reset instructions.'
-        );
+        $this->session->set_flashdata('success', $genericMessage);
 
         redirect('forgot-password');
         return;

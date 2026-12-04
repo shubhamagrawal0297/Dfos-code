@@ -349,14 +349,21 @@ if($module_id){
                             </span>
                         </a>
                     </li>
-                    <?php /* @mitesh@02092026#UserTaskActivityTransfer */ ?>
+                    <!-- end@Maulik -->
+                <?php endif; ?>
+                <?php
+                //@mitesh@02092026#UserTaskActivityTransfer
+                //@mitesh@25112026#TaskTransferItAdminAccess - Company Admin always; IT Admin only with Digital Twin special access
+                $can_access_task_transfer_menu = ((int) $user_role === 2 && !$hideSetupInfraSidebar)
+                    || ((int) $user_role === 7 && $this->UrlAccessModel->hasTaskTransferAccess());
+                ?>
+                <?php if ($can_access_task_transfer_menu) : ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/formviaform/task-transfer" class="m-menu__link">
                             <img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg?v=3" alt="Task Transfer" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">Task Transfer</span>
                         </a>
                     </li>
-                    <!-- end@Maulik -->
                 <?php endif; ?>
                 <?php if (!$hideSettingsSidebar) : ?>
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1 js-settings-flyout" aria-haspopup="true" data-menu-submenu-toggle="hover">
@@ -1079,7 +1086,7 @@ if($module_id){
                     </div>
                 </li>
             <?php endif; ?>
-            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) && !in_array((int) $user_role, array(1, 5), true)) : ?>
+            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) && !in_array((int) $user_role, array(1), true)) : ?>
                 <!--  && !in_array($user_role, array(8)) -->
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
@@ -1108,7 +1115,7 @@ if($module_id){
                                     //@kiran@24032025#boldreportindfos
                                     $boldReportViewURL = $e_row->report_url;
                                     if ($e_row->is_display_in_new_tab == 2):
-                                        $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url);
+                                        $boldReportViewURL = bold_report_view_url($e_row->report_url);
                                         $target = "target='_blank' rel='noopener noreferrer'";
                                     endif;
                                     //end
@@ -1214,7 +1221,7 @@ if($module_id){
                 //@kiran@20062024#userAdminModule //if (!in_array($user_role, array(3)) && !$is_aggregator)
                 if ($isModuleAdmin && !$is_aggregator):
                 ?>
-                    <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
+                    <li class="m-menu__item fvfworkflow-menu" aria-haspopup="true" data-redirect="true">
                         <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
                         <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url -->
                             <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg?v=3" alt="<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>" class="m-menu__link-icon m-menu__link-icon-img">
@@ -1310,8 +1317,9 @@ if($module_id){
                         $draftMenuLabel = $draftDynamicName->label_name;
                     }
                     $showDraftMenu = !is_object($draftDynamicName) || !isset($draftDynamicName->is_display) || (string) $draftDynamicName->is_display !== '0';
+                    $draft_view_type = $this->session->userdata('draft_view_type');
                     $draft_url = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
-                    if ($activity_view_type && $activity_view_type == 'table_view') {
+                    if ($draft_view_type && $draft_view_type == 'table_view') {
                         $draft_url = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
                     }
                     if ($showDraftMenu) {
@@ -1945,7 +1953,7 @@ if($module_id){
                                         //@kiran@24092024#boldreportindfos
                                         $boldReportViewURL = $e_row->report_url;
                                         if ($e_row->is_display_in_new_tab == 2):
-                                            $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url); //code commented @kiran@05082024
+                                            $boldReportViewURL = bold_report_view_url($e_row->report_url); //code commented @kiran@05082024
                                             $target = "target='_blank' rel='noopener noreferrer'";
                                         endif;
                                         //end

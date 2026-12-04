@@ -626,7 +626,31 @@
             return;
         }
 
+        // Same notice as the Attachment answer type. Image block and 10 MB check stay above this.
+        if (!isAnswerAttachmentExtensionAllowed(file.name)) {
+            notifyRejectedAttachmentExtension(file.name);
+            input.value = '';
+            return;
+        }
+
         uploadEnableAttachmentAnswer(input, file, id, cloneId, questionCounter);
+    }
+
+    function answerAttachmentAllowedExtensions() {
+        return ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt', 'mp4'];
+    }
+
+    function isAnswerAttachmentExtensionAllowed(fileName) {
+        var extension = String(fileName || '').split('.').pop().toLowerCase();
+        return answerAttachmentAllowedExtensions().indexOf(extension) !== -1;
+    }
+
+    function notifyRejectedAttachmentExtension(fileName) {
+        var safeName = String(fileName || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        swal.fire('❌ Invalid file type: ' + safeName + '\n\nAllowed formats: ' + answerAttachmentAllowedExtensions().join(', '));
     }
 
     function isEnableAttachmentImageBlocked(input, file) {
@@ -669,17 +693,10 @@
         // }
 
         //Extension Validation @mitesh@31102025
-        const allowedExtensions = ['xls', 'xlsx', 'csv', 'doc', 'docx', 'ppt', 'pptx', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'txt', 'mp4'];
-
         for (let i = 0; i < input.files.length; i++) {
-            let file = input.files[i];
-            let fileName = file.name;
-            let fileExt = fileName.split('.').pop().toLowerCase();
-
-            if (!allowedExtensions.includes(fileExt)) {
-                swal.fire(
-                    `❌ Invalid file type: ${fileName}\n\nAllowed formats: ${allowedExtensions.join(', ')}`
-                );
+            let fileName = input.files[i].name;
+            if (!isAnswerAttachmentExtensionAllowed(fileName)) {
+                notifyRejectedAttachmentExtension(fileName);
                 input.value = ""; // Reset the input
                 return false; // Stop further execution
             }
@@ -721,8 +738,13 @@
                 $("#loading_ajax").hide();
             },
             success: function(res) {
-                var data = JSON.parse(res);
-                if ($.trim(data)) {
+                var data = null;
+                try {
+                    data = JSON.parse(res);
+                } catch (e) {
+                    data = null;
+                }
+                if (data && data.audit_temp_file) {
                     updateAuditCsrfToken(data.csrf_token);
                     //$("#audit_temp_file_id_" + questionSelector).val(data.audit_temp_file);
 
@@ -754,8 +776,11 @@
                     // $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url).show();
                     $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url);
                 } else {
+                    if (data && data.csrf_token) {
+                        updateAuditCsrfToken(data.csrf_token);
+                    }
                     console.log('Error 8');
-                    showFileUploadError();
+                    showFileUploadError(data && data.message ? data.message : '');
                     //@kiran@03032026#newvapt2026
                     let fileInput = $("#answer_attachment_file_" + questionSelector);
                     fileInput.val(""); // clear selected file
@@ -791,27 +816,48 @@
                 $("#loading_ajax").hide();
             },
             success: function(res) {
-                var data = JSON.parse(res);
-                if ($.trim(data)) {
+                var data = null;
+                try {
+                    data = JSON.parse(res);
+                } catch (e) {
+                    data = null;
+                }
+                if (data && data.csrf_token) {
                     updateAuditCsrfToken(data.csrf_token);
+                }
+                if (data && data.audit_temp_image) {
                     $("#ans_attachment_temp_file_id_" + questionSelector).val(data.audit_temp_image);
                     $(".attachment_container_" + questionSelector).show();
                     $("#preview_ans_attachment_" + questionSelector).attr("href", data.audit_temp_image_url);
                     $(".delete_attachment_" + questionSelector).attr("data-img-url", data.audit_temp_image_url).attr("data-img-name", data.audit_temp_image);
-                } else {
-                    console.log('Error 10');
-                    showFileUploadError();
+                    return;
                 }
+                console.log('Error 10');
+                showFileUploadError(enableAttachmentUploadErrorText(data));
+                $(thisa).val('');
             },
             error: function() {
                 console.log('Error 11');
                 showFileUploadError();
+                $(thisa).val('');
             }
         });
     }
 
-    function showFileUploadError() {
-        swal.fire("There is some issue with uploaded file! Please check and try again");
+    function enableAttachmentUploadErrorText(data) {
+        var message = data && data.message ? String(data.message) : '';
+        if (message === '' || message === 'Something went wrong') {
+            return '';
+        }
+        return message;
+    }
+
+    function showFileUploadError(message) {
+        var text = "There is some issue with uploaded file! Please check and try again";
+        if (message) {
+            text = String(message);
+        }
+        swal.fire(text);
     }
 
     function deleteMedia(thiselement, auditTempImageSelector, questionSelector, answerFileSelector, callFrom, answerId = null, columnType = null) {

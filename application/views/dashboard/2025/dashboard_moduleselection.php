@@ -1049,6 +1049,7 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <style>
     .btn:hover {
@@ -1292,12 +1293,7 @@ $this->load->view("layout/header");
 
             success: function (res) {
                 if (res.status === true) {
-                    Swal.fire({
-                        icon: "success",
-                        title: "Success!",
-                        text: res.message,
-                        timer: 1800
-                    }).then(function () {
+                    showDtResultSwal('Add Module', 'Success!', res.message || 'Module Created Successfully', 1800).then(function () {
                         location.reload();
                     });
                     return;

@@ -33,7 +33,7 @@ Class ManPowerModel extends CI_Model
             $this->db->where("mp.shift_id",$arg['shift_id']);
         }
         if($arg['searchValue']){
-            $this->db->having("(l.location_name LIKE '%".$arg['searchValue']."%' OR ls.line_name LIKE '%".$arg['searchValue']."%' OR sf.shift_name LIKE '%".$arg['searchValue']."%' OR shift_supervisor LIKE '%".$arg['searchValue']."%' OR machine_operator LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(l.location_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR ls.line_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR sf.shift_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR shift_supervisor LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR machine_operator LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
 
             // echo $arg['searchValue'];exit;
         }
@@ -98,5 +98,11 @@ Class ManPowerModel extends CI_Model
 
     }
     // end
+
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
 
 }

@@ -104,6 +104,7 @@ class BulkAssignmentController extends CI_Controller
             return;
         }
         $stats = $this->bulk->assign($target, $this->company_id, $userIds, $ownedIds);
+        $this->logBulkAssignment($target, $userIds, $ownedIds, $stats);
         $message = $this->assignMessage(
             $target,
             $stats,
@@ -111,6 +112,35 @@ class BulkAssignmentController extends CI_Controller
             count($requestedIds) - count($ownedIds)
         );
         $this->jsonResponse($message['success'], $message['message']);
+    }
+
+    private function logBulkAssignment($target, array $userIds, array $recordIds, array $stats)
+    {
+        $tables = array(
+            'modules' => 'users',
+            'forms' => 'form_via_form_main_forms',
+            'sections' => 'form_via_form_main_sections',
+            'nc_users' => 'form_via_form_main_forms',
+        );
+        $saved = !empty($stats['ok']);
+        $detail = 'company_id=' . (int) $this->company_id
+            . ', target=' . $target
+            . ', user_ids=' . implode(',', $userIds)
+            . ', record_ids=' . implode(',', $recordIds)
+            . ', records_updated=' . (int) $stats['records_updated']
+            . ', links_added=' . (int) $stats['links_added']
+            . ', already_assigned=' . (int) $stats['already_assigned']
+            . ', open_access_limited=' . (int) $stats['open_access_limited']
+            . ', too_long=' . (int) $stats['too_long']
+            . ', module_skipped=' . (int) $stats['module_skipped'];
+        $this->ActivityLogModel->log_activity(array(
+            'action' => $saved ? 'update' : 'failed',
+            'table_name' => isset($tables[$target]) ? $tables[$target] : '',
+            'table_id' => (int) $this->company_id,
+            'log_type' => 'bulk_assignment_' . $target,
+            'additional_data' => $detail,
+            'existing_entry' => null,
+        ));
     }
 
     private function ensureAccess()

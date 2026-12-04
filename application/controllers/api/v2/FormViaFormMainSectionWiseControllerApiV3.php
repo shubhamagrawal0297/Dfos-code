@@ -1613,7 +1613,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($insert_ar['answer'] !=='') {
                                 $formType = $formdata->linked_main_form ? 3 : 1;
                                 $matchAnswer = $insert_ar['answer'];
-                                $processCategoryData = $this->db->query("SELECT color_code FROM form_via_form_processcate_conditions WHERE left_form_id = {$fvf_main_form_id} AND left_form_type = {$formType} AND process_type = 1 AND question_id = {$insert_ar['fvf_main_field_id']} AND answer_value = '{$matchAnswer}' LIMIT 1")->row();
+                                $processCategoryData = $this->db->query(
+                                    'SELECT color_code FROM form_via_form_processcate_conditions WHERE left_form_id = ? AND left_form_type = ? AND process_type = 1 AND question_id = ? AND answer_value = ? LIMIT 1',
+                                    array((int) $fvf_main_form_id, (int) $formType, (int) $insert_ar['fvf_main_field_id'], (string) $matchAnswer)
+                                )->row();
                                 if($processCategoryData) {
                                     $processCategorizationAuditData = json_encode(array("audit_id"=>$fvf_main_audit_id,"answer_id"=>$audited_id,"answer"=>$insert_ar['answer']));
                                     $processCategorizationColorValue = $processCategoryData->color_code;

@@ -97,7 +97,17 @@ class DepartmentController extends CI_Controller {
         // }
         unset($insertData['ci_csrf_token']);
         $insertData['user_id'] = $user_id_login;
-        $array_arg_check = array("table"=>"departments","fieldname"=>"department_name","id"=>$_POST['department_name'],"fieldname2"=>"plant_id","id2"=>$_POST['plant_id'],"fieldnotequal"=>"department_id","fieldnotid"=>isset($_POST['department_id']) ? $_POST['department_id'] : null);
+        $departmentName = isset($_POST['department_name']) ? trim((string) $_POST['department_name']) : '';
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameError = dfos_text_error($departmentName, 'Name', 100);
+        if ($nameError !== '') {
+            $this->session->set_flashdata('error', $nameError);
+            redirect($url, 'refresh');
+            die();
+        }
+        $insertData['department_name'] = $departmentName;
+        $_POST['department_name'] = $departmentName;
+        $array_arg_check = array("table"=>"departments","fieldname"=>"department_name","id"=>$departmentName,"fieldname2"=>"plant_id","id2"=>$_POST['plant_id'],"fieldnotequal"=>"department_id","fieldnotid"=>isset($_POST['department_id']) ? $_POST['department_id'] : null);
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
         
         if($already !='') {

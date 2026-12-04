@@ -152,7 +152,8 @@ class ModuleSubscriptionController extends CI_Controller
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
         if ($arg['searchValue']) {
-            $this->db->having("(id LIKE '%" . $arg['searchValue'] . "%' OR module_id LIKE '%" . $arg['searchValue'] . "%' OR subscription_date LIKE '%" . $arg['searchValue'] . "%' OR expiry_date LIKE '%" . $arg['searchValue'] . "%' OR po_received_date LIKE '%" . $arg['searchValue'] . "%' OR po_amount LIKE '%" . $arg['searchValue'] . "%' OR po_number LIKE '%" . $arg['searchValue'] . "%')");
+            $like = $this->db->escape('%' . (string) $arg['searchValue'] . '%');
+            $this->db->having("(id LIKE $like OR module_id LIKE $like OR subscription_date LIKE $like OR expiry_date LIKE $like OR po_received_date LIKE $like OR po_amount LIKE $like OR po_number LIKE $like)", null, false);
         }
         $this->db->order_by('id', 'DESC');
         $res = $this->db->get();

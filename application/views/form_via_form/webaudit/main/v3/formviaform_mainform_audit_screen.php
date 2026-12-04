@@ -78,9 +78,31 @@ $show_question_flag_count = isset($other_data->is_audit_question_flag_count) && 
                         $backUrl = site_url('admin/alarmMail/details/') . $alarm_id;
                     }
 
+                    //@Nilesh@27112026## - Section form fields should return to the section list, not skip it.
+                    if ((string) $redirect === 'tasktome_secondary'
+                        && !empty($fvf_section_id_audit)
+                        && !empty($linked_mainaudit_id)
+                        && (empty($alarm_id) || (int) $alarm_id <= 0)
+                        && strpos((string) $backUrl, '/main/section/') === false) {
+                        $sectionFormId = !empty($fvf_main_form_id) ? (int) $fvf_main_form_id : (int) ($other_data->fvf_main_form_id ?? 0);
+                        if ($sectionFormId > 0) {
+                            $sectionQuery = array(
+                                'linked_mainaudit_id' => $linked_mainaudit_id,
+                                'redirect' => 'tasktome_secondary',
+                            );
+                            if (!empty($is_detailbtn_form)) {
+                                $sectionQuery['is_detailbtn_form'] = 1;
+                            }
+                            if (!empty($_GET['backbtn'])) {
+                                $sectionQuery['backbtn'] = $_GET['backbtn'];
+                            }
+                            $backUrl = site_url('admin/web/formviaform/main/section/' . $sectionFormId) . '?' . http_build_query($sectionQuery);
+                        }
+                    }
+
                 ?>
-                    <button data-backurl="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
+                    <button type="button" data-backurl="<?= htmlspecialchars((string) $backUrl, ENT_QUOTES, 'UTF-8') ?>"
+                        class="audit-flow-back-btn open_url_back_btn"><span class="activity-detail-back-btn__chev" aria-hidden="true">&lt;</span>Back</button>
                 <?php } ?>
                 <!-- end@maulik -->
                 <?php
@@ -1056,8 +1078,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if (isAllValueFilled) {
                     formula = formula.split('{').join('(');
                     formula = formula.split('}').join(')');
-                    const result = math.evaluate(formula);
-                    $("#numberidv_" + selector).val(result);
+                    const rawResult = math.evaluate(formula);
+                    const formulaText = cleanFormulaNumber(rawResult);
+                    const result = isFinite(Number(formulaText)) ? Number(formulaText) : rawResult;
+                    $("#numberidv_" + selector).val(isFinite(Number(formulaText)) ? formulaText : rawResult);
+                    var formulaInput = document.getElementById("numberidv_" + selector);
+                    if (formulaInput && formulaInput.setCustomValidity) {
+                        formulaInput.setCustomValidity('');
+                    }
 
                     // var current_val = $(thisa).val();
                     $("#numberidv_" + selector).attr('style', 'border-color:lightgray !important');
@@ -1977,6 +2005,47 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $("#is_process_termination_val").val(0);
     }
 
+    function keepEnteredNumberText(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (value === '' || value === '-' || value === '.' || value === '-.' || value === '+') {
+            return value;
+        }
+        if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) {
+            return value;
+        }
+        var negative = value.charAt(0) === '-';
+        var body = negative ? value.slice(1) : value;
+        body = body.replace(/[^\d.]/g, '');
+        var dotIndex = body.indexOf('.');
+        if (dotIndex !== -1) {
+            body = body.slice(0, dotIndex + 1) + body.slice(dotIndex + 1).replace(/\./g, '');
+        }
+        return (negative ? '-' : '') + body;
+    }
+
+    function trimTrailingNumberZeros(rawValue) {
+        var value = rawValue == null ? '' : String(rawValue);
+        if (!/^[+-]?\d+\.\d+$/.test(value)) {
+            return value;
+        }
+        return value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+    }
+
+    function cleanFormulaNumber(result) {
+        var numeric = typeof result === 'number' ? result : Number(result);
+        if (!isFinite(numeric)) {
+            return result;
+        }
+        return trimTrailingNumberZeros(numeric.toFixed(12));
+    }
+
+    $(document).on('blur', 'input[inputmode="decimal"]', function () {
+        var trimmedNumber = trimTrailingNumberZeros($(this).val());
+        if (trimmedNumber !== $(this).val()) {
+            $(this).val(trimmedNumber);
+        }
+    });
+
     function checkNumberRange(thiselement, range_object, cloneId = '', questionCounter = '0', callFrom = "", showRemark = false) {
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
@@ -2014,9 +2083,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
         }
 
-        var parts = current_val ? current_val.split('.') : [];
-        if (parts.length > 1 && parts[1].length > 4) {
-            $(thiselement).val(parts[0] + '.' + parts[1].substr(0, 4)); // Limit to 4 digits after decimal
+        current_val = keepEnteredNumberText(current_val);
+        if (callFrom === 'onload') {
+            current_val = trimTrailingNumberZeros(current_val);
+        }
+        if (current_val !== $(thiselement).val()) {
+            $(thiselement).val(current_val);
+        }
+        if (thiselement && thiselement.setCustomValidity) {
+            var enteredNumberComplete = current_val === '' || /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(current_val);
+            thiselement.setCustomValidity(enteredNumberComplete ? '' : 'Enter a valid number.');
         }
 
         if (range_object.is_number_range && (current_val < range_object.number_min_range || current_val > range_object
@@ -3869,6 +3945,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 ? window.getCsrfHash()
                 : $("#fvfAuditForm input[name=csrf_token]").first().val();
             $("#fvfAuditForm input[name=csrf_token]").val(csrfToken);
+            $('#fvfAuditForm input[inputmode="decimal"]').each(function() {
+                var trimmedNumber = trimTrailingNumberZeros($(this).val());
+                if (trimmedNumber !== $(this).val()) {
+                    $(this).val(trimmedNumber);
+                }
+            });
             var formDataArray = $("#fvfAuditForm").serializeArray().filter(function(item) {
                 return item.name !== 'csrf_token';
             });

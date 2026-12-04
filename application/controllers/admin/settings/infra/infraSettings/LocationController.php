@@ -1087,7 +1087,14 @@ class LocationController extends CI_Controller
             $insertData['shift_hr'] = $this->input->post("shift_hr")[$i];
 
             if (!empty($shift_id) && $shift_id > 0) {
-                $check_update_data = $this->db->query("SELECT * FROM `ank_shift` WHERE shift_name = '" . $this->input->post("shift_name")[$i] . "' AND start_time = '" . $this->input->post("start_time")[$i] . "' AND end_time = '" . $this->input->post("end_time")[$i] . "' AND shift_hr = '" . $this->input->post("shift_hr")[$i] . "' AND company_id = '" . $this->session->userdata('company_data')['company_id'] . "' AND location_id = '" . $this->input->post("location_id_no") . "' AND shift_id != $shift_id")->row();
+                $check_update_data = $this->findExistingShift(
+                    $this->input->post("shift_name")[$i],
+                    $this->input->post("start_time")[$i],
+                    $this->input->post("end_time")[$i],
+                    $this->input->post("shift_hr")[$i],
+                    $this->input->post("location_id_no"),
+                    $shift_id
+                );
                 if (count($check_update_data) <= 0) {
                     $this->session->set_flashdata('error', 'Shift is already created.');
                     redirect("admin/shift/create/list/" . $l_id . "");
@@ -1098,7 +1105,13 @@ class LocationController extends CI_Controller
                 $this->session->set_flashdata('success', 'Updated Successfully.');
                 redirect("admin/shift/create/list/" . $l_id . "");
             } else {
-                $check_data = $this->db->query("SELECT * FROM `ank_shift` WHERE shift_name = '" . $this->input->post("shift_name")[$i] . "' AND start_time = '" . $this->input->post("start_time")[$i] . "' AND end_time = '" . $this->input->post("end_time")[$i] . "' AND shift_hr = '" . $this->input->post("shift_hr")[$i] . "' AND company_id = '" . $this->session->userdata('company_data')['company_id'] . "' AND location_id = '" . $this->input->post("location_id_no") . "'")->row();
+                $check_data = $this->findExistingShift(
+                    $this->input->post("shift_name")[$i],
+                    $this->input->post("start_time")[$i],
+                    $this->input->post("end_time")[$i],
+                    $this->input->post("shift_hr")[$i],
+                    $this->input->post("location_id_no")
+                );
                 if (count($check_data) <= 0) {
                     $insertData['created_at'] = CURRENT_DATETIME;
                     $data_insert_id = $this->Sitefunction->insertData("ank_shift", $insertData);
@@ -1109,6 +1122,20 @@ class LocationController extends CI_Controller
             }
         }
         redirect("admin/shift/create/list/" . $l_id . "");
+    }
+
+    private function findExistingShift($shiftName, $startTime, $endTime, $shiftHr, $locationId, $excludeShiftId = null)
+    {
+        $this->db->where('shift_name', $shiftName);
+        $this->db->where('start_time', $startTime);
+        $this->db->where('end_time', $endTime);
+        $this->db->where('shift_hr', $shiftHr);
+        $this->db->where('company_id', $this->session->userdata('company_data')['company_id']);
+        $this->db->where('location_id', $locationId);
+        if ($excludeShiftId !== null && $excludeShiftId !== '') {
+            $this->db->where('shift_id !=', $excludeShiftId);
+        }
+        return $this->db->get('ank_shift')->row();
     }
 
     public function shiftDelete($id)

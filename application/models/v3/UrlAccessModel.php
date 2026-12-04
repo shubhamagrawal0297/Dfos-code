@@ -162,12 +162,53 @@ class UrlAccessModel extends CI_Model
     }
 
     //@mitesh@02092026#UserTaskActivityTransfer - home sidebar, no module selection required
-    public function canAccessTaskTransfer($allowed_roles = array(2))
+    //@mitesh@25112026#TaskTransferItAdminAccess - Single gate for page + preview/users/details/store
+    public function canAccessTaskTransfer()
     {
         if ($this->module_id) {
             $this->User->setSessionModuleId($this->user_id, null);
         }
-        $this->checkRoleBasedAccess($allowed_roles);
+        // Company Admin always; IT Admin only when Digital Twin "Can Access Task Transfer" is on
+        if (!$this->hasTaskTransferAccess()) {
+            $this->redirectToDashboard();
+        }
+    }
+
+    //@mitesh@25112026#TaskTransferItAdminAccess
+    public function hasTaskTransferAccess()
+    {
+        if ((int) $this->user_role === self::ROLE_COMPANY_ADMIN) {
+            return true;
+        }
+        if ((int) $this->user_role !== self::ROLE_IT_ADMIN) {
+            return false;
+        }
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_task_transfer)
+            && (int) $specialAccess->can_access_task_transfer === 1;
+    }
+
+    public function hasBoldReportAssignAccess()
+    {
+        if ((int) $this->user_role === self::ROLE_COMPANY_ADMIN) {
+            return true;
+        }
+        if ((int) $this->user_role !== self::ROLE_IT_ADMIN) {
+            return false;
+        }
+        $specialAccess = $this->canAccessDataAPI($this->user_id);
+        return $specialAccess
+            && isset($specialAccess->can_access_bold_report_assign)
+            && (int) $specialAccess->can_access_bold_report_assign === 1;
+    }
+
+    public function canAccessBoldReportAssign()
+    {
+        $this->canAcessSettings([self::ROLE_COMPANY_ADMIN, self::ROLE_IT_ADMIN]);
+        if (!$this->hasBoldReportAssignAccess()) {
+            $this->redirectToDashboard();
+        }
     }
 
     //@mitesh@26112024#brokenaccesscontrol

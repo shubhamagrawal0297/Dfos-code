@@ -70,8 +70,15 @@ class PlantController extends CI_Controller {
 
         $id= $this->input->post("plant_id"); //update
         $is_tracking_allowed= $this->input->post("is_tracking_allowed");
+        $plant_name = is_string($plant_name) ? trim($plant_name) : '';
+        // [Shiv shankar - 27 Nov 2026 - shared text validation helper]
+        $nameError = dfos_text_error($plant_name, 'Name', 100);
+        if ($nameError !== '') {
+            $this->session->set_flashdata('error', $nameError);
+            redirect($url);die();
+        }
 
-        if(!$plant_name || !$site_id)
+        if(!$site_id)
         {
             redirect($url);die();
         }

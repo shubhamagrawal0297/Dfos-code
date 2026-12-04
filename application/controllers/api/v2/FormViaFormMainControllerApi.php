@@ -402,7 +402,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         if(!$audit_temp_file){
             $status = "error";
-            $message = "Something went wrong";
+            $message = $this->ImageUpload->uploadFailureReason('audit_temp_file');
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
@@ -1444,7 +1444,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         if(!$audit_temp_file){
             $status = "error";
-            $message = "Something went wrong";
+            $message = $this->ImageUpload->uploadFailureReason('audit_temp_file');
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
@@ -1987,7 +1987,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $mainAuditID = $answer_data->linked_mainaudit_id ? $answer_data->linked_mainaudit_id : $answer_data->fvf_main_audit_id;
                 $formType = $answer_data->linked_mainaudit_id ? 3 : 1;
                 $matchAnswer = $answer;
-                $processCategoryData = $this->db->query("SELECT color_code FROM form_via_form_processcate_conditions WHERE left_form_id = {$answer_data->fvf_main_form_id} AND left_form_type = {$formType} AND process_type = 1 AND question_id = {$answer_data->fvf_main_field_id} AND answer_value = '{$matchAnswer}' LIMIT 1")->row();
+                $processCategoryData = $this->db->query(
+                    'SELECT color_code FROM form_via_form_processcate_conditions WHERE left_form_id = ? AND left_form_type = ? AND process_type = 1 AND question_id = ? AND answer_value = ? LIMIT 1',
+                    array((int) $answer_data->fvf_main_form_id, (int) $formType, (int) $answer_data->fvf_main_field_id, (string) $matchAnswer)
+                )->row();
                 //Match new answer with process conditions and update color
                 if($processCategoryData && $processCategoryData->color_code) {
                     $processCategorizationAuditData = json_encode(array("audit_id"=>$answer_data->fvf_main_audit_id,"answer_id"=>$fvf_main_ans_id,"answer"=>$matchAnswer));

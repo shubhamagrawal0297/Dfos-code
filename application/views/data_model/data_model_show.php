@@ -69,6 +69,10 @@ $this->load->view("layout/header");
     th:first-child, td:first-child {
         min-width: 70px;
     }
+    #sample_2.data-model-multi-print-on th:first-child,
+    #sample_2.data-model-multi-print-on td:first-child {
+        min-width: 140px;
+    }
     #sample_2_filter input { 
         border: 1px solid #dbe3ee !important;
         border-radius: 8px !important;
@@ -76,6 +80,22 @@ $this->load->view("layout/header");
     #sample_2 tbody.data-model-list-loading {
         opacity: 0.45;
         pointer-events: none;
+    }
+    #sample_2 .data-model-print-check {
+        display: inline-block;
+        vertical-align: middle;
+        margin: 0 10px 0 0;
+        line-height: 1;
+    }
+    #sample_2 .data-model-print-check .m-checkbox {
+        margin: 0;
+        padding-left: 28px;
+        min-height: 24px;
+        line-height: 24px;
+    }
+    #sample_2 .data-model-print-check .m-checkbox > span {
+        top: 0;
+        margin: 0;
     }
 </style>
 
@@ -90,7 +110,10 @@ $this->load->view("layout/header");
                 </div>
 
                 <a href="<?=site_url('admin/data/model/lineup/');?><?=$data_model_id?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
-                <button class="btn btn-white hidden btn-export" title="Export File?" rel="<?=$data_model_id;?>" data-rel="row" style="float: right; background-color: rgb(248, 250, 252) !important; margin-top: 14px; width: 100px;" >Export</button>&nbsp;&nbsp;
+                <button class="btn btn-white hidden btn-export" title="Export File?" rel="<?=$data_model_id;?>" data-rel="row" style="float: right; background-color: rgb(248, 250, 252) !important; margin-top: 14px; width: 100px;" >Export</button>
+                <?php if (!empty($multi_print)) : ?>
+                <button type="button" class="btn btn-white hidden" id="data_model_print_selected" title="Print one sticker for each selected row" style="float: right; background-color: rgb(248, 250, 252) !important; margin-top: 14px; margin-right: 12px; width: auto; white-space: nowrap;">Print selected</button>
+                <?php endif; ?>
             </div>
         </div>
         <?php $this->load->view("layout/flash_messages"); ?>
@@ -98,10 +121,10 @@ $this->load->view("layout/header");
             
             <input type="hidden" id="data_model_id" value="<?=$data_model_id?>"> <div class="m-portlet__body" style="padding-top: 0 !important;">
                 <div class="table-responsive">
-                    <table id="sample_2" class="table-bordered display  hidden" style="width:100%;">
+                    <table id="sample_2" class="table-bordered display hidden<?= !empty($multi_print) ? ' data-model-multi-print-on' : '' ?>" style="width:100%;">
                         <thead>
                             <tr>
-                                <th>Action</th>
+                                <th><?php if (!empty($multi_print)) : ?><div class="m-checkbox-list data-model-print-check"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" id="data_model_print_all" title="Select all rows on this page"><span></span></label></div> <?php endif; ?>Action</th>
                                 <th>Reference audit ID</th>
                                 <?php foreach ($tags_list as $key => $value) : ?>
                                     <?php if(in_array($value->data_tag_column,$columns_list)) : ?>
@@ -117,6 +140,7 @@ $this->load->view("layout/header");
                                 'columns_list' => $columns_list,
                                 'data_model_id' => $data_model_id,
                                 'assignee_delete' => $assignee_delete,
+                                'multi_print' => !empty($multi_print) ? 1 : 0,
                             ]); ?>
                         </tbody>
                     </table>
@@ -165,6 +189,14 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<?php
+$stickerAppPath = parse_url(base_url(), PHP_URL_PATH);
+$stickerAppPath = is_string($stickerAppPath) ? strtolower(rtrim($stickerAppPath, '/')) : '';
+$isHriSticker = ($stickerAppPath === '/hri' || substr($stickerAppPath, -4) === '/hri');
+?>
+<script>window.dataModelStickerTemplate = <?= $isHriSticker ? "'hri'" : "'sku'" ?>;</script>
+<script src="<?=site_url();?>assets/js/BrowserPrint-3.1.250.min.js"></script>
+<script src="<?=site_url();?>assets/js/data_model_zebra_label.js?v=20261125e"></script>
 
 <style type="text/css">
     #sample_1 tbody td {
@@ -259,6 +291,7 @@ if ($columnRulesJson === false) {
                     }
                     $tbody.html(response.tbody);
                     $('.data-model-list-pagination').html(response.pagination);
+                    $('#data_model_print_all').prop('checked', false);
                     listOffset = response.offset || 0;
                     lastLoadedSearch = searchTerm;
                     lastLoadedOffset = listOffset;
@@ -311,6 +344,136 @@ if ($columnRulesJson === false) {
             loadDataModelList(pageOffset);
         });
     });
+
+    var dataModelListPrinter = null;
+    var dataModelPrintRequest = null;
+
+    function initDataModelListPrinter() {
+        if (typeof BrowserPrint === 'undefined') {
+            dataModelListPrinter = null;
+            return;
+        }
+        BrowserPrint.getDefaultDevice('printer', function (device) {
+            dataModelListPrinter = device || null;
+        }, function () {
+            dataModelListPrinter = null;
+        });
+    }
+
+    function selectedDataModelPrintIds() {
+        var ids = [];
+        $('.data-model-print-row:checked').each(function () {
+            var id = parseInt($(this).val(), 10);
+            if (!isNaN(id) && id > 0) {
+                ids.push(id);
+            }
+        });
+        return ids;
+    }
+
+    function syncDataModelPrintAll() {
+        var $boxes = $('.data-model-print-row:not(:disabled)');
+        var checked = $boxes.filter(':checked').length;
+        $('#data_model_print_all').prop('checked', $boxes.length > 0 && checked === $boxes.length);
+    }
+
+    function dataModelPrintSkipMessage(printed, skipped) {
+        if (skipped < 1) {
+            return '';
+        }
+        var skippedLabel = skipped === 1 ? 'row was' : 'rows were';
+        if (printed < 1) {
+            return 'No stickers were printed. ' + skipped + ' selected ' + skippedLabel + ' skipped because they have no QR data.';
+        }
+        var printedLabel = printed === 1 ? 'sticker' : 'stickers';
+        return 'Sent ' + printed + ' ' + printedLabel + '. ' + skipped + ' selected ' + skippedLabel + ' skipped because they have no QR data.';
+    }
+
+    function finishDataModelPrintQueue($button, message) {
+        $button.prop('disabled', false);
+        if (message) {
+            alert(message);
+        }
+    }
+
+    function sendDataModelStickerAt(labels, index, skipped, $button) {
+        if (index >= labels.length) {
+            finishDataModelPrintQueue($button, dataModelPrintSkipMessage(labels.length, skipped));
+            return;
+        }
+        dataModelListPrinter.send(buildDataModelStickerZpl(labels[index]), function () {
+            sendDataModelStickerAt(labels, index + 1, skipped, $button);
+        }, function (error) {
+            finishDataModelPrintQueue($button, 'Print failed: ' + error);
+        });
+    }
+
+    function sendDataModelStickerJob(labels, skipped) {
+        var printable = [];
+        (labels || []).forEach(function (label) {
+            if (label && label.qrString) {
+                printable.push(label);
+            }
+        });
+        var $button = $('#data_model_print_selected');
+        if (printable.length === 0) {
+            finishDataModelPrintQueue($button, dataModelPrintSkipMessage(0, skipped) || 'No stickers were printed.');
+            return;
+        }
+        $button.prop('disabled', true);
+        sendDataModelStickerAt(printable, 0, skipped, $button);
+    }
+
+    if (<?= !empty($multi_print) ? 'true' : 'false' ?>) {
+    initDataModelListPrinter();
+
+    $('#data_model_print_all').on('change', function () {
+        $('.data-model-print-row:not(:disabled)').prop('checked', $(this).is(':checked'));
+    });
+
+    $('#sample_2').on('change', '.data-model-print-row', syncDataModelPrintAll);
+
+    $('#data_model_print_selected').on('click', function () {
+        var ids = selectedDataModelPrintIds();
+        if (ids.length === 0) {
+            alert('Select at least one row to print.');
+            return;
+        }
+        if (!dataModelListPrinter) {
+            initDataModelListPrinter();
+            alert('Printer is not ready. Check that Zebra Browser Print is running, then try again.');
+            return;
+        }
+        if (dataModelPrintRequest) {
+            return;
+        }
+        var $button = $(this);
+        $button.prop('disabled', true);
+        dataModelPrintRequest = $.ajax({
+            type: 'GET',
+            url: site_url + 'admin/data_model/DataModelController/dataModelPrintLabels',
+            data: {
+                data_model_id: $('#data_model_id').val(),
+                ids: ids.join(',')
+            },
+            dataType: 'json',
+            success: function (response) {
+                if (!response || response.status !== 'success') {
+                    alert((response && response.message) ? response.message : 'Could not prepare the stickers.');
+                    return;
+                }
+                sendDataModelStickerJob(response.labels || [], parseInt(response.skipped, 10) || 0);
+            },
+            error: function () {
+                alert('Could not prepare the stickers. Please try again.');
+            },
+            complete: function () {
+                dataModelPrintRequest = null;
+                $button.prop('disabled', false);
+            }
+        });
+    });
+    }
 
     var total_count = "<?=count($row_list) ?? 0;?>";
     total_count--;
@@ -492,6 +655,9 @@ if ($columnRulesJson === false) {
         
         // Add action buttons: SAVE NEW and DELETE
         row_html += '<td>';
+        <?php if (!empty($multi_print)) : ?>
+        row_html += '<div class="m-checkbox-list data-model-print-check"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" class="data-model-print-row" value="0" title="Select for print" disabled><span></span></label></div>';
+        <?php endif; ?>
         row_html += '<a href="javascript:void(0)" class="mr-2 action-icon saveNewRow" title="Save New" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>'; // Special button for new rows
         row_html += '<i class="fa fa-close action-icon deleteRow" title="Delete" data-id="0"></i>';
         row_html += '</td>';
@@ -632,6 +798,10 @@ if ($columnRulesJson === false) {
                     var actionCell = $row.find('td:first');
                     actionCell.find('.saveNewRow').remove(); // Remove "Save New"
                     actionCell.prepend('<a href="javascript:void(0)"class="action-icon editRow" title="Edit" ><img src="<?=site_url()?>assets/image_used/edit.svg" width="16px"></a><a href="javascript:void(0)" style="display:none;" class="mr-2 action-icon saveRow" title="Save" ><img src="<?=site_url();?>assets/image_used/document-text-active.svg" width="16px"></a>');
+                    var savedPrintId = parseInt(response.new_id, 10);
+                    if (!isNaN(savedPrintId) && savedPrintId > 0) {
+                        actionCell.find('.data-model-print-row').val(String(savedPrintId)).prop('disabled', false);
+                    }
                     
                     // alert('Row Saved!'); // Optional
                 } else {

@@ -8,7 +8,7 @@
     width: 100% !important;
 }
 .m-aside-left{
-    width: 200px;
+    width: 220px;
 }
 .m-aside-menu .m-menu__nav .m-menu__item{
     padding: 5px 15px 5px 15px;
@@ -27,7 +27,7 @@
 }
 /* Logo design */
 .m-brand{
-    width: 200px;
+    width: 220px;
     padding: 0px 15px; /**Left side spacing**/
 }
 .m-stack.m-stack--general.m-stack--ver > .m-stack__item.m-stack__item--center{
@@ -97,10 +97,10 @@
         display: flex !important;
     }
     .m-aside-left--fixed .m-body{
-        padding-left: 200px;
+        padding-left: 220px;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu{
-        margin-left: 185px !important;
+        margin-left: 205px !important;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu--minimized{
         margin-left: 60px !important;
@@ -192,16 +192,32 @@
         z-index: 6;
         background: inherit;
     }
-    /* Metronic mCustomScrollbar: hide rail until menu hover (only when present) */
-    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools {
-        opacity: 0 !important;
-        transition: opacity 0.15s ease;
-    }
+    /* Metronic mCustomScrollbar rail stays hidden; wheel and touch still scroll */
+    #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools,
     #m_aside_left:has(.sidebar-support-section) #m_ver_menu:hover .mCSB_scrollTools,
     #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools:hover,
     #m_aside_left:has(.sidebar-support-section) #m_ver_menu .mCSB_scrollTools .mCSB_dragger:active {
-        opacity: 1 !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
     }
+}
+/* Hide the sidebar scroll line. overflow-y stays auto so scrolling still works. */
+#m_aside_left #m_ver_menu,
+#m_aside_left #m_ver_menu .mCustomScrollBox {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+#m_aside_left #m_ver_menu::-webkit-scrollbar,
+#m_aside_left #m_ver_menu .mCustomScrollBox::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+    background: transparent !important;
+}
+#m_aside_left #m_ver_menu .mCSB_scrollTools {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none;
 }
 .sidebar-support-card {
     pointer-events: auto;

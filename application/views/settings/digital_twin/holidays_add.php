@@ -47,6 +47,35 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 		top: 50%;
 		transform: translateY(-50%);
 		pointer-events: none;
+		width: 18px;
+		height: 18px;
+	}
+	#sample_new_1 td {
+		vertical-align: middle !important;
+	}
+	#sample_new_1 .datepicker.txt-box {
+		height: 38px;
+		padding-right: 36px;
+	}
+	.holiday-action {
+		display: flex;
+		align-items: center;
+		min-height: 38px;
+	}
+	.holiday-action .removebooleantag {
+		float: none !important;
+		margin: 0 !important;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		line-height: 1;
+	}
+	.holiday-action .removebooleantag img {
+		display: block;
+		width: 16px;
+		height: 16px;
 	}
 	.add-new-btn {
         background-color: #f5f5f5;
@@ -114,14 +143,14 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 										</td> -->
 										<td>
 											<input type="hidden" name="id[]" value="<?=$row->id;?>" >
-											<div class="position-relative"><input type="text" name="holiday_date[]" class="form-control m-input datepicker txt-box " value="<?=!empty($row->holiday_date) ? date('m/d/Y',strtotime($row->holiday_date)) : '';?>" onkeydown="event.preventDefault()" required  ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
+											<div class="position-relative"><input type="text" name="holiday_date[]" class="form-control m-input datepicker txt-box " value="<?=!empty($row->holiday_date) ? date('m/d/Y',strtotime($row->holiday_date)) : date('m/d/Y');?>" placeholder="Select Date" onkeydown="event.preventDefault()" required  ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" alt=""></div>
 										</td>
 										<td>
 											<input type="text" name="holiday_remark[]" class="form-control m-input"  value="<?=!empty($row->holiday_remark) ? $row->holiday_remark : '';?>" placeholder="remark">
 										</td>
 										<td>
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i> -->
-										<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+										<div class="holiday-action"><i style="cursor: pointer;" class="removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" alt=""></i></div>
 										</td>
 									</tr>
 									<?php } }else{ ?>
@@ -130,14 +159,14 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 											<input type="text" class="form-control m-input" name="holiday_year[]" placeholder="year" >
 										</td> -->
 										<td>
-											<div class="position-relative"><input type="text" name="holiday_date[]" onkeydown="event.preventDefault()" required class="form-control m-input datepicker txt-box "><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
+											<div class="position-relative"><input type="text" name="holiday_date[]" onkeydown="event.preventDefault()" required class="form-control m-input datepicker txt-box " value="<?= date('m/d/Y'); ?>" placeholder="Select Date"><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" alt=""></div>
 										</td>
 										<td>
 											<input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark">
 										</td>
 										<td>
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i> -->
-										<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+										<div class="holiday-action"><i style="cursor: pointer;" class="removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" alt=""></i></div>
 										</td>
 									</tr>
 								<?php }?>
@@ -241,29 +270,32 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     });
 </script>
 <script type="text/javascript">
+	function removeHolidayRow($row) {
+		var table = $('#sample_new_1').DataTable();
+		table.row($row).remove().draw(false);
+	}
 	$(".addcloneTableRow").click(function(){
 		/*<td><input type="year" class="form-control m-input" name="holiday_year[]" placeholder="year" ></td>*/
         // var row_html = '<tr><td><input type="text" name="holiday_date[]" class="form-control datepicker m-input" onkeydown="event.preventDefault()" required ></td><td><input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
-        var row_html = '<tr><td><div class="position-relative"><input type="text" name="holiday_date[]" class="form-control datepicker m-input txt-box" onkeydown="event.preventDefault()" placeholder="Select Date" required ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div></td><td><input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark"></td><td><i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i></td></tr>';
-        $("#sample_new_1").append(row_html);
-        $( ".datepicker" ).datepicker();
-        
+        var row_html = '<tr><td><div class="position-relative"><input type="text" name="holiday_date[]" class="form-control datepicker m-input txt-box" onkeydown="event.preventDefault()" placeholder="Select Date" value="<?= date('m/d/Y'); ?>" required ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" alt=""></div></td><td><input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark"></td><td><div class="holiday-action"><i style="cursor: pointer;" class="removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" alt=""></i></div></td></tr>';
+        var $row = $(row_html);
+        $('#sample_new_1').DataTable().row.add($row.get(0)).draw(false);
+        $row.find('.datepicker').datepicker();
     });
     $("#sample_new_1").on('click','.removebooleantag',function(){
         var id = $(this).attr("data-id");
-        if(typeof id !='undefined' && id != ''){
-            var dtConfirmTarget = $(this);
+        var $row = $(this).closest('tr');
+        if(typeof id !='undefined' && id !== ''){
 //@Nilesh@16102026##-Delete confirm uses the shared Digital Twin popup
 showDtConfirmSwal('Delete', 'Are you sure to delete!', 'Yes, Delete').then(function(result) {
     if (result.isConfirmed) {
-                dtConfirmTarget.parent().parent().remove();
+                removeHolidayRow($row);
                 delete_holidays(id);
-            
     }
 });
-        }else{
-            $(this).parent().parent().remove();
+            return;
         }
+        removeHolidayRow($row);
     });
     function delete_holidays(id){
         $.ajax({

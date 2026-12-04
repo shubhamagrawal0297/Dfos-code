@@ -13,11 +13,6 @@ $this->load->view("layout/header");
     table#sample_1.dataTable.no-footer { border-bottom: none !important;}
 	#sample_2_wrapper { margin-top: 0;}
 	#sample_2 th:nth-child(8) { min-width: 115px; }
-	.model-plan-note {
-		margin: 0 0 12px;
-		font-size: 12px;
-		color: #7e8299;
-	}
 	.req-star {
 		color: #f4516c;
 		font-weight: 700;
@@ -54,6 +49,23 @@ $this->load->view("layout/header");
 	#sample_2 .form-control.error {
 		border-color: #f4516c !important;
 	}
+	/* Listing grid fills the card. table-responsive display:block kept columns content-sized and left a gap after Status. */
+	#sample_1_wrapper {
+		width: 100%;
+		max-width: 100%;
+	}
+	#sample_1.table-responsive {
+		display: table !important;
+		width: 100% !important;
+		max-width: 100%;
+		table-layout: auto;
+		overflow: visible;
+	}
+	#sample_1.table-responsive th,
+	#sample_1.table-responsive td {
+		white-space: normal;
+		vertical-align: middle;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -82,18 +94,17 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/mouldStore');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<input type="hidden" name="location_id" value="<?=$location_id;?>">
-				<p class="model-plan-note"><span class="req-star">*</span> Required fields</p>
 				<div class="m-portlet__body">
-					<table id="sample_2" class="table table-bordered resourceTbl">
+					<table id="sample_2" class="table table-bordered resourceTbl model-plan-table">
 						<thead>
 							<tr>
 								<th>Model/Product/SKU<span class="req-star">*</span></th>
 								<th>FG/SAP Code<span class="req-star">*</span></th>
 								<th>Multiplier<span class="req-star">*</span></th>
 								<th>Active Multiplier<span class="req-star">*</span></th>
-								<th>Cavity Weight (In Gram)<span class="req-star">*</span></th>
+								<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => true)); ?></th>
 								<th>Energy Multiplier<span class="req-star">*</span></th>
-								<th>Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec<span class="req-star">*</span></th>
+								<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => true)); ?></th>
 								<!-- <th>ICT Frequency</th> -->
 								<th>UploadImage</th>
 								<th>Action</th>
@@ -117,13 +128,13 @@ $this->load->view("layout/header");
 									<input type='number' class="form-control m-input" name="active_cavities[]"  step="0.1"  min="0" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : "");?>"    placeholder="No. of Active Cavities" required="required" data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>" min="0"    placeholder="Cavity Weight (In Gram)" required="required" data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
+									<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>" min="0"    placeholder="e.g. 12" required="required" data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
 								</td>
 								<td>
 									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>" min="0"    placeholder="Energy Multiplier" required="required" data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." />
 								</td>
 								<td>
-									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>" min="0"  placeholder="Ideal Cycle Time" required="required" data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
+									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>" min="0"  placeholder="e.g. 1500" required="required" data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." /><span class="model-unit-note">1 sec = 1000 ms</span>
 								</td>
 								<!-- <td>
 									<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?=(!empty($edit_data) ? $edit_data->ict_frequency : "");?>"    placeholder="No. of Active Cavities" required="required" />
@@ -167,7 +178,7 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class="table-bordered display table-responsive" style="width:100%">
+			<table id="sample_1" class="table-bordered display table-responsive model-plan-table" style="width:100%">
 				<thead>
 					<tr> 
 						<th>Sr.No</th>
@@ -177,9 +188,9 @@ $this->load->view("layout/header");
 						<th>FG/SAP Code</th>
 						<th>Multiplier</th>
 						<th>Active Multiplier</th>
-						<th>Cavity Weight (In Gram)</th>
+						<th class="model-col-weight"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Cavity Weight (g)', 'unitTip' => 'Weight of one cavity, in grams', 'unitRequired' => false)); ?></th>
 						<th>Energy Multiplier</th>
-						<th>Ideal Cycle Time (in ml Sec.)1Sec = 1000mlSec</th>
+						<th class="model-col-ict"><?php $this->load->view('layout/model_unit_header', array('unitLabel' => 'Ideal Cycle Time (ms)', 'unitTip' => '1 sec = 1000 ms', 'unitRequired' => false)); ?></th>
 						<th>ICT Frequency</th>
 						<?php if($user_role != 8) : ?>
 							<th>Status</th>
@@ -239,12 +250,14 @@ $this->load->view("layout/header");
 </div>
 			
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('layout/model_unit_tip_assets'); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
 		"bSort":false,
         "ordering": false,
+        "autoWidth": false,
         order: [],
         dom: 'fBrtlip',
         buttons: [
@@ -313,10 +326,10 @@ $this->load->view("layout/header");
 								<input type="number" class="form-control m-input" name="active_cavities[]" step="0.1" min="0" value="" placeholder="No. of Active Cavities" required="required" data-msg-required="Please enter active multiplier." data-rule-activenotgreater="true" />
 							</td>
 							<td>
-								<input type="number" class="form-control m-input" name="cavity_weight[]" value="" min="0"   placeholder="Cavity Weight (In Gram)" required="required" data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
+								<input type="number" class="form-control m-input" name="cavity_weight[]" value="" min="0"   placeholder="e.g. 12" required="required" data-msg-required="Please enter cavity weight." data-msg-min="Cavity weight cannot be negative." />
 							</td>
 							<td>
-								<input type="number" class="form-control m-input" name="energy_multipler[]" value="" min="0" placeholder="Energy Multiplier" required="required" data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required="required" data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." />
+								<input type="number" class="form-control m-input" name="energy_multipler[]" value="" min="0" placeholder="Energy Multiplier" required="required" data-msg-required="Please enter energy multiplier." data-msg-min="Energy multiplier cannot be negative." /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="e.g. 1500" required="required" data-msg-required="Please enter ideal cycle time." data-msg-min="Ideal cycle time must be at least 1." /><span class="model-unit-note">1 sec = 1000 ms</span>
 							</td>
 							<td>
 								<label for="file-upload" class="file-upload-button" data-text="Choose File">

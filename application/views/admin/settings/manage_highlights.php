@@ -178,7 +178,7 @@
                             </td>
                             <td class="text-center">
                                 <a href="<?= site_url('admin/settings/highlights/edit/'.$data->id) ?>"><i class="fa fa-pencil text-success"></i></a>
-                                <a onclick="showSweetAlert('<?= site_url('admin/settings/highlights/delete/'.$data->id) ?>')" href="javascript:void(0)" class="ml-2"><i class="fa fa-trash text-danger"></i></a>
+                                <a class="dt-confirm-nav ml-2" data-confirm-badge="Delete" data-confirm-message="Are you sure you want to delete?" data-confirm-button="Yes, Delete" href="<?= site_url('admin/settings/highlights/delete/'.$data->id) ?>"><i class="fa fa-trash text-danger"></i></a>
                             </td>
 
                         </tr>
@@ -192,6 +192,7 @@
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <?php $this->load->view("layout/image_preview"); ?>

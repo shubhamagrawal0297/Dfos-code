@@ -86,7 +86,7 @@
 											</div>
                                         </td>
                                         <td>
-											<img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="<?=$row->operator_id;?>" />
+											<img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="<?=$row->operator_id;?>" />
                                             <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable" data-id="<?=$row->operator_id;?>"></i> -->
                                         </td>
                                        </tr>
@@ -135,7 +135,7 @@
 										</div>
                                     </td>
                                     <td>
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="" />
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="" />
                                         <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable" data-id=""></i> -->
                                     </td>
                                 </tr>
@@ -144,7 +144,7 @@
                     </table>
 					<div class="row">
 						<div class="col-12">
-							<button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+							<button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;" alt="">Add New</button>
 						</div>
 					</div>
 				</div>
@@ -301,7 +301,7 @@
     <?php endif; ?>
     $(".cloneTableRow").click(function(){
     	index++;
-        $("#sample_2").append('<tr><td><input type="hidden" name="operator_id['+index+']" value="" ><select class="form-control m-input" name="operator_user_id['+index+']" data-placeholder="Select Operator"><option value="">Select Operator</option><?php if(!empty($users_list)) : ?><?php foreach ($users_list as $ukey => $uvalue) : ?><option value="<?=$uvalue->user_id;?>" ><?=$uvalue->firstname;?> <?=$uvalue->lastname;?></option><?php endforeach; ?><?php endif; ?></select></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="planning_role['+index+']">Planning Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="downtime_role['+index+']">Downtime Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="rejection_role['+index+']" >Rejection Role<span></span></label></div></div></td><td><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="" /></td></tr>');
+        $("#sample_2").append('<tr><td><input type="hidden" name="operator_id['+index+']" value="" ><select class="form-control m-input" name="operator_user_id['+index+']" data-placeholder="Select Operator"><option value="">Select Operator</option><?php if(!empty($users_list)) : ?><?php foreach ($users_list as $ukey => $uvalue) : ?><option value="<?=$uvalue->user_id;?>" ><?=$uvalue->firstname;?> <?=$uvalue->lastname;?></option><?php endforeach; ?><?php endif; ?></select></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="planning_role['+index+']">Planning Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="downtime_role['+index+']">Downtime Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="rejection_role['+index+']" >Rejection Role<span></span></label></div></div></td><td><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="" /></td></tr>');
 		
 		$('select[name^="operator_user_id"]').select2({
 			placeholder: "Select Operator",

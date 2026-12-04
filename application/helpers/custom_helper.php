@@ -680,13 +680,8 @@ if (!function_exists('isWebDfosPhpFpmPath')) {
             return false;
         }
 
-        $paths = ['workspace', 'ppap', 'naturepearl'];
-        foreach ($paths as $path) {
-            if (strpos($_SERVER['REQUEST_URI'], $path) !== false) {
-                return true;
-            }
-        }
-        return false;
+        //@mitesh@27112026 - These web.dfos.co endpoints process jobs via php-fpm
+        return webDfosUriMatchesWorkspacePath($_SERVER['REQUEST_URI']);
     }
 }
 
@@ -736,7 +731,30 @@ if (!function_exists('isConditionalWorkspaceUrl')) {
 if (!function_exists('webDfosUriMatchesWorkspacePath')) {
     function webDfosUriMatchesWorkspacePath($uri)
     {
-        $paths = ['itc', 'ppap', 'naturepearl', 'sandbox', 'hri'];
+        $paths = [
+            'app',
+            'badshah_masala',
+            'blank_dfos',
+            'ceat',
+            'comtel',
+            'dellorto',
+            'hri',
+            'inox',
+            'itc', 
+            'mondelez',
+            'naturepearl',
+            'picl',
+            'ppap', 
+            'pravartaka',
+            'radiant',
+            'sandbox',
+            'sidwal',
+            'skh',
+            'solex',
+            'sunplast', 
+            'thewholetruth',
+            'workspace'
+            ];
         foreach ($paths as $path) {
             if (strpos($uri, $path)) {
                 return true;
@@ -1205,6 +1223,52 @@ if (!function_exists('append_dashboard_auth_token')) {
     }
 }
 
+if (!function_exists('dfos_dashboard_auth_token')) {
+    function dfos_dashboard_auth_token($userId = null)
+    {
+        $CI =& get_instance();
+        if ($userId === null || $userId === '') {
+            $sessionUser = $CI->session->userdata('is_user_logged_in');
+            if (is_array($sessionUser) && isset($sessionUser['USER_ID']) && $sessionUser['USER_ID'] !== '') {
+                $userId = $sessionUser['USER_ID'];
+            }
+        }
+        if ($userId === null || $userId === '') {
+            return '';
+        }
+        $token = $CI->AuditDashModel->getUserAuthToken($userId);
+        if (!is_string($token)) {
+            return '';
+        }
+        return trim($token);
+    }
+}
+
+if (!function_exists('is_vish_bi_report_url')) {
+    function is_vish_bi_report_url($reporturl)
+    {
+        $parts = parse_url((string) $reporturl);
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = isset($parts['scheme']) ? strtolower((string) $parts['scheme']) : '';
+        $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+        $path = isset($parts['path']) ? (string) $parts['path'] : '';
+        return $scheme === 'https' && $host === 'ai.dfos.co' && strpos($path, '/vish-bi/') === 0;
+    }
+}
+
+if (!function_exists('bold_report_view_url')) {
+    function bold_report_view_url($reportUrl, $userId = null)
+    {
+        $reportUrl = (string) $reportUrl;
+        if (is_vish_bi_report_url($reportUrl)) {
+            $reportUrl = append_dashboard_auth_token($reportUrl, dfos_dashboard_auth_token($userId));
+        }
+        return site_url() . 'admin/bold-report/view?reporturl=' . urlencode($reportUrl);
+    }
+}
+
 if (!function_exists('browser_tab_page_name')) {
     function browser_tab_page_name()
     {
@@ -1463,5 +1527,42 @@ if (!function_exists('browser_tab_is_entity_id')) {
             return false;
         }
         return $key === 'id' || substr($key, -3) === '_id';
+    }
+}
+
+// [Shiv shankar - 27 Nov 2026 - shared trim, empty, spaces, and length check]
+if (!function_exists('dfos_text_error')) {
+    function dfos_text_error($value, $label, $maxLength = 0)
+    {
+        $clean = is_string($value) ? trim($value) : '';
+        if ($clean === '') {
+            return $label . ' cannot contain only spaces.';
+        }
+        if ($maxLength > 0) {
+            $length = function_exists('mb_strlen') ? mb_strlen($clean, 'UTF-8') : strlen($clean);
+            if ($length > $maxLength) {
+                return $label . ' cannot be longer than ' . $maxLength . ' characters.';
+            }
+        }
+        return '';
+    }
+}
+
+// [Shiv shankar - 27 Nov 2026 - shared trim and spaces check for a list of fields]
+if (!function_exists('dfos_text_list_check')) {
+    function dfos_text_list_check($values, $label, $maxLength = 0)
+    {
+        if (!is_array($values)) {
+            return array('error' => $label . ' cannot contain only spaces.', 'values' => array());
+        }
+        $clean = array();
+        foreach ($values as $key => $value) {
+            $error = dfos_text_error($value, $label, $maxLength);
+            if ($error !== '') {
+                return array('error' => $error, 'values' => array());
+            }
+            $clean[$key] = trim($value);
+        }
+        return array('error' => '', 'values' => $clean);
     }
 }

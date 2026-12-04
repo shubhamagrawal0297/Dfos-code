@@ -221,17 +221,17 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="col-md-6 mb-3 userNameSelected">
+                                <div class="col-md-6 userNameSelected">
                                     <div class="support-form-group">
                                         <label class="support-label">Name<span class="support-required">*</span></label>
                                         <input required type="text" name="name" class="support-input" value="<?= $username ?>" readonly>
                                     </div>
                                 </div>
 
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6">
                                     <div class="support-form-group">
                                         <label class="support-label">Contact Number</label>
-                                        <input type="Number" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" placeholder="Contact Number">
+                                        <input type="tel" id="contact_number" name="contact_number" class="support-input" oninput="validateContactNo()" maxlength="15" placeholder="Contact Number">
                                         <div id="contactNoError" class="error text-danger" style="font-size:12px; margin-top:4px;"></div>
                                     </div>
                                 </div>
@@ -717,6 +717,7 @@ $isClosedAvailable = in_array($user_role, [2, 7]);
 </div>
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
 <?php $this->load->view("layout/DatatableJsCss");?>
@@ -1161,11 +1162,10 @@ $this->load->view("layout/image_preview");
                         // visible: "<?= $isActionAvailable ? true : false ?>",
                         render: function (data, type, detail, meta) {
                             let isClosedAvailable = `<?= $isClosedAvailable ? true : false; ?>`;
-                            var escalatemsg = "'Are you sure you want to escalate this ticket?'";
                             var html_action = '';
 
                             if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
-                                html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" onclick="return confirm(${escalatemsg})" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
+                                html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Escalate" data-confirm-message="Are you sure you want to escalate this ticket?" data-confirm-button="Yes" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
                             }
 
                             if (detail.status == 1 && isClosedAvailable) {
@@ -1513,46 +1513,30 @@ function resetForm() {
         e.preventDefault(); // Prevent immediate toggle
         const ticket_id = $(this).attr('rel');
 
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "Do you really want to Acknowledge?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: site_url + 'admin/TicketController/updteticketStatus', // Update to your actual endpoint
-                    type: 'get',
-                    data: {
-                        ticket_id: ticket_id
-                    },
-                    dataType: 'json',
-                    success: function(response) {
-                        if (response.status === 'success') {
-                            Swal.fire(
-                                'Acknowledged!',
-                                'The ticket has been acknowledged.',
-                                'success'
-                            ).then(() => {
-                                window.location.href = response.redirect_url;
-                            });
-                        } else {
-                            alert(response.message);
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        console.error(error);
-                        alert('An error occurred while communicating with the server.');
-                    }
-                });
-            }else {
-                // User cancelled the change, revert the checkbox to its previous state
-                // $this.prop("checked", !status_state);
+        showDtConfirmSwal('Acknowledge', 'Do you really want to Acknowledge?', 'Yes').then(function(result) {
+            if (!(result.isConfirmed || result.value)) {
+                return;
             }
+            $.ajax({
+                url: site_url + 'admin/TicketController/updteticketStatus',
+                type: 'get',
+                data: {
+                    ticket_id: ticket_id
+                },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.status === 'success') {
+                        showDtResultSwal('Acknowledge', 'Acknowledged!', 'The ticket has been acknowledged.').then(function() {
+                            window.location.href = response.redirect_url;
+                        });
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('An error occurred while communicating with the server.');
+                }
+            });
         });
 
         // Optional: Show modal, open form, or send AJAX

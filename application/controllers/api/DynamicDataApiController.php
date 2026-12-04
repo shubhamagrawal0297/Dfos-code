@@ -58,7 +58,16 @@ class DynamicDataApiController extends REST_Controller
                 return;
             }
             
-            $filePath = FCPATH . "uploads/apis/{$filename}.php";
+            $filename = basename(str_replace('\\', '/', (string) $filename));
+            if (preg_match('/^[A-Za-z0-9_]+$/', $filename) !== 1) {
+                $this->response([
+                    'status' => 'error',
+                    'message' => 'API not found'
+                ], 404);
+                return;
+            }
+
+            $filePath = FCPATH . 'uploads/apis/' . $filename . '.php';
             
             if (!file_exists($filePath)) {
                 $this->response([

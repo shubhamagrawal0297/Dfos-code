@@ -69,3 +69,11 @@ $hook['post_controller_constructor'][] = array(
     'filename' => 'GlobalRedirectSecurity.php',
     'filepath' => 'hooks'
 );
+
+//@bhavesh@23112026 - Add the dashboard sign-in token to Vish BI report links
+$hook['post_controller'][] = array(
+    'class'    => 'VishReportTokenHook',
+    'function' => 'inject',
+    'filename' => 'VishReportTokenHook.php',
+    'filepath' => 'hooks'
+);

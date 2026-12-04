@@ -121,8 +121,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         display: flex;
         flex-wrap: nowrap;
         align-items: center;
+        justify-content: flex-start;
         gap: 12px;
         width: 100%;
+        min-width: 0;
         margin: 0 0 12px;
     }
     #sample_1_wrapper .machine-toolbar .dataTables_filter,
@@ -135,12 +137,28 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         text-align: left;
         box-sizing: border-box;
     }
+    #sample_1_wrapper .machine-toolbar .md-filter {
+        display: flex !important;
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 0;
+        max-width: none !important;
+        margin-left: 0 !important;
+        gap: 12px;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .moduleSelect {
+        flex: 0 0 220px;
+        width: 220px !important;
+        min-width: 220px;
+        max-width: 220px;
+    }
     #sample_1_wrapper .machine-toolbar .dataTables_filter {
-        flex: 0 1 260px;
-        width: 260px;
-        min-width: 160px;
-        max-width: 100%;
+        flex: 0 0 220px;
+        width: 220px;
+        min-width: 220px;
+        max-width: 220px;
         position: relative;
+        overflow: hidden;
     }
     #sample_1_wrapper .machine-toolbar .dataTables_filter label {
         display: block;
@@ -154,15 +172,18 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         flex-wrap: nowrap;
         align-items: center;
         justify-content: flex-end;
-        gap: 8px;
+        gap: 12px;
+        max-width: 100%;
         margin-left: auto !important;
     }
     #sample_1_wrapper .machine-toolbar div.dt-buttons .btn,
     #sample_1_wrapper .machine-toolbar div.dt-buttons .dt-button,
     #sample_1_wrapper .machine-toolbar #btnFilterModule {
+        flex: 0 0 auto !important;
         height: 38px !important;
         min-height: 38px;
         width: auto !important;
+        min-width: max-content;
         margin: 0 !important;
         padding: 0 14px !important;
         display: inline-flex !important;
@@ -186,6 +207,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         box-sizing: border-box;
         gap: 8px;
     }
+    /* Stay out of the first row until the toolbar move. Inline display:flex would otherwise paint it on the left during reload. */
+    .m-portlet__body > .md-filter {
+        display: none !important;
+    }
     .md-filter .moduleSelect {
         flex: 1 1 auto;
         width: auto !important;
@@ -204,33 +229,147 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         max-width: 100% !important;
         min-width: 0;
     }
-    .md-filter .select2-container--default .select2-selection--multiple {
+    /* Selected modules wrap inside the box. The caret stays on the first row so it does not sit on the next tag. */
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container--default .select2-selection--multiple {
+        position: relative;
         min-height: 38px !important;
-        height: 38px !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible;
+        border: 1px solid #E1E2E9 !important;
         border-radius: 4px;
+        background-color: #fff;
         display: flex;
         align-items: center;
+        line-height: normal !important;
     }
-    .md-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
-        display: block;
-        padding: 0 28px 0 10px !important;
-        line-height: 36px !important;
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-selection--multiple:before {
+        top: 16px;
+        right: 10px;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        width: 100%;
+        margin: 0;
+        padding: 4px 44px 4px 8px !important;
+        line-height: normal !important;
+        overflow: visible;
+        white-space: normal;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        float: none !important;
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        height: 26px;
+        margin: 2px 4px 2px 0 !important;
+        padding: 0 6px !important;
+        line-height: 24px !important;
+        font-size: 13px !important;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__clear {
+        position: absolute !important;
+        right: 22px;
+        top: 8px;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 20px !important;
+        font-size: 16px !important;
+        font-weight: 400;
+        z-index: 2;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        position: static !important;
+        top: auto !important;
+        float: none;
+        margin: 0 4px 0 0 !important;
+        line-height: 1 !important;
+        font-family: inherit;
+        font-size: 14px !important;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container .select2-search--inline {
+        float: none !important;
+        flex: 1 1 90px;
+        width: auto;
+        min-width: 90px;
         margin: 0;
     }
-    .md-filter .select2-container .select2-search--inline .select2-search__field {
-        margin-top: 0 !important;
-        height: 36px !important;
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field {
+        margin: 0 !important;
+        width: 90px;
+        min-width: 90px;
+        height: 26px !important;
+        line-height: 26px !important;
+        font-size: 13px !important;
+        font-weight: 400;
+        padding: 0 !important;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-search--inline:only-child {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-search--inline:only-child .select2-search__field {
+        width: 100% !important;
+        min-width: 0;
+    }
+    #sample_1_wrapper .machine-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field::placeholder {
+        color: #6C7D91;
+        opacity: 1;
+    }
+    .machine-module-dropdown {
+        border: 1px solid #E1E2E9;
+        border-radius: 4px;
+    }
+    .machine-module-dropdown .select2-results__option {
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
     }
     #sample_1_wrapper,
     #sample_1_wrapper table.dataTable {
         width: 100% !important;
         overflow-x: visible !important;
     }
+    /* Keep the row action menu above the table and the fixed header. */
+    #sample_1 td .dropdown {
+        position: relative;
+    }
+    body > .dropdown-menu.machine-row-menu {
+        position: fixed !important;
+        right: auto !important;
+        bottom: auto !important;
+        float: none !important;
+        transform: none !important;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        overscroll-behavior: contain;
+        z-index: 1070;
+    }
     #sample_1_wrapper .machine-toolbar .dataTables_filter input {
         width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         height: 38px !important;
         margin: 0 !important;
         box-sizing: border-box;
+    }
+    @media (max-width: 1080px) {
+        #sample_1_wrapper .machine-toolbar {
+            flex-wrap: wrap;
+        }
+        #sample_1_wrapper .machine-toolbar div.dt-buttons {
+            flex: 1 1 100%;
+            justify-content: flex-start;
+            margin-left: 0 !important;
+        }
     }
     @media (max-width: 767px) {
         #sample_1_wrapper .machine-toolbar {
@@ -250,6 +389,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         #sample_1_wrapper .machine-toolbar .md-filter {
             flex-direction: column;
             align-items: stretch;
+        }
+        #sample_1_wrapper .machine-toolbar .dataTables_filter,
+        #sample_1_wrapper .machine-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto;
+            width: 100% !important;
+            min-width: 0;
+            max-width: 100%;
         }
         #sample_1_wrapper .machine-toolbar .md-filter .col-md-4,
         #sample_1_wrapper .machine-toolbar #btnFilterModule,
@@ -506,9 +652,33 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 <!-- #end -->
 <script type="text/javascript">
     var user_role = '<?= $user_role; ?>';
+
+    function placeMachineToolbar() {
+        var $wrapper = $('#sample_1_wrapper');
+        if (!$wrapper.length || $wrapper.children('.machine-toolbar').length) {
+            return;
+        }
+        var $filter = $wrapper.children('.dataTables_filter');
+        var $buttons = $wrapper.children('div.dt-buttons');
+        if (!$filter.length && !$buttons.length) {
+            return;
+        }
+        var $toolbar = $('<div class="machine-toolbar"></div>');
+        $toolbar.append($filter);
+        $toolbar.append($('.md-filter'));
+        $toolbar.append($buttons);
+        $wrapper.prepend($toolbar);
+        if (!$('#sample_1').parent().hasClass('machine-table-scroll')) {
+            $('#sample_1').wrap('<div class="machine-table-scroll"></div>');
+        }
+    }
     $("#moduleSelect").select2({
-        placeholder: "Select Module", // Placeholder text
-        allowClear: true
+        placeholder: "Search module",
+        allowClear: true,
+        width: "100%"
+    });
+    $('#moduleSelect').on('select2:open', function() {
+        $('.select2-container--open .select2-dropdown').addClass('machine-module-dropdown');
     });
     $(document).ready(function() {
         var csrf_name = '<?= $this->security->get_csrf_token_name(); ?>';
@@ -528,7 +698,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 //'excel'
                 {
                     extend: 'excelHtml5',
-                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;" alt=""> EXCEL',
                     titleAttr: 'Excel',
                     exportOptions: {
                         //columns: ':lt(6)', // Export only the first 6 columns (ID, QR, Name, Modules, Status, Show QR)
@@ -564,7 +734,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 },
             ],
             "language": {
-                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;" alt="">',
                 "searchPlaceholder": "Search",
                 "lengthMenu": '_MENU_ items per page',
                 "info": '_START_ - _END_ of _TOTAL_ items',
@@ -574,16 +744,16 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             //  Append the QR button once the table initializes
                 $("div.dt-buttons").append(
                     '<a href="javascript:void(0)" class="btn btn-white mb-2 mr-2" rel="0" data-id="50" id="qrcode-btn">' +
-                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;" alt=""> QR Code PDF</a>'
                 );
 
                 <?php if (!in_array($user_role, array(8))): ?>
 
-                    $("div.dt-buttons").append(`<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddMachine"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add
+                    $("div.dt-buttons").append(`<button type="button" class="btn btn-white mb-2 mr-2" id="btnAddMachine"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;" alt="">Add
                         <?= $dylabels->resource_label; ?></button>`);
 
                     $("div.dt-buttons").append(
-                        '<a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white mb-2 mr-2" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
+                        '<a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white mb-2 mr-2" ><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;" alt="">Bulk Upload</a>'
                     );
                     <?php if ($company_id == 78) { ?>
                         $("div.dt-buttons").append(
@@ -591,16 +761,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         );
                     <?php } ?>
                 <?php endif; ?>
-                // @shiv-shankar - UI change moving the module filter onto the search and button row
-                var $wrapper = $('#sample_1_wrapper');
-                var $toolbar = $('<div class="machine-toolbar"></div>');
-                $toolbar.append($wrapper.children('.dataTables_filter'));
-                $toolbar.append($('.md-filter'));
-                $toolbar.append($wrapper.children('div.dt-buttons'));
-                $wrapper.prepend($toolbar);
-                if (!$('#sample_1').parent().hasClass('machine-table-scroll')) {
-                    $('#sample_1').wrap('<div class="machine-table-scroll"></div>');
-                }
+                placeMachineToolbar();
             },
             "drawCallback": function( settings ) {
                 page_limit = settings.oAjaxData.length;
@@ -666,8 +827,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         html_action += `<a class="dropdown-item machineMetadata" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
                         
                         if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
-                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Parameter" data-confirm-message="Are you sure want to create parameter to resource ?" data-confirm-button="Yes" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;
-                            html_action += `<a class="dropdown-item export_variable" rel="${detail.machine_id}" title="Export Variable" href="#"><img src="<?= site_url(); ?>assets/image_used/export.svg?>">Export Variable</a>`;
+                            html_action += `<a class="dropdown-item dt-confirm-nav" data-confirm-badge="Parameter" data-confirm-message="Are you sure want to create parameter to resource ?" data-confirm-button="Yes" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>" alt="">Parameter</a>`;
+                            html_action += `<a class="dropdown-item export_variable" rel="${detail.machine_id}" title="Export Variable" href="#"><img src="<?= site_url(); ?>assets/image_used/export.svg?>" alt="">Export Variable</a>`;
                         }
                         if (detail.compatibility_status == 1) {
                             html_action += `<a class="dropdown-item resource_setting" rel="${detail.machine_id}" title="Resource Setting"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Resource Setting">Resource Setting</a>`;
@@ -685,7 +846,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         return '\
                             <div class="dropdown">\
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px" alt="More actions">\
                                 </a>\
                                 <div class="dropdown-menu dropdown-menu-right">\
                                     '+html_action+'\
@@ -727,7 +888,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             html_action += `<i rel="${detail.machine_id}" title="Export Variable" class="fa fa-expand export_variable deleteIcon control_icons ml-2"></i>`;
                         }
                         if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30" alt="QR code"></a>`;
                         }
                         if (detail.compatibility_status == 1) {
                             html_action += `<i rel="${detail.machine_id}" title="Resource Setting" class="fa fa-cog  resource_setting deleteIcon control_icons ml-2"></i>`;
@@ -753,7 +914,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" rel="noopener noreferrer" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30" alt="QR code"></a>`;
                         }
                         return html_action;
                     }
@@ -856,15 +1017,15 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
                         if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
 
-                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="ml-2 mr-2" title="Add Matrix" style="display:inline-block"><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>"/></a>`;
-                            table_activation_btn = `<a href="javascript:void(0)" title="Table Action" style="display:inline-block" class="ml-2 mr-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>"/></a>`;
+                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="ml-2 mr-2" title="Add Matrix" style="display:inline-block"><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>" alt="Add matrix"/></a>`;
+                            table_activation_btn = `<a href="javascript:void(0)" title="Table Action" style="display:inline-block" class="ml-2 mr-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>" alt="Table action"/></a>`;
                             
                             <?php if($isBulkUploadAvailable) :?>
                                 //export_btn = `<button class="btn btn-danger btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" >Export File</button>`;
                                 //custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><span class="custom-file-control form-control"></span></label>`;
 
-                                export_btn = `<a class="btn-export ml-2 mr-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" style="display:inline-block" ><img src="<?= site_url(); ?>assets/image_used/exporticon.svg?>"/></a>`;
-                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" style="display:inline-block" ><img title="Import File" src="<?= site_url(); ?>assets/image_used/importicon.svg?>" class="importIcon"/></label>`;
+                                export_btn = `<a class="btn-export ml-2 mr-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" style="display:inline-block" ><img src="<?= site_url(); ?>assets/image_used/exporticon.svg?>" alt="Export file"/></a>`;
+                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" style="display:inline-block" ><img title="Import File" src="<?= site_url(); ?>assets/image_used/importicon.svg?>" alt="Import file" class="importIcon"/></label>`;
 
                             <?php endif; ?>
                         }
@@ -881,6 +1042,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 },
             ]
         });
+
+        placeMachineToolbar();
 
         //@Nilesh@12112025 - module filter apply button.
         $(document).on('click', '#btnFilterModule', function() {
@@ -1341,24 +1504,277 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 	});
     // end
 
-     // Use Select2's event to ensure the container exists
-    $('#moduleSelect').on('select2:select', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when selected:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
+    // The module filter sits in the toolbar and grows with the selected tags. Extra top margin would push the machine list down.
+    $('#moduleSelect').on('select2:select select2:unselect', function() {
+        $(".dataTables_scroll").css("margin-top", "0");
+    });
 
+    var machineMenuGuardUntil = 0;
+
+    function machineMenuOwner(menu) {
+        var parent = $(menu).data('parent');
+        if (!parent) {
+            return null;
+        }
+        if (parent.jquery) {
+            return parent[0] || null;
+        }
+        if (parent.nodeType === 1) {
+            return parent;
+        }
+        return null;
+    }
+
+    function isMachineActionMenu(menu) {
+        return !!(menu.querySelector && menu.querySelector('.editMachineBtn'));
+    }
+
+    function rowMachineId(dropdownEl) {
+        var row = dropdownEl.closest('tr');
+        var box = row ? row.querySelector('.rowCheckbox') : null;
+        return box ? box.getAttribute('rel') || '' : '';
+    }
+
+    function menuMachineId(menu) {
+        var link = menu.querySelector('.editMachineBtn');
+        return link ? link.getAttribute('rel') || '' : '';
+    }
+
+    function removeMachineMenuNode(menu) {
+        if (menu && menu.parentNode) {
+            menu.parentNode.removeChild(menu);
+        }
+    }
+
+    // A redraw can leave the previous row menu on the body. Drop it so the first machine does not keep those actions.
+    function removeStaleMachineMenus(keepMenu) {
+        var nodes = document.body.children;
+        var index;
+        var menu;
+        var owner;
+        var nested;
+        for (index = nodes.length - 1; index >= 0; index--) {
+            menu = nodes[index];
+            if (!menu.classList || !menu.classList.contains('dropdown-menu') || menu === keepMenu || !isMachineActionMenu(menu)) {
+                continue;
+            }
+            owner = machineMenuOwner(menu);
+            if (!owner || !document.documentElement.contains(owner)) {
+                removeMachineMenuNode(menu);
+                continue;
+            }
+            nested = owner.querySelector('.dropdown-menu');
+            if (nested && nested !== menu) {
+                removeMachineMenuNode(menu);
+            }
+        }
+    }
+
+    function removeOtherMenusForMachine(dropdownEl, machineId, keepMenu) {
+        var nodes = document.body.children;
+        var index;
+        var menu;
+        var owner;
+        for (index = nodes.length - 1; index >= 0; index--) {
+            menu = nodes[index];
+            if (!menu.classList || !menu.classList.contains('dropdown-menu') || menu === keepMenu || !isMachineActionMenu(menu)) {
+                continue;
+            }
+            owner = machineMenuOwner(menu);
+            if (owner === dropdownEl || (machineId !== '' && menuMachineId(menu) === machineId)) {
+                removeMachineMenuNode(menu);
+            }
+        }
+    }
+
+    function findMachineActionMenu(dropdownEl) {
+        var nested = dropdownEl.querySelector('.dropdown-menu');
+        var machineId = rowMachineId(dropdownEl);
+        var nodes;
+        var index;
+        var menu;
+        var owner;
+        var found = null;
+
+        if (nested) {
+            removeOtherMenusForMachine(dropdownEl, machineId, nested);
+            return nested;
+        }
+        nodes = document.body.children;
+        for (index = nodes.length - 1; index >= 0; index--) {
+            menu = nodes[index];
+            if (!menu.classList || !menu.classList.contains('dropdown-menu') || !isMachineActionMenu(menu)) {
+                continue;
+            }
+            owner = machineMenuOwner(menu);
+            if (owner === dropdownEl || (machineId !== '' && menuMachineId(menu) === machineId)) {
+                found = menu;
+                break;
+            }
+        }
+        if (found) {
+            removeOtherMenusForMachine(dropdownEl, machineId, found);
+        }
+        return found;
+    }
+
+    function hideMachineActionMenu(menu) {
+        menu.classList.remove('show');
+        menu.style.setProperty('display', 'none', 'important');
+    }
+
+    function machineMenuIsBeside(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var menuRect = menu.getBoundingClientRect();
+        if (window.getComputedStyle(menu).display === 'none' || menuRect.height < 1) {
+            return false;
+        }
+        return Math.abs(menuRect.right - rect.right) < 30
+            && (Math.abs(menuRect.top - (rect.bottom + 4)) < 28 || Math.abs(menuRect.bottom - (rect.top - 4)) < 28);
+    }
+
+    function bindMachineMenuScroll(menu) {
+        if (menu.getAttribute('data-machine-scroll-bound') === '1') {
+            return;
+        }
+        menu.setAttribute('data-machine-scroll-bound', '1');
+        menu.addEventListener('wheel', function (event) {
+            var maxScroll = menu.scrollHeight - menu.clientHeight;
+            var next;
+            if (maxScroll <= 0) {
+                event.preventDefault();
+                return;
+            }
+            next = menu.scrollTop + event.deltaY;
+            if (next < 0) {
+                next = 0;
+            } else if (next > maxScroll) {
+                next = maxScroll;
+            }
+            menu.scrollTop = next;
+            event.preventDefault();
+        }, { passive: false });
+    }
+
+    function placeMachineActionMenu(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var margin = 8;
+        var headerClearance = 88;
+        var menuWidth;
+        var menuHeight;
+        var left;
+        var top;
+        var spaceBelow;
+        var spaceAbove;
+        var available;
+
+        menu.style.setProperty('position', 'fixed', 'important');
+        menu.style.setProperty('right', 'auto', 'important');
+        menu.style.setProperty('bottom', 'auto', 'important');
+        menu.style.setProperty('float', 'none', 'important');
+        menu.style.setProperty('transform', 'none', 'important');
+        menu.style.setProperty('width', 'max-content', 'important');
+        menu.style.setProperty('display', 'block', 'important');
+        menu.style.margin = '0';
+        menu.style.zIndex = '1070';
+        menu.style.maxHeight = 'none';
+        menu.style.overflowY = 'visible';
+
+        menuWidth = menu.offsetWidth;
+        menuHeight = menu.offsetHeight;
+        left = rect.right - menuWidth;
+        if (left < margin) {
+            left = margin;
+        }
+        if (left + menuWidth > document.documentElement.clientWidth - margin) {
+            left = Math.max(margin, document.documentElement.clientWidth - menuWidth - margin);
+        }
+
+        spaceBelow = window.innerHeight - rect.bottom - margin;
+        spaceAbove = rect.top - headerClearance;
+        top = rect.bottom + 4;
+        if (menuHeight > spaceBelow && spaceAbove > spaceBelow) {
+            top = rect.top - menuHeight - 4;
+        }
+        if (top < headerClearance) {
+            top = headerClearance;
+        }
+        available = window.innerHeight - top - margin;
+        if (available < menuHeight) {
+            menu.style.maxHeight = available + 'px';
+            menu.style.overflowY = 'auto';
+        }
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+        menu.style.overscrollBehavior = 'contain';
+        bindMachineMenuScroll(menu);
+        machineMenuGuardUntil = Date.now() + 200;
+    }
+
+    $('#sample_1').on('draw.dt', function () {
+        removeStaleMachineMenus(null);
     });
-    $('#moduleSelect').on('select2:unselect', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when remove:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-        // Reset padding-left for search field
-        $(".select2-search__field").css("padding-left", 10 + "px");
-    });
+
+    window.addEventListener('scroll', function () {
+        var menus;
+        var index;
+        if (Date.now() < machineMenuGuardUntil || document.querySelector('.dropdown-menu.machine-row-menu:hover')) {
+            return;
+        }
+        menus = document.querySelectorAll('.dropdown-menu.machine-row-menu');
+        for (index = 0; index < menus.length; index++) {
+            hideMachineActionMenu(menus[index]);
+        }
+    }, true);
+
+    // The shared dropdown placer pins a tall first-row menu to the top of the page, which hides that machine's actions.
+    document.addEventListener('click', function (e) {
+        var toggle;
+        var dropdownEl;
+        var menu;
+        var others;
+        var index;
+
+        if (!e.target || typeof e.target.closest !== 'function') {
+            return;
+        }
+        toggle = e.target.closest('#sample_1 [data-toggle="dropdown"]');
+        if (!toggle) {
+            return;
+        }
+        dropdownEl = toggle.closest('.dropdown');
+        if (!dropdownEl) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+
+        menu = findMachineActionMenu(dropdownEl);
+        if (!menu) {
+            return;
+        }
+        if (menu.parentNode !== document.body) {
+            $(menu).detach().appendTo(document.body).data('parent', $(dropdownEl));
+        }
+        menu.classList.add('machine-row-menu');
+        others = document.body.querySelectorAll('.dropdown-menu');
+        for (index = 0; index < others.length; index++) {
+            if (others[index] === menu) {
+                continue;
+            }
+            if (others[index].classList.contains('machine-row-menu')) {
+                hideMachineActionMenu(others[index]);
+                continue;
+            }
+            others[index].classList.remove('show');
+            others[index].style.display = 'none';
+        }
+        if (machineMenuIsBeside(toggle, menu)) {
+            hideMachineActionMenu(menu);
+            return;
+        }
+        placeMachineActionMenu(toggle, menu);
+    }, true);
 </script>
 
 <?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -23,9 +23,41 @@ li.section {
 
 /* Drag icon */
 .dragIcon {
-    width: 20px;
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
     cursor: grab;
-    opacity: 0.7;
+    opacity: 1;
+}
+.change-preview-note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #3f4254;
+    margin-left: 25px;
+}
+.change-preview-note strong {
+    color: #1f2937;
+    font-weight: 600;
+}
+.seq-arrow-box {
+    position: relative;
+}
+.seq-arrow-box::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #5867dd;
+    border-bottom: 2px solid #5867dd;
+    display: block;
+}
+.move-up::before {
+    transform: rotate(-135deg);
+    margin-top: 4px;
+}
+.move-down::before {
+    transform: rotate(45deg);
+    margin-top: -4px;
 }
 
 /* Content */
@@ -102,6 +134,11 @@ li.section {
     outline: 1px dashed #5867dd;
     outline-offset: 2px;
 }
+
+.m-portlet .m-portlet__body
+{
+    padding: 10px 30px;
+}
 </style>
 
 <div class="m-content">
@@ -123,13 +160,13 @@ li.section {
 
         <div class="m-portlet__body">
 
-            <div class="mt-3 col-md-12">
+            <p class="change-preview-note">
                 <strong>Note:</strong>
-                <small>You can change the sequence using
-                <b>drag & drop</b>,
+                You can change the sequence using
+                <b>drag &amp; drop</b>,
                 the <b>Up / Down arrow icons</b>,
-                or by <b>clicking the name and using the keyboard ↑ / ↓ arrows</b>.</small>
-            </div>
+                or by <b>clicking the name and using the keyboard ↑ / ↓ arrows</b>.
+            </p>
             
             <div class="sortable-sections p-3">
 
@@ -142,7 +179,7 @@ li.section {
                             sort="<?= $value->order_sequence ?>">
 
                             <img src="<?= site_url(); ?>assets/image_used/drag-icon.svg"
-                                 class="dragIcon">
+                                 class="dragIcon" alt="">
 
                             <div class="section-content">
                                 <strong><?= $value->fvf_section_name ?></strong>
@@ -151,8 +188,8 @@ li.section {
 
                             <div class="section-actions">
                                 <div class="order-badge"><?= $key + 1 ?></div>
-                                <i class="fa-solid fa-chevron-up move-up seq-arrow-box"></i>
-                                <i class="fa-solid fa-chevron-down move-down seq-arrow-box"></i>
+                                <span class="move-up seq-arrow-box" role="button" aria-label="Move up"></span>
+                                <span class="move-down seq-arrow-box" role="button" aria-label="Move down"></span>
                             </div>
 
                         </li>

@@ -283,27 +283,32 @@ $(document).ready(function () {
     $('.delete-section-image').on('click', function (e) {
         e.preventDefault();
 
-        Swal.fire({
+        showSfStatusPopup({
+            tone: 'delete',
+            badge: 'Section Image',
             title: 'Are you sure?',
-            text: "You want to remove this section image!",
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#aaa',
-            confirmButtonText: 'Yes, remove it!'
+            text: 'You want to remove this section image!',
+            showCancel: true,
+            confirmText: 'Yes, remove it!',
+            cancelText: 'Cancel',
+            confirmColor: '#ef4444'
         }).then((result) => {
-            if (result.isConfirmed) {
-                // Set hidden flag to indicate deletion
-                $('#delete_section_image_flag').val('1');
-
-                // Optionally hide the image + delete icon container
-                $(this).closest('div').hide();
-
-                Swal.fire(
-                    'Done!',
-                    'The section image will be removed on submit.',
-                    'success'
-                );
+            if (!(result && (result.isConfirmed || result.value))) {
+                return;
             }
+            // Set hidden flag to indicate deletion
+            $('#delete_section_image_flag').val('1');
+
+            // Optionally hide the image + delete icon container
+            $(this).closest('div').hide();
+
+            showSfStatusPopup({
+                tone: 'success',
+                badge: 'Section Image',
+                title: 'Done!',
+                text: 'The section image will be removed on submit.',
+                confirmText: 'OK'
+            });
         });
     });
 });

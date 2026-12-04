@@ -9,6 +9,7 @@ class BoldReportController extends CI_Controller{
     public function __construct(){
         parent::__construct();
         $this->appLoginEmail = null;
+        $this->appLoginUserId = null;
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             //@kiran@25042025 - Feature - 382122 - Route card view button in DFOS phone app - API
             $loginUserid = $this->input->get('login-userid');
@@ -16,6 +17,7 @@ class BoldReportController extends CI_Controller{
                 $loginUserid = $this->Sitefunction->decrypt($loginUserid);
                 $loginData = $this->Sitefunction->fetchDataSingleRow("users",["user_id"=>$loginUserid],"email");
                 $this->appLoginEmail = $loginData ? $loginData->email : '';
+                $this->appLoginUserId = $loginData ? $loginUserid : null;
             }else{
                 redirect("login", 'refresh');
                 die();
@@ -28,6 +30,9 @@ class BoldReportController extends CI_Controller{
     //@kiran@25072024#boldreportdfos
     public function index(){
         $reporturl = $this->input->get('reporturl');
+        if (!$this->isBoldReportServerUrl($reporturl) && $this->viewOtherReport($reporturl)) {
+            return;
+        }
         $data['report_id'] = "";
         $data['userEmail'] = $this->session->userdata("is_user_logged_in")['USER_EMAIL'] ?? $this->appLoginEmail;
 
@@ -82,6 +87,83 @@ class BoldReportController extends CI_Controller{
         endif;
         $data['reporturl'] = $reporturl;//@kiran@11112024
         $this->load->view('bold-report/bold-report-view',$data);
+    }
+
+    //@bhavesh@23112026 - xreport site1/site2 stays on the existing viewer; other hosts are handled separately
+    private function isBoldReportServerUrl($reporturl)
+    {
+        $path = parse_url((string) $reporturl, PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
+            return false;
+        }
+        return strpos($path, '/reporting/site/site1/reports/') !== false
+            || strpos($path, '/reporting/site/site2/reports/') !== false;
+    }
+
+    private function viewOtherReport($reporturl)
+    {
+        if ($this->isVishBiUrl($reporturl)) {
+            $this->viewBoldBi($reporturl);
+            return true;
+        }
+        return false;
+    }
+
+    private function isVishBiUrl($reporturl)
+    {
+        $parts = parse_url((string) $reporturl);
+        if (!is_array($parts)) {
+            return false;
+        }
+        $scheme = isset($parts['scheme']) ? strtolower((string) $parts['scheme']) : '';
+        $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+        $path = isset($parts['path']) ? (string) $parts['path'] : '';
+        return $scheme === 'https' && $host === 'ai.dfos.co' && strpos($path, '/vish-bi/') === 0;
+    }
+
+    private function viewBoldBi($reporturl)
+    {
+        $reporturl = (string) $reporturl;
+        $token = $this->dashboardAuthToken();
+        $reporturlWithToken = append_dashboard_auth_token($reporturl, $token);
+        if ($reporturlWithToken !== $reporturl) {
+            $this->redirectVishReport($reporturlWithToken);
+            return;
+        }
+        $data['reporturl'] = $reporturlWithToken;
+        $this->load->view('bold-report/bold-bi-view', $data);
+    }
+
+    private function redirectVishReport($reporturl)
+    {
+        $target = site_url('admin/bold-report/view') . '?reporturl=' . urlencode($reporturl);
+        $loginUserId = $this->input->get('login-userid');
+        if (is_string($loginUserId) && $loginUserId !== '') {
+            $target .= '&login-userid=' . urlencode($loginUserId);
+        }
+        redirect($target);
+    }
+
+    private function dashboardAuthToken()
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null || $userId === '') {
+            return '';
+        }
+        $token = $this->AuditDashModel->getUserAuthToken($userId);
+        if (!is_string($token)) {
+            return '';
+        }
+        return trim($token);
+    }
+
+    private function currentUserId()
+    {
+        $sessionUser = $this->session->userdata('is_user_logged_in');
+        if (is_array($sessionUser) && isset($sessionUser['USER_ID']) && $sessionUser['USER_ID'] !== '') {
+            return $sessionUser['USER_ID'];
+        }
+        return $this->appLoginUserId;
     }
 }
 ?>

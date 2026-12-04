@@ -204,6 +204,13 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
+    <?php if (!empty($group_error)) : ?>
+        <div class="sf-flash-banner sf-flash-banner--error alert-danger" role="alert" aria-live="polite">
+            <div class="sf-flash-banner__body">
+                <p class="sf-flash-banner__message"><?= htmlspecialchars((string) $group_error, ENT_QUOTES, 'UTF-8'); ?></p>
+            </div>
+        </div>
+    <?php endif; ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
             <div class="m-portlet m-portlet--mobile bg-white rounded-12 persona-controls-card">
@@ -238,9 +245,11 @@ $this->load->view("layout/header");
                         <div class="form-group">
                             <!-- <label>Group</label> -->
                             <select class="name form-control" name="name" id="name" style="width: 100%;">
-                                <!-- <option></option> -->
+                                <?php if (!empty($invalid_group)) : ?>
+                                    <option value="" selected><?= htmlspecialchars('Select Group', ENT_QUOTES, 'UTF-8'); ?></option>
+                                <?php endif; ?>
                                 <?php foreach($group_list as $group) :?>
-                                    <option value="<?=$group->id?>" <?= ($group->id == $group_id) ? 'selected' : '' ?>><?= $group->name ?></option>
+                                    <option value="<?= htmlspecialchars((string) $group->id, ENT_QUOTES, 'UTF-8'); ?>" <?= (empty($invalid_group) && (string) $group->id === (string) $group_id) ? 'selected' : '' ?>><?= htmlspecialchars((string) $group->name, ENT_QUOTES, 'UTF-8'); ?></option>
                                 <?php endforeach;?>
                             </select>
                         </div> 
@@ -311,7 +320,7 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     $(document).ready(function() {
         function getDefaultUserData(groupId = null){
-            var defaultUserId = groupId || '<?=$group_id?>';
+            var defaultUserId = groupId || <?= json_encode((string) $group_id); ?>;
             if (defaultUserId) {
                 $.ajax({
                     type: 'GET',

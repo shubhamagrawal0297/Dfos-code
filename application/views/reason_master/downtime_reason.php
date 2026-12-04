@@ -43,6 +43,11 @@ $this->load->view("layout/header");
 		margin: 5px; /* Add some spacing */
 	}
 
+	#btnDelete:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
 	#sample_1 thead th{
 		max-width: 750px !important;
 		min-width: 150px !important;
@@ -130,6 +135,7 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -142,8 +148,7 @@ $this->load->view("layout/header");
 			</div>
 		</div>
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="rejection_reason">
 				<input type="hidden" name="reason_type" value="downtime">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
 				<div class="m-portlet__body table-responsive">
@@ -151,7 +156,7 @@ $this->load->view("layout/header");
 						<thead>
 							<tr>
 								<th>Reason</th>
-								<th>Planned/Unplanned DOWNTIME</th>
+								<th>Planned/Unplanned Downtime</th>
 								<th>Module</th>
 								<th>Resources</th>
 								<th id="col-sm" class="text-center">Action</th>
@@ -259,7 +264,7 @@ $this->load->view("layout/header");
 					<tr>
 						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
 						<th title="Field #3">Downtime Reason</th>
-						<th>Planned/Unplanned DOWNTIME</th>
+						<th>Planned/Unplanned Downtime</th>
 						<th>Module</th>
 						<th>Resources</th>
 						<th>CreatedAt</th>
@@ -282,8 +287,8 @@ $this->load->view("layout/header");
 								<td><?= (!empty($row) ? $row->reason : ''); ?></td>
 								<td><?=($row->planned_reason == 1 ? "Planned Downtime" : "Unplanned Downtime");?></td>
 								<td><?=$module_name;?></td>
-								<td><?= $location_name; ?></td>
-								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
+								<td><?= !empty($location_name) ? str_replace(',', ', ', $location_name) : ''; ?></td>
+								<td><?= date('d/m/Y h:i A', strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a class="" href="<?= site_url('admin/reason/master/downtime-sub-reason/add/'); ?><?= $row->id; ?>" title="Add SubReason" ><i class="fa fa fa-tag deleteIcon control_icons"></i></a> -->
 
@@ -403,7 +408,7 @@ $this->load->view("layout/header");
 		initComplete: function() {
         //  Append the QR button once the table initializes
 			$("div.dt-buttons").prepend(
-				' <button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>'
+				'<button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;" disabled>Delete</button>'
 			);
 		},
 	});
@@ -444,21 +449,26 @@ $this->load->view("layout/header");
 		}
 	});
 
+	function syncDowntimeDeleteButton() {
+		var hasSelectedRow = $('#sample_1 tbody .rowCheckbox:checked').length > 0;
+		$('#btnDelete').prop('disabled', !hasSelectedRow);
+	}
+
 	$(document).ready(function () {
-		// When checkAll checkbox is clicked
 		$('.checkAll').on('change', function () {
-			// Check or uncheck all checkboxes based on the state of checkAll
 			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+			syncDowntimeDeleteButton();
 		});
 
-		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
 		$(document).on('change', '.rowCheckbox', function () {
 			if (!$('.rowCheckbox:checked').length) {
 				$('.checkAll').prop('checked', false);
 			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
 				$('.checkAll').prop('checked', true);
 			}
+			syncDowntimeDeleteButton();
 		});
+		syncDowntimeDeleteButton();
 	});
 
 	$('#samplenew_1').dataTable({

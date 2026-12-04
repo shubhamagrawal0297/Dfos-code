@@ -1,6 +1,9 @@
 <?php
 //@kiran@12122025#fvfQuestionCreateTableDesignV3
 $this->load->view('layout/header');
+?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/fvf_gui_modern_ui.css">
+<?php
 
 $questionJsonMap = [];
 if (!empty($existing_questions)) {
@@ -18,6 +21,17 @@ if ($questionJsonText === false) {
 }
 ?>
 <style>
+.swal2-container {
+    z-index: 20000;
+}
+.swal2-popup.sf-status-swal .swal2-icon {
+    display: none !important;
+}
+.swal2-popup .sf-status-popup__title,
+.swal2-popup .sf-status-popup__text,
+.swal2-popup .sf-status-popup__badge {
+    text-align: center;
+}
 .btn.btn-white {
     background-color: #fff;
     border-radius: 4px;
@@ -599,7 +613,19 @@ $(document).ready(function() {
     });
     
     $('#cancelBtn').click(function() {
-        if (confirm('Are you sure you want to cancel? All unsaved questions will be lost.')) {
+        showSfStatusPopup({
+            tone: 'warning',
+            badge: 'Questions',
+            title: 'Are you sure?',
+            text: 'Are you sure you want to cancel? All unsaved questions will be lost.',
+            showCancel: true,
+            confirmText: 'OK',
+            cancelText: 'Cancel',
+            confirmColor: '#f59e0b'
+        }).then(function (result) {
+            if (!sfStatusAccepted(result)) {
+                return;
+            }
             $('#questionsTableBody').empty();
             $('#questionsTableBody').append(`
                 <tr id="emptyRowMessage" class="empty-table-message">
@@ -609,7 +635,7 @@ $(document).ready(function() {
                 </tr>
             `);
             $('#tableFooter').show();
-        }
+        });
     });
     
     // Form validation
@@ -1035,6 +1061,85 @@ $(document).ready(function() {
 </script>
 
 <script>
+    function escapeSfStatusText(value) {
+        return $('<div>').text(value == null ? '' : String(value)).html();
+    }
+
+    function sfStatusAccepted(result) {
+        return !!(result && (result.isConfirmed || result.value));
+    }
+
+    if (typeof window.showSfStatusPopup !== 'function') {
+        window.showSfStatusPopup = function (options) {
+            var tone = options.tone || 'warning';
+            var isSuccess = tone === 'success';
+            var iconClass = isSuccess ? 'is-enable' : 'is-disable';
+            var icon = isSuccess ? '&#10003;' : '&#9888;';
+            var confirmColor = options.confirmColor;
+            var iconStyle = isSuccess
+                ? 'background:linear-gradient(135deg,#d1fae5 0%,#a7f3d0 100%);color:#047857;'
+                : 'background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);color:#b45309;';
+            var badgeStyle = isSuccess
+                ? 'background:#ecfdf5;color:#047857;'
+                : 'background:#fffbeb;color:#b45309;';
+            if (!confirmColor) {
+                if (isSuccess) {
+                    confirmColor = '#10b981';
+                } else if (tone === 'delete') {
+                    confirmColor = '#ef4444';
+                } else {
+                    confirmColor = '#f59e0b';
+                }
+            }
+            var popupHtml = '<div class="sf-status-popup" style="text-align:center;">'
+                + '<div class="sf-status-popup__icon ' + iconClass + '" style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;' + iconStyle + '">' + icon + '</div>'
+                + '<span class="sf-status-popup__badge ' + iconClass + '" style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:12px;' + badgeStyle + '">' + escapeSfStatusText(options.badge) + '</span>'
+                + '<h3 class="sf-status-popup__title" style="margin:0 0 8px;font-size:20px;font-weight:700;color:#1f2937;line-height:1.3;text-align:center;">' + escapeSfStatusText(options.title) + '</h3>'
+                + '<p class="sf-status-popup__text" style="margin:0;font-size:14px;line-height:1.6;color:#64748b;text-align:center;">' + escapeSfStatusText(options.text) + '</p>'
+                + '</div>';
+            var popupClass = 'sf-status-swal sf-status-swal-confirm';
+            if (isSuccess) {
+                popupClass += ' sf-status-swal-result';
+            }
+            return Swal.fire({
+                html: popupHtml,
+                showCancelButton: options.showCancel === true,
+                showConfirmButton: options.showConfirmButton !== false,
+                confirmButtonText: options.confirmText || 'OK',
+                cancelButtonText: options.cancelText || 'Cancel',
+                confirmButtonColor: confirmColor,
+                cancelButtonColor: '#94a3b8',
+                allowOutsideClick: false,
+                focusConfirm: false,
+                timer: options.timer || undefined,
+                customClass: { popup: popupClass },
+                onOpen: function (popup) {
+                    var defaultIcons = popup.querySelectorAll('.swal2-icon');
+                    var iconIndex;
+                    var confirmBtn = popup.querySelector('.swal2-confirm');
+                    var cancelBtn = popup.querySelector('.swal2-cancel');
+                    for (iconIndex = 0; iconIndex < defaultIcons.length; iconIndex++) {
+                        defaultIcons[iconIndex].style.display = 'none';
+                    }
+                    popup.style.borderRadius = '16px';
+                    popup.style.padding = '28px 28px 22px';
+                    if (confirmBtn) {
+                        confirmBtn.style.backgroundColor = confirmColor;
+                        confirmBtn.style.borderRadius = '999px';
+                        confirmBtn.style.minWidth = '110px';
+                        confirmBtn.style.fontWeight = '600';
+                        confirmBtn.style.boxShadow = 'none';
+                    }
+                    if (cancelBtn) {
+                        cancelBtn.style.backgroundColor = '#94a3b8';
+                        cancelBtn.style.borderRadius = '999px';
+                        cancelBtn.style.fontWeight = '600';
+                    }
+                }
+            });
+        };
+    }
+
     //@kiran@01102026 - Save Questions stays disabled until a question row exists
     function syncSaveQuestionsButton() {
         var questionCount = $('#questionsTableBody tr:not(#emptyRowMessage)').length;
@@ -1054,17 +1159,17 @@ $(document).ready(function() {
         if (is_new) {
             var question_name = $('#row_' + question_id_delete).find('.question-text').val();
             if (question_name) {
-                Swal.fire({
+                showSfStatusPopup({
+                    tone: 'delete',
+                    badge: 'Question',
                     title: 'Are you sure?',
-                    html: "<b>Do you really want to delete this Question?</b>",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    cancelButtonText: 'Cancel',
-                    confirmButtonText: 'Yes',
+                    text: 'Do you really want to delete this Question?',
+                    showCancel: true,
+                    confirmText: 'Yes',
+                    cancelText: 'Cancel',
+                    confirmColor: '#ef4444'
                 }).then((result) => {
-                    if (result.isConfirmed) {
+                    if (sfStatusAccepted(result)) {
                         $('#row_' + question_id_delete).remove();
                         $('input[name="clone_source_id[' + question_id_delete + ']"]').remove();
                         syncSaveQuestionsButton();
@@ -1079,17 +1184,17 @@ $(document).ready(function() {
         }
         //end@kiran@06032026
 
-        Swal.fire({
+        showSfStatusPopup({
+            tone: 'delete',
+            badge: 'Question',
             title: 'Are you sure?',
-            html: "<b>Do you really want to delete this Question?</b>",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            cancelButtonText: 'Cancel',
-            confirmButtonText: 'Yes',
+            text: 'Do you really want to delete this Question?',
+            showCancel: true,
+            confirmText: 'Yes',
+            cancelText: 'Cancel',
+            confirmColor: '#ef4444'
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (sfStatusAccepted(result)) {
                 $.ajax({
                     type: 'POST',
                     url: site_url + "admin/form_via_form/v3/FormQuestionCreateController/deleteQuestion",
@@ -1098,30 +1203,38 @@ $(document).ready(function() {
                     success: function(response) {
                         // Check the success flag from the response
                         if (response.success) {
-                            Swal.fire(
-                                'Deleted!',
-                                response.message || 'Question deleted successfully.',
-                                'success'
-                            ).then(() => {
+                            showSfStatusPopup({
+                                tone: 'success',
+                                badge: 'Question',
+                                title: 'Deleted!',
+                                text: response.message || 'Question deleted successfully.',
+                                confirmText: 'OK'
+                            }).then(function () {
                                 // Optionally reload or remove the question from UI
                                 window.location.reload();
                                 // OR: Remove the question element from DOM
                                 //$('#row' + question_id_delete).remove();
                             });
                         } else {
-                            Swal.fire(
-                                'Error!',
-                                response.message || 'Failed to delete question.',
-                                'error'
-                            );
+                            showSfStatusPopup({
+                                tone: 'warning',
+                                badge: 'Question',
+                                title: 'Error!',
+                                text: response.message || 'Failed to delete question.',
+                                confirmText: 'OK',
+                                confirmColor: '#ef4444'
+                            });
                         }
                     },
-                    error: function(xhr, status, error) {
-                        Swal.fire(
-                            'Error!',
-                            'An error occurred while deleting question. Please try again.',
-                            'error'
-                        );
+                    error: function() {
+                        showSfStatusPopup({
+                            tone: 'warning',
+                            badge: 'Question',
+                            title: 'Error!',
+                            text: 'An error occurred while deleting question. Please try again.',
+                            confirmText: 'OK',
+                            confirmColor: '#ef4444'
+                        });
                     }
                 });
             }

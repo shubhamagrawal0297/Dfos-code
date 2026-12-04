@@ -432,24 +432,6 @@
 		img.attr('src', src.replace('/new/', '/new_white/'));
 	}
 
-	function digitalTwinTabPath(currentPath) {
-		if (currentPath.indexOf('/admin/data/model') !== -1) {
-			return true;
-		}
-		if (/\/admin\/material\/(type|subsku)(\/|$)/.test(currentPath)) {
-			return true;
-		}
-		return /\/admin\/digital-twin-new\/(users|subusers|machines|materials|areas|area-delete|lines|line-delete|shift|sap|bot|show-log|send-mail)(\/|$|-)/.test(currentPath);
-	}
-
-	function highlightDigitalTwinSidebar() {
-		var currentPath = sidebarMenuPath(window.location.href);
-		if (!digitalTwinTabPath(currentPath)) {
-			return;
-		}
-		markSidebarMenuActive('.js-digital-twin-menu');
-	}
-
 	function highlightActivityDraftSidebar() {
 		var path = window.location.pathname;
 		var search = window.location.search || '';
@@ -635,6 +617,129 @@
 		applyWhiteSidebarIcon($parentLink);
 	}
 
+	function workflowInnerPath(path) {
+		return path.indexOf('/admin/formviaform/gui/flow-new/view-controls/') !== -1
+			|| path.indexOf('/admin/formviaform/main/field/sections/') !== -1
+			|| path.indexOf('/admin/formviaform/main/field/sections-questions/') !== -1
+			|| path.indexOf('/admin/formviaform/secondary/form/list/') !== -1
+			|| path.indexOf('/admin/formviaform/schedules-all') !== -1;
+	}
+
+	function highlightWorkflowSidebar(path) {
+		if (!workflowInnerPath(path)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvfworkflow-menu');
+		return true;
+	}
+
+	function digitalTwinInnerPath(path) {
+		if (path.indexOf('/admin/digital-twin-new/planning-machines') !== -1) {
+			return false;
+		}
+		if (path.indexOf('/admin/digital-twin-new/') !== -1) {
+			return true;
+		}
+		return pathContainsAny(path, [
+			'/admin/user/csv_upload',
+			'/admin/data/model/add',
+			'/admin/data/model/tags/',
+			'/admin/data/model/tag/',
+			'/admin/data/model/delete/',
+			'/admin/data/model/module/',
+			'/admin/data/model/data/',
+			'/admin/data/model/lineup/',
+			'/admin/shift/holidys/',
+			'/admin/settings/digital_twin/',
+			'/admin/mould/',
+			'/admin/material/type',
+			'/admin/material/subsku',
+			'/admin/material/csv/',
+			'/admin/material/insert',
+			'/admin/material/edit',
+			'/admin/material/store/tag'
+		]);
+	}
+
+	function digitalTwinTabPath(currentPath) {
+		if (currentPath.indexOf('/admin/data/model') !== -1) {
+			return true;
+		}
+		if (/\/admin\/material\/(type|subsku)(\/|$)/.test(currentPath)) {
+			return true;
+		}
+		return /\/admin\/digital-twin-new\/(users|subusers|machines|materials|areas|area-delete|lines|line-delete|shift|sap|bot|show-log|send-mail)(\/|$|-)/.test(currentPath);
+	}
+
+	function highlightDigitalTwinSidebar(path) {
+		if (digitalTwinTabPath(path)) {
+			markSidebarMenuActive('.js-digital-twin-menu');
+		}
+		if (!digitalTwinInnerPath(path)) {
+			return false;
+		}
+		var marked = false;
+		$('.m-menu__nav > .m-menu__item > a.m-menu__link[href]').each(function () {
+			var rawHref = $(this).attr('href') || '';
+			if (rawHref === '#' || rawHref === '' || rawHref.indexOf('javascript:') === 0) {
+				return;
+			}
+			var linkPath = sidebarMenuPath(rawHref);
+			if (linkPath.indexOf('/admin/digital-twin-new/') === -1) {
+				return;
+			}
+			var $link = $(this);
+			if ($link.hasClass('m-menu__item--active')) {
+				marked = true;
+				return;
+			}
+			$link.addClass('m-menu__item--active');
+			applyWhiteSidebarIcon($link);
+			marked = true;
+		});
+		return marked;
+	}
+
+	function taskToMeInnerPath(path) {
+		return path.indexOf('/admin/web/formviaform/tasktome/') !== -1;
+	}
+
+	function highlightTaskToMeSidebar(path) {
+		if (!taskToMeInnerPath(path)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvftasktome-menu');
+		return true;
+	}
+
+	function highlightScheduleSidebar(path) {
+		var $link = $('.fvfschedule-menu > a.m-menu__link').first();
+		if (!$link.length) {
+			return false;
+		}
+		var linkPath = sidebarMenuPath($link.attr('href'));
+		if (!sidebarPathMatches(path, linkPath)) {
+			return false;
+		}
+		markSidebarMenuActive('.fvfschedule-menu');
+		return true;
+	}
+
+	function highlightActiveSubmenuParents() {
+		$('.m-menu__nav > .m-menu__item').each(function () {
+			var $item = $(this);
+			if (!$item.find('.m-menu__subnav a.m-menu__item--active, .m-menu__subnav > .m-menu__item.m-menu__item--active').length) {
+				return;
+			}
+			var $parentLink = $item.children('a.m-menu__link').first();
+			if (!$parentLink.length || $parentLink.hasClass('m-menu__item--active')) {
+				return;
+			}
+			$parentLink.addClass('m-menu__item--active');
+			applyWhiteSidebarIcon($parentLink);
+		});
+	}
+
 	function highlightSettingsSidebar() {
 		var currentPath = sidebarMenuPath(window.location.href);
 		$('.js-settings-flyout').each(function () {
@@ -709,7 +814,12 @@
 		});
 		highlightActivityDraftSidebar();
 		highlightSettingsSidebar();
-		highlightDigitalTwinSidebar();
+		var sidebarPath = sidebarMenuPath(window.location.href);
+		highlightWorkflowSidebar(sidebarPath);
+		highlightDigitalTwinSidebar(sidebarPath);
+		highlightTaskToMeSidebar(sidebarPath);
+		highlightScheduleSidebar(sidebarPath);
+		highlightActiveSubmenuParents();
 
 		// Start@mitesh@22042024#scoring_in_hidden_question
 		$(".number-input").keypress(function (e)

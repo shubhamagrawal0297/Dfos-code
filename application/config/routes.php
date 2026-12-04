@@ -1677,6 +1677,9 @@ $route['admin/formviaform/sub/field/store/new/excelupload'] = 'admin/form_via_fo
 $route['admin/formviaform/workflow/ifblock/list/(:any)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockWorkflow/$1';
 $route['admin/formviaform/workflow/ifblock/store'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockWorkflowStoreNew';
 $route['admin/formviaform/workflow/ifblock/save_user'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockWorkflowSaveUser';
+// ##Nilesh@27112026##- - IF block condition activity log page and existence check
+$route['admin/formviaform/workflow/ifblock/activity-log/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockConditionActivityLog/$1/$2';
+$route['admin/formviaform/workflow/ifblock/activity-log-exists/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockConditionActivityLogExists/$1/$2';
 $route['admin/formviaform/ifBlockflow/delete/(:any)'] = 'admin/form_via_form/FormViaFormWorkFlowController/ifBlockFlowDelete/$1';
 
 /*--------------------- Web Audit -----------------*/
@@ -4213,6 +4216,11 @@ $route['api/v4/amber/downtime'] = 'api/v4/AmberProductionApiController/downtime'
 // @Nilesh@07082026## - picl winding line tracebility report
 $route['admin/winding/line/tracebility/report'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReport';
 $route['admin/winding/line/tracebility/report/filter'] = 'admin/things_connect/ThingsConnectReportController/windingLineTracebilityReportFilter';
+// end
+// @Nilesh@26112026## - BLDC loss production report
+$route['admin/bldc/loss/production/report'] = 'admin/things_connect/ThingsConnectReportController/bldcLossProductionReport';
+$route['admin/bldc/loss/production/report/filter'] = 'admin/things_connect/ThingsConnectReportController/bldcLossProductionReportFilter';
+$route['admin/bldc/loss/production/report/update'] = 'admin/things_connect/ThingsConnectReportController/bldcLossProductionUpdate';
 // end
 // @Nilesh@18082026## - api for module wise submission data
 $route['api/v4/module/submission/data/get'] = 'api/v4/OpenApiController/moduleSubmissionData';

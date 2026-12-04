@@ -276,7 +276,7 @@
         min-width: 0;
         align-self: center;
         padding-bottom: 14px;
-        border-bottom: 1px solid #F1F5F9;
+        /* border-bottom: 1px solid #F1F5F9; */
     }
     .activity-page-header__title {
         font-size: 22px;
@@ -305,7 +305,7 @@
         gap: 8px;
         align-self: center;
         padding-bottom: 14px;
-        border-bottom: 1px solid #F1F5F9;
+        /* border-bottom: 1px solid #F1F5F9; */
     }
     .activity-page-header__tools-end {
         display: flex;
@@ -1564,7 +1564,7 @@
 				<div class="activity-page-header__tools-end">
 				<a id="switchToTabularView"
 					title="Switch to Tabular View"
-					href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2'); ?>"
+					href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view?is_uiSwitch=2' . ((int) $activity_type === 2 ? '&is_draft=1' : '')); ?>"
 					class="view-toggle-btn">
 					<img src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Switch to Tabular View">
 				</a>
@@ -2028,6 +2028,10 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		if (generalSearch) {
 			queryString += (queryString ? '&' : '') + 'general_search=' + encodeURIComponent(generalSearch);
 		}
+		//@Nilesh@27112026## - A filter search was replacing the address and dropping My Drafts.
+		if (parseInt(activity_type, 10) === 2) {
+			queryString += (queryString ? '&' : '') + 'is_draft=1';
+		}
 		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
 		// Update the Browser URL
 		window.history.pushState({ path: newUrl }, '', newUrl);
@@ -2165,6 +2169,12 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		var params = new URLSearchParams(window.location.search);
 		params.delete('is_uiSwitch');
 		params.set('is_uiSwitch', switchValue);
+		//@Nilesh@27112026## - Stay on My Drafts and keep the filter query when the view changes.
+		if (typeof activityListType !== 'undefined' && parseInt(activityListType, 10) === 2) {
+			params.set('is_draft', '1');
+		} else {
+			params.delete('is_draft');
+		}
 		switchLink.href = switchLink.href.split('?')[0] + '?' + params.toString();
 	}
 	applyActivityViewSwitchQuery('2');

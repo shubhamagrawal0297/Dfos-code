@@ -33,7 +33,7 @@ if($user_role == 2){
 
 <?php $this->load->view("layout/header");?>
 <style type="text/css">
-    #site_form .site-name-error {
+    .infra-name-error {
         color: #f4516c;
         font-size: 12px;
         margin: 6px 0 0;
@@ -141,12 +141,36 @@ if($user_role == 2){
     .modal-lg {
         max-width: 500px;
     }
+    .m-content > .m-portlet > .m-portlet__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: auto;
+        min-height: 5.1rem;
+    }
+    .m-content > .m-portlet > .m-portlet__head .m-portlet__head-caption {
+        display: flex;
+        align-items: center;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .m-content > .m-portlet > .m-portlet__head .m-portlet__head-title {
+        float: none;
+        display: block;
+        height: auto;
+    }
+    .m-content > .m-portlet > .m-portlet__head .m-portlet__head-text {
+        width: auto;
+    }
     .add-site-icon:hover{
         cursor: pointer;
     }
     button.add-site-icon {
-        position: absolute;
-        right: 40px;
+        position: static;
+        right: auto;
+        margin: 0;
+        flex: 0 0 auto;
         z-index: 1;
         height: 38px;
         padding: 0 16px;
@@ -174,7 +198,29 @@ if($user_role == 2){
     .toggleImg { float: right; margin-top: 7px;}
     .toggleImg img { width: 26px; height: 26px; margin-right: 3px !important; }
     .dropdown img { width: 20px; height: 20px; margin-top: 6px}
+    /* An open action menu must not widen the page or add a horizontal scrollbar. */
+    html, body {
+        overflow-x: hidden;
+    }
+    body > .dropdown-menu.infra-row-menu {
+        position: fixed !important;
+        right: auto !important;
+        bottom: auto !important;
+        float: none !important;
+        transform: none !important;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        z-index: 1070;
+    }
     @media (max-width: 991px) {
+        .m-content > .m-portlet > .m-portlet__head {
+            flex-wrap: wrap;
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+        button.add-site-icon {
+            margin-left: auto;
+        }
         #com_border .m-accordion__item-head {
             display: flex;
             align-items: center;
@@ -302,6 +348,8 @@ if($user_role == 2){
                         <div class="col-lg-12">
                             <div class="m-portlet__body">
                             <?php if ($site_list) : ?>
+                                <!-- @shiv.shankar - 23/11/26 - Reversing the array elements to display the latest site at the top -->
+                                 <?php $site_list = array_reverse($site_list); ?>
                                 <?php foreach ($site_list as $key => $row) : ?>
                                     <?php $siteDisplayName = trim((string) $row->site_name) === '' ? 'Untitled Site' : $row->site_name; ?>
                                     <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5_<?=$row->site_id;?>" role="tablist">
@@ -395,7 +443,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
+                <form class="m-form m-form--fit" id="site_form" method="post" action="<?=site_url();?>admin/site/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <div class="m-portlet__body">
                         <input type="hidden" name="site_id" value="">
@@ -405,8 +453,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Site Name <span class="required-star">*</span>
                                     </label>
-                                    <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="">
-                                    <p id="site_name_error" class="site-name-error">Site name cannot contain only spaces.</p>
+                                    <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Site name">
+                                    <p id="site_name_error" class="infra-name-error">Site name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>
@@ -441,7 +489,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
+                <form class="m-form m-form--fit" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="site_id" value="">
@@ -454,7 +502,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Name <span class="required-star">*</span>
                                     </label>
-                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="plant_name" required="">
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="plant_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Name">
+                                    <p class="infra-name-error">Name cannot contain only spaces.</p>
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -500,7 +549,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
+                <form class="m-form m-form--fit" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">
@@ -513,7 +562,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Name <span class="required-star">*</span>
                                     </label>
-                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="department_name" required="">
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="department_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Name">
+                                    <p class="infra-name-error">Name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>
@@ -548,7 +598,7 @@ if($user_role == 2){
                 </button>
             </div>
             <div class="modal-body">
-                <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
+                <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert" data-infra-name="1">
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
                     <input type="hidden" name="line_id" value="">
                     <input type="hidden" name="site_id" value="">
@@ -561,7 +611,8 @@ if($user_role == 2){
                                     <label for="example-email-input" class="form-label">
                                         Name <span class="required-star">*</span>
                                     </label>
-                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="line_name" required="">
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="line_name" required="" maxlength="100" data-infra-field="1" data-infra-label="Name">
+                                    <p class="infra-name-error">Name cannot contain only spaces.</p>
                                 </div>
                             </div>
                         </div>
@@ -1082,6 +1133,27 @@ if($user_role == 2){
 
 <script type="text/javascript">
 
+    function focusInfraPopupField(modalSelector, fieldSelector) {
+        $(document).on('shown.bs.modal', modalSelector, function () {
+            var field = this.querySelector(fieldSelector);
+            var end;
+            if (!field) {
+                return;
+            }
+            field.focus();
+            if (typeof field.setSelectionRange !== 'function') {
+                return;
+            }
+            end = field.value.length;
+            field.setSelectionRange(end, end);
+        });
+    }
+
+    focusInfraPopupField('.add_site', 'input[name="site_name"]');
+    focusInfraPopupField('#plant_model', 'input[name="plant_name"]');
+    focusInfraPopupField('.department_model', 'input[name="department_name"]');
+    focusInfraPopupField('.line_model', 'input[name="line_name"]');
+
 // ----------------------------- Site Add/Edit -----------------------------
     function siteNameIsOnlySpaces(value) {
         return typeof value === 'string' && value !== '' && value.trim() === '';
@@ -1270,6 +1342,133 @@ if($user_role == 2){
             }
         });
     });
+
+    function findInfraActionMenu(dropdownEl) {
+        var nested = dropdownEl.querySelector('.dropdown-menu');
+        var menus;
+        var index;
+        var parent;
+
+        if (nested) {
+            return nested;
+        }
+        menus = document.body.children;
+        for (index = 0; index < menus.length; index++) {
+            if (!menus[index].classList || !menus[index].classList.contains('dropdown-menu')) {
+                continue;
+            }
+            parent = $(menus[index]).data('parent');
+            if (parent && parent[0] === dropdownEl) {
+                return menus[index];
+            }
+        }
+        return null;
+    }
+
+    function infraMenuShouldOpenAbove(toggle, menuHeight) {
+        var head = toggle.closest('.m-accordion__item-head');
+        var margin = 8;
+        var headerClearance = 88;
+        var spaceAbove;
+        var spaceBelow;
+        var rect;
+
+        if (!head || head.classList.contains('collapsed')) {
+            return false;
+        }
+        rect = toggle.getBoundingClientRect();
+        spaceAbove = rect.top - headerClearance;
+        spaceBelow = window.innerHeight - rect.bottom - margin;
+        return spaceAbove >= Math.min(menuHeight, spaceBelow);
+    }
+
+    function placeInfraActionMenu(toggle, menu) {
+        var rect = toggle.getBoundingClientRect();
+        var margin = 8;
+        var headerClearance = 88;
+        var menuWidth;
+        var menuHeight;
+        var left;
+        var top;
+        var available;
+
+        menu.style.display = 'block';
+        menu.style.setProperty('position', 'fixed', 'important');
+        menu.style.setProperty('right', 'auto', 'important');
+        menu.style.setProperty('bottom', 'auto', 'important');
+        menu.style.setProperty('float', 'none', 'important');
+        menu.style.setProperty('transform', 'none', 'important');
+        menu.style.setProperty('width', 'max-content', 'important');
+        menu.style.margin = '0';
+        menu.style.zIndex = '1070';
+        menu.style.maxHeight = 'none';
+        menu.style.overflowY = 'visible';
+
+        menuWidth = menu.offsetWidth;
+        menuHeight = menu.offsetHeight;
+        left = rect.right - menuWidth;
+        if (left < margin) {
+            left = margin;
+        }
+        if (left + menuWidth > document.documentElement.clientWidth - margin) {
+            left = Math.max(margin, document.documentElement.clientWidth - menuWidth - margin);
+        }
+
+        top = rect.bottom + 4;
+        if (infraMenuShouldOpenAbove(toggle, menuHeight)) {
+            top = rect.top - menuHeight - 4;
+        }
+        if (top < headerClearance) {
+            top = headerClearance;
+        }
+        available = window.innerHeight - top - margin;
+        if (available < menuHeight) {
+            menu.style.maxHeight = available + 'px';
+            menu.style.overflowY = 'auto';
+        }
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+    }
+
+    // The shared placer shifts this menu left, so it cuts across the department row underneath.
+    document.addEventListener('click', function (e) {
+        var toggle;
+        var dropdownEl;
+        var menu;
+        var $menu;
+        var isOpen;
+
+        if (!e.target || typeof e.target.closest !== 'function') {
+            return;
+        }
+        toggle = e.target.closest('#com_border [data-toggle="dropdown"]');
+        if (!toggle) {
+            return;
+        }
+        dropdownEl = toggle.closest('.dropdown');
+        if (!dropdownEl) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+
+        menu = findInfraActionMenu(dropdownEl);
+        if (!menu) {
+            return;
+        }
+        if (menu.parentNode !== document.body) {
+            $(menu).detach().appendTo(document.body).data('parent', $(dropdownEl));
+        }
+        menu.classList.add('infra-row-menu');
+        $menu = $(menu);
+        isOpen = $menu.is(':visible');
+        $('.dropdown-menu').not($menu).hide().removeClass('show');
+        if (isOpen) {
+            $menu.hide().removeClass('show');
+            return;
+        }
+        placeInfraActionMenu(toggle, menu);
+    }, true);
 </script>
 <?php //@Nilesh@16102026##-Shared Digital Twin confirm popup ?>
 <?php $this->load->view('digital_twin_new/confirm_popup_assets'); ?>

@@ -493,12 +493,8 @@
             jQuery('.module-add-form').on('submit', function(e) {
                 var imageSrc = jQuery('#imgPreview').attr('src');
                 if (!imageSrc) {
-                    Swal.fire({
-                        title: 'Error!',
-                        text: 'Module image is required.',
-                        icon: 'error',
-                    });
                     e.preventDefault();
+                    showDtNoticeSwal('Add Module', 'Error!', 'Module image is required.');
                 }
             });
         });
@@ -543,12 +539,11 @@
         // Convert to number and check
         if (parseInt(is_expired) === 1) {
             let module_name_attr = event.currentTarget.getAttribute('module-name-attr') || 'This module';
-            Swal.fire({
-                title: 'Module Expired - ' + module_name_attr,
-                text: message || 'This module has expired and is no longer accessible.',
-                icon: 'warning',
-                confirmButtonText: 'OK'
-            });
+            showDtNoticeSwal(
+                'Expired',
+                'Module Expired - ' + module_name_attr,
+                message || 'This module has expired and is no longer accessible.'
+            );
             return false; // Prevent default action
         }
         return true; // Allow default action

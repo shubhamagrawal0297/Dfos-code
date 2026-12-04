@@ -1361,8 +1361,13 @@ class Form_audit_model extends CI_Model
                 //end
 
                 //@kiran@06022025 - Formula-based questions are showing too many extra values after the decimal. Please refer to screenshots.
-                // Format formula-based answers: show as integer if no decimals, else show up to 2 decimals
-                if (is_numeric($value->answer)) { //@mitesh@16072025 - To show number as decimal if 10.00 then 10, if 10.223 then 10.22
+                // Format formula-based answers: show as integer if no decimals, else show up to 2 decimals.
+                // User-entered Number answers stay exactly as stored.
+                if ($this->isUserEnteredNumberAnswer($value)) {
+                    $value->answer = $this->trimTrailingDecimalZeros($value->answer);
+                } elseif ($this->isFormulaNumberAnswer($value) && is_numeric($value->answer)) {
+                    $value->answer = $this->cleanFormulaDecimal($value->answer);
+                } elseif (is_numeric($value->answer)) { //@mitesh@16072025 - To show number as decimal if 10.00 then 10, if 10.223 then 10.22
                     $floatVal = (float)$value->answer;
                     $intVal = (int)$floatVal;
                     $value->answer = ($floatVal == $intVal) ? (string)$intVal : number_format($floatVal, 2, '.', '');
@@ -1815,6 +1820,47 @@ class Form_audit_model extends CI_Model
         ];
     }
 
+    private function trimTrailingDecimalZeros($answer)
+    {
+        $answer = trim((string) $answer);
+        if (!preg_match('/^[+-]?\d+\.\d+$/', $answer)) {
+            return $answer;
+        }
+        $trimmed = preg_replace('/(\.\d*?)0+$/', '$1', $answer);
+        if ($trimmed === null) {
+            return $answer;
+        }
+        return rtrim($trimmed, '.');
+    }
+
+    private function cleanFormulaDecimal($answer)
+    {
+        $answer = trim((string) $answer);
+        if (!is_numeric($answer)) {
+            return $answer;
+        }
+        $text = number_format(round((float) $answer, 12), 12, '.', '');
+        return $this->trimTrailingDecimalZeros($text);
+    }
+
+    private function isFormulaNumberAnswer($value)
+    {
+        if (!isset($value->fvf_main_field_type) || $value->fvf_main_field_type !== 'Number') {
+            return false;
+        }
+        $formula = isset($value->esg_answer_formula) ? trim((string) $value->esg_answer_formula) : '';
+        return $formula !== '';
+    }
+
+    private function isUserEnteredNumberAnswer($value)
+    {
+        if (!isset($value->fvf_main_field_type) || $value->fvf_main_field_type !== 'Number') {
+            return false;
+        }
+        $formula = isset($value->esg_answer_formula) ? trim((string) $value->esg_answer_formula) : '';
+        return $formula === '';
+    }
+
     private function shouldIncludeInScoreTotal($value)
     {
         if (!empty($value->is_na) || !empty($value->is_not_audited)) {
@@ -1916,7 +1962,7 @@ class Form_audit_model extends CI_Model
         //@mitesh@24022026#NotAuditedButton- a.is_not_audited added in select
         //@mitesh@15042026#QuestionLevelEdit- qn.question_level_edit" added in select
         // @Nilesh@29052026##-a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name, added to get question level NA and RNC details in audit detail API
-        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.linked_mainaudit_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit,a.voice_recording_file,qn.attachment_label,qn.enable_attachment"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label //@mitesh@15062026#MultiUserSecondaryForm - a.linked_mainaudit_id added to identify secondary form answers for answered-by display //@Nilesh@31072026#DynamicRenamingAttachmentLabel - qn.attachment_label,qn.enable_attachment
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,a.is_rnc,qn.is_na as question_is_na,qn.is_rnc as question_is_rnc,qn.fvf_main_field_na_name,qn.fvf_main_field_rnc_name,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.linked_mainaudit_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id,qn.fvf_max_question_number,a.bot_engine,a.is_not_audited,a.workflow_userids,qn.question_level_edit,a.voice_recording_file,qn.attachment_label,qn.enable_attachment,qn.esg_answer_formula"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label //@mitesh@15062026#MultiUserSecondaryForm - a.linked_mainaudit_id added to identify secondary form answers for answered-by display //@Nilesh@31072026#DynamicRenamingAttachmentLabel - qn.attachment_label,qn.enable_attachment
         //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');

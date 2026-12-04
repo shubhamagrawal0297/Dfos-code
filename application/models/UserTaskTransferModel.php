@@ -1068,6 +1068,50 @@ class UserTaskTransferModel extends CI_Model
             'status' => $status,
             'error_message' => $errorMessage !== '' ? $errorMessage : null,
         ));
+
+        //@mitesh@01122026#TaskTransferActivityLog
+        $this->logTaskTransferActivity(
+            (int) $this->db->insert_id(),
+            $fromUserId,
+            $toUserId,
+            $transferType,
+            $moduleId,
+            $companyId,
+            $result,
+            $status,
+            $errorMessage
+        );
+    }
+
+    //@mitesh@01122026#TaskTransferActivityLog - Common activity_log format for each transfer attempt
+    private function logTaskTransferActivity($logId, $fromUserId, $toUserId, $transferType, $moduleId, $companyId, $result, $status, $errorMessage)
+    {
+        $ttmCount = isset($result['ttm_count']) ? (int) $result['ttm_count'] : 0;
+        $activityCount = isset($result['activity_count']) ? (int) $result['activity_count'] : 0;
+        $breakdown = isset($result['breakdown']) ? $result['breakdown'] : array();
+
+        $additionalData = 'company_id=' . (int) $companyId
+            . ', module_id=' . (int) $moduleId
+            . ', from_user_id=' . (int) $fromUserId
+            . ', to_user_id=' . (int) $toUserId
+            . ', transfer_type=' . $transferType
+            . ', ttm_count=' . $ttmCount
+            . ', activity_count=' . $activityCount
+            . ', status=' . $status
+            . ', breakdown=' . json_encode($breakdown);
+        if ($errorMessage !== '') {
+            $additionalData .= ', error=' . $errorMessage;
+        }
+
+        $logData = array(
+            'action' => ($status === self::STATUS_SUCCESS) ? 'update' : 'failed',
+            'table_name' => 'fvf_user_task_transfers',
+            'table_id' => (int) $logId,
+            'log_type' => 'task_transfer',
+            'additional_data' => $additionalData,
+            'existing_entry' => null,
+        );
+        $this->ActivityLogModel->log_activity($logData);
     }
 
     private function ensureLogTable()

@@ -91,7 +91,7 @@ class FormWebActivityController extends CI_Controller{
 
         //@kiran@11022026#tableviewuisession
         $this->Sitefunction->handleViewTypeTableUISession(
-            'activity_view_type',
+            $this->activityListViewSessionKey(),
             'card_view'
         );
         //@end@kiran@11022026
@@ -117,7 +117,7 @@ class FormWebActivityController extends CI_Controller{
         
         //@kiran@11022026#tableviewuisession
         $this->Sitefunction->handleViewTypeTableUISession(
-            'activity_view_type',
+            $this->activityListViewSessionKey(),
             'table_view'
         );
         //@end@kiran@11022026
@@ -133,6 +133,14 @@ class FormWebActivityController extends CI_Controller{
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
         $list_payload = $this->activityListViewPayload($data, isset($post_data['filter_json']));
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view', array_merge($list_payload, ['activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type,'activity_page_title' => $this->activityListPageTitle($activity_type)]));
+    }
+
+    private function activityListViewSessionKey()
+    {
+        if ((string) $this->input->get('is_draft') === '1') {
+            return 'draft_view_type';
+        }
+        return 'activity_view_type';
     }
 
     private function activityListPageTitle($activity_type)
@@ -240,10 +248,15 @@ class FormWebActivityController extends CI_Controller{
 
         //@kiran@18022026 - Page showing json content while back press
         if (!$this->input->is_ajax_request()) {
-            $activity_view_type = $this->session->userdata('activity_view_type');
+            $isDraftList = (int) $activity_type === 2;
+            $viewSessionKey = $isDraftList ? 'draft_view_type' : 'activity_view_type';
+            $activity_view_type = $this->session->userdata($viewSessionKey);
             $activity_url = site_url()."admin/web/formviaform/main/auditedforms";
             if($activity_view_type && $activity_view_type == 'table_view'){
                 $activity_url = site_url()."admin/web/formviaform/main/auditedforms-table-view";
+            }
+            if ($isDraftList) {
+                $activity_url .= '?is_draft=1';
             }
             redirect($activity_url);
         }

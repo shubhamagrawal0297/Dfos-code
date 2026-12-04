@@ -1,0 +1,399 @@
+#dtSpecialAccessModal.modal.show {
+    margin: 0 !important;
+    padding-top: 56px !important;
+}
+
+#dtSpecialAccessModal .dt-sa-dialog {
+    max-width: 760px;
+    width: calc(100% - 32px);
+    max-height: calc(100vh - 140px);
+    margin: 0 auto 56px !important;
+    display: flex;
+}
+
+#dtSpecialAccessModal .dt-sa-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100vh - 140px);
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #f7f9fc;
+    box-shadow: 0 24px 60px rgba(15, 39, 68, 0.22);
+}
+
+#dtSpecialAccessModal .dt-sa-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 24px 20px;
+    color: #fff;
+    background-color: #1E4DB7;
+    background-image: none;
+}
+
+#dtSpecialAccessModal .dt-sa-kicker {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+#dtSpecialAccessModal .dt-sa-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+}
+
+#dtSpecialAccessModal .dt-sa-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+#dtSpecialAccessModal .dt-sa-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+#dtSpecialAccessModal .dt-sa-user,
+#dtSpecialAccessModal .dt-sa-email {
+    display: block;
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#dtSpecialAccessModal .dt-sa-user {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#dtSpecialAccessModal .dt-sa-email {
+    margin-top: 2px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+#dtSpecialAccessModal .dt-sa-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 22px;
+    line-height: 30px;
+    cursor: pointer;
+}
+
+#dtSpecialAccessModal .dt-sa-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+#dtSpecialAccessModal .dt-sa-meter {
+    --sa-on: 0;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-right: 36px;
+    border-radius: 50%;
+    background: conic-gradient(#8ef0cf calc(var(--sa-on) * 100% / 7), rgba(255, 255, 255, 0.22) 0);
+    flex: 0 0 auto;
+}
+
+#dtSpecialAccessModal .dt-sa-meter strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #123055;
+    color: #fff;
+    font-size: 18px;
+}
+
+#dtSpecialAccessModal .dt-sa-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 16px 18px 18px;
+}
+
+#dtSpecialAccessModal .dt-sa-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+#dtSpecialAccessModal .dt-sa-count {
+    margin: 0;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#dtSpecialAccessModal .dt-sa-note {
+    margin: 2px 0 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+#dtSpecialAccessModal .dt-sa-text-btn {
+    border: 1px solid #d5e2ef;
+    border-radius: 999px;
+    background: #fff;
+    color: #1e6bad;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+
+#dtSpecialAccessModal .dt-sa-text-btn:hover {
+    background: #f3f8fd;
+}
+
+#dtSpecialAccessModal .dt-sa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 4px 10px 2px;
+}
+
+#dtSpecialAccessModal .dt-sa-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 76px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #e4eaf1;
+    border-radius: 16px;
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#dtSpecialAccessModal .dt-sa-card:hover {
+    border-color: #b9d3ea;
+}
+
+#dtSpecialAccessModal .dt-sa-card input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+#dtSpecialAccessModal .dt-sa-card:focus-within,
+#dtSpecialAccessModal .dt-sa-card:has(input:focus-visible) {
+    outline: none;
+}
+
+#dtSpecialAccessModal .dt-sa-card:has(input:checked) {
+    border-color: #1e6bad;
+    background: linear-gradient(180deg, #f8fbfe 0%, #eef6fc 100%);
+    box-shadow: none;
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #eef4fa center / 20px 20px no-repeat;
+    flex: 0 0 auto;
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--api {
+    background-color: #e7f1fb;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231E6BAD' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M4 7h16M4 12h16M4 17h10'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--bot {
+    background-color: #e8f8f3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230f9f78' stroke-width='1.8'%3E%3Crect x='5' y='8' width='14' height='10' rx='3'/%3E%3Cpath stroke-linecap='round' d='M12 8V5M9 13h.01M15 13h.01'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--model {
+    background-color: #f3eefe;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236d4ad4' stroke-width='1.8'%3E%3Cpath stroke-linejoin='round' d='M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z'/%3E%3Cpath stroke-linejoin='round' d='M12 12l8-4.5M12 12v9M12 12L4 7.5'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--jobs {
+    background-color: #fff4e8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23d97706' stroke-width='1.8'%3E%3Ccircle cx='9' cy='9' r='3'/%3E%3Ccircle cx='16' cy='10' r='2.2'/%3E%3Cpath stroke-linecap='round' d='M4.5 18c.6-2.2 2.4-3.4 4.5-3.4s3.9 1.2 4.5 3.4M14 14.8c1.2-.4 2.4-.2 3.4.6 1 .8 1.5 1.8 1.6 2.6'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--bulk {
+    background-color: #e9f8ee;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2316a34a' stroke-width='1.8'%3E%3Cpath stroke-linejoin='round' d='M4 8l8-4 8 4-8 4-8-4z'/%3E%3Cpath stroke-linejoin='round' d='M4 12l8 4 8-4M4 16l8 4 8-4'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--transfer {
+    background-color: #fdecef;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23e11d48' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M7 7h11l-3-3M17 17H6l3 3'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__icon--report {
+    background-color: #eef2ff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%234f46e5' stroke-width='1.8'%3E%3Cpath stroke-linecap='round' d='M5 19V10M12 19V5M19 19v-7'/%3E%3C/svg%3E");
+}
+
+#dtSpecialAccessModal .dt-sa-card__copy {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+#dtSpecialAccessModal .dt-sa-card__name,
+#dtSpecialAccessModal .dt-sa-card__hint {
+    display: block;
+}
+
+#dtSpecialAccessModal .dt-sa-card__name {
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+#dtSpecialAccessModal .dt-sa-card__hint {
+    margin-top: 3px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+#dtSpecialAccessModal .dt-sa-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: #d5dbe3;
+    flex: 0 0 auto;
+    transition: background 0.15s ease;
+}
+
+#dtSpecialAccessModal .dt-sa-switch:after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    transition: transform 0.15s ease;
+}
+
+#dtSpecialAccessModal .dt-sa-card input:checked ~ .dt-sa-switch {
+    background: #1e6bad;
+}
+
+#dtSpecialAccessModal .dt-sa-card input:checked ~ .dt-sa-switch:after {
+    transform: translateX(18px);
+}
+
+#dtSpecialAccessModal .dt-sa-card input:checked ~ .dt-sa-card__copy .dt-sa-card__name {
+    color: #1e6bad;
+}
+
+#dtSpecialAccessModal .dt-sa-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex: 0 0 auto;
+    margin-top: 14px;
+    padding-top: 12px;
+    background: #f7f9fc;
+}
+
+#dtSpecialAccessModal .dt-sa-cancel,
+#dtSpecialAccessModal .dt-sa-save {
+    min-width: 110px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#dtSpecialAccessModal .dt-sa-cancel {
+    border: 1px solid #d5dbe3;
+    background: #fff;
+    color: #475569;
+}
+
+#dtSpecialAccessModal .dt-sa-save {
+    border: 0;
+    background: #1e6bad;
+    color: #fff;
+}
+
+#dtSpecialAccessModal .dt-sa-save:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+body.modal-open .swal2-container {
+    z-index: 20000;
+}
+
+@media (max-width: 700px) {
+    #dtSpecialAccessModal .dt-sa-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #dtSpecialAccessModal .dt-sa-hero {
+        align-items: flex-start;
+        padding-right: 48px;
+    }
+
+    #dtSpecialAccessModal .dt-sa-meter {
+        width: 58px;
+        height: 58px;
+        margin-right: 0;
+    }
+
+    #dtSpecialAccessModal .dt-sa-meter strong {
+        width: 42px;
+        height: 42px;
+        font-size: 16px;
+    }
+}

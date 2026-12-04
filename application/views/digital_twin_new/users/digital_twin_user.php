@@ -274,8 +274,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     </div>
 </div>
 <div class="modal fade" id="userAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 90% !important; 0 auto !important;margin-top:7% !important;margin-bottom:0 !important;">
-        <div class="modal-content" style="margin:0 !important; max-width: 100% !important;">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
                     User Details
@@ -306,6 +306,73 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 <div class="userQrCodeDiv">
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/digital-twin-special-access.css?<?= time(); ?>">
+<div class="modal fade" id="dtSpecialAccessModal" tabindex="-1" role="dialog" aria-hidden="true" data-save-url="<?= htmlspecialchars(site_url('admin/user/UserController/updateSpecialAccess'), ENT_QUOTES, 'UTF-8'); ?>">
+    <div class="modal-dialog dt-sa-dialog" role="document">
+        <div class="modal-content dt-sa-shell">
+            <div class="dt-sa-hero">
+                <div>
+                    <p class="dt-sa-kicker">IT Admin</p>
+                    <h5 class="dt-sa-title">Special Access</h5>
+                    <div class="dt-sa-person">
+                        <span class="dt-sa-avatar" id="dtSpecialAccessAvatar">I</span>
+                        <span>
+                            <span class="dt-sa-user" id="dtSpecialAccessUser">IT Admin</span>
+                            <span class="dt-sa-email" id="dtSpecialAccessEmail"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="dt-sa-meter" id="dtSpecialAccessMeter">
+                    <strong id="dtSpecialAccessMeterValue">0</strong>
+                </div>
+                <button type="button" class="dt-sa-close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form class="dt-sa-form" id="dtSpecialAccessForm" method="post" action="<?= htmlspecialchars(site_url('admin/user/UserController/updateSpecialAccess'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off">
+                <input type="hidden" name="user_id" id="dtSpecialAccessUserId" value="">
+                <div class="dt-sa-toolbar">
+                    <div>
+                        <p class="dt-sa-count" id="dtSpecialAccessCount">0 of 7 enabled</p>
+                        <p class="dt-sa-note">Turn a tool on to grant it. Turning all of them off clears special access.</p>
+                    </div>
+                    <button type="button" class="dt-sa-text-btn" id="dtSpecialAccessToggleAll">Enable all</button>
+                </div>
+                <div class="dt-sa-grid">
+                    <?php
+                    $dtSpecialAccessOptions = array(
+                        array('key' => 'can_access_data_api', 'label' => 'Can Access Data API Builder', 'hint' => 'Build and open data APIs', 'tone' => 'api'),
+                        array('key' => 'can_access_external_bot_api', 'label' => 'Can Access BOT API Builder', 'hint' => 'Build and open bot APIs', 'tone' => 'bot'),
+                        array('key' => 'can_access_data_model_api', 'label' => 'Can Access Data Model', 'hint' => 'Open the data model', 'tone' => 'model'),
+                        array('key' => 'can_access_manage_supervisor_jobs', 'label' => 'Can Access Manage Supervisor Jobs', 'hint' => 'Manage supervisor jobs', 'tone' => 'jobs'),
+                        array('key' => 'can_access_bulk_assignment', 'label' => 'Can Access Bulk Assignment', 'hint' => 'Assign work in bulk', 'tone' => 'bulk'),
+                        array('key' => 'can_access_task_transfer', 'label' => 'Can Access Task Transfer', 'hint' => 'Transfer tasks between users', 'tone' => 'transfer'),
+                        array('key' => 'can_access_bold_report_assign', 'label' => 'Can Access Bold Report Assign Users', 'hint' => 'Assign users on Bold Reports', 'tone' => 'report'),
+                    );
+                    foreach ($dtSpecialAccessOptions as $dtSpecialAccessOption) :
+                        $dtSpecialAccessKey = htmlspecialchars($dtSpecialAccessOption['key'], ENT_QUOTES, 'UTF-8');
+                        $dtSpecialAccessTone = htmlspecialchars($dtSpecialAccessOption['tone'], ENT_QUOTES, 'UTF-8');
+                    ?>
+                    <label class="dt-sa-card">
+                        <input type="checkbox" name="special_access[<?= $dtSpecialAccessKey; ?>]" value="1" data-sa-key="<?= $dtSpecialAccessKey; ?>">
+                        <span class="dt-sa-card__icon dt-sa-card__icon--<?= $dtSpecialAccessTone; ?>"></span>
+                        <span class="dt-sa-card__copy">
+                            <span class="dt-sa-card__name"><?= htmlspecialchars($dtSpecialAccessOption['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span class="dt-sa-card__hint"><?= htmlspecialchars($dtSpecialAccessOption['hint'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        </span>
+                        <span class="dt-sa-switch" aria-hidden="true"></span>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="dt-sa-foot">
+                    <button type="button" class="dt-sa-cancel" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="dt-sa-save" id="dtSpecialAccessSave">Update</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -344,7 +411,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         box-sizing: border-box;
     }
     #sample_1_wrapper .user-toolbar .dataTables_filter {
-        flex: 0 1 220px;
+        /* flex: 0 1 220px; */
         width: 220px;
         max-width: 240px;
     }
@@ -372,13 +439,16 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         width: 14px;
         height: 14px;
     }
+    .m-portlet__body > .md-filter {
+        display: none !important;
+    }
     #sample_1_wrapper .user-toolbar .md-filter {
         display: flex !important;
-        flex: 0 1 340px;
+        /* flex: 0 1 340px; */
         align-items: center;
         gap: 8px;
         width: auto;
-        max-width: 360px;
+        max-width: 420px;
         padding: 0 !important;
         z-index: 2;
     }
@@ -394,21 +464,121 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         height: auto;
     }
     #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
-        flex: 1 1 140px !important;
+        flex: 1 1 auto !important;
         width: auto !important;
-        max-width: 240px;
+        max-width: none;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .col-md-4 {
+        flex: 0 0 auto !important;
+        width: auto !important;
     }
     #sample_1_wrapper .user-toolbar .md-filter .select2-container {
         width: 100% !important;
         max-width: 100% !important;
     }
+    /* Same module dropdown as the Machine list: tags wrap inside the box, and the caret stays on the first row. */
     #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple {
+        position: relative;
         min-height: 38px !important;
-        height: 38px !important;
-        max-height: 38px !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible;
+        border: 1px solid #E1E2E9 !important;
+        border-radius: 4px;
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        line-height: normal !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-selection--multiple:before {
+        top: 16px;
+        right: 10px;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        align-items: center;
+        flex-wrap: wrap;
+        width: 100%;
+        margin: 0;
+        padding: 4px 44px 4px 8px !important;
+        line-height: normal !important;
+        overflow: visible;
+        white-space: normal;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        float: none !important;
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        height: 26px;
+        margin: 2px 4px 2px 0 !important;
+        padding: 0 6px !important;
+        line-height: 24px !important;
+        font-size: 13px !important;
         overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__clear {
+        position: absolute !important;
+        right: 22px;
+        top: 8px;
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 20px !important;
+        font-size: 16px !important;
+        font-weight: 400;
+        z-index: 2;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        position: static !important;
+        top: auto !important;
+        float: none;
+        margin: 0 4px 0 0 !important;
+        line-height: 1 !important;
+        font-family: inherit;
+        font-size: 14px !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline {
+        float: none !important;
+        flex: 1 1 90px;
+        width: auto;
+        min-width: 90px;
+        margin: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field {
+        margin: 0 !important;
+        width: 90px;
+        min-width: 90px;
+        height: 26px !important;
+        line-height: 26px !important;
+        font-size: 13px !important;
+        font-weight: 400;
+        padding: 0 !important;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-search--inline:only-child {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-search--inline:only-child .select2-search__field {
+        width: 100% !important;
+        min-width: 0;
+    }
+    #sample_1_wrapper .user-toolbar .md-filter .select2-container .select2-search--inline .select2-search__field::placeholder {
+        color: #6C7D91;
+        opacity: 1;
+    }
+    .machine-module-dropdown {
         border: 1px solid #E1E2E9;
         border-radius: 4px;
+    }
+    .machine-module-dropdown .select2-results__option {
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.35;
+        white-space: normal;
+        word-break: break-word;
     }
     #sample_1_wrapper .user-toolbar #btnFilterModule,
     #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
@@ -508,10 +678,51 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             min-width: max-content;
         }
     }
+
+    /* Keep the user form below the fixed app header. The title and close stay put; the fields scroll. */
+    #userAddEditView.modal.show {
+        margin: 0 !important;
+        padding-top: 88px !important;
+        overflow: hidden !important;
+    }
+    #userAddEditView .modal-dialog {
+        max-width: 90% !important;
+        width: 90%;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 auto 12px !important;
+    }
+    #userAddEditView .modal-content {
+        margin: 0 !important;
+        max-height: calc(100vh - 108px);
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+    #userAddEditView .modal-header {
+        flex: 0 0 auto;
+    }
+    #userAddEditView .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: calc(100vh - 180px);
+        overflow-y: auto;
+    }
+    @media (max-width: 992px) {
+        #userAddEditView.modal.show {
+            padding-top: 68px !important;
+        }
+        #userAddEditView .modal-content {
+            max-height: calc(100vh - 88px);
+        }
+        #userAddEditView .modal-body {
+            max-height: calc(100vh - 160px);
+        }
+    }
     
-    @media (max-width: 767px) {
+    /* @media (max-width: 767px) {
         /* Mobile layout fixes for toolbar spacing */
-        #sample_1_wrapper .user-toolbar {
+        /* #sample_1_wrapper .user-toolbar {
             display: block !important;
             height: auto !important;
         }
@@ -519,12 +730,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         #sample_1_wrapper .user-toolbar > .md-filter,
         #sample_1_wrapper .user-toolbar > div.dt-buttons {
             display: block !important;
-            position: static !important; /* Overrides inline absolute positioning */
+            position: static !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 0 15px 0 !important; /* Consistent bottom spacing */
+            margin: 0 0 15px 0 !important;
             padding: 0 !important;
-        }
+        } 
         #sample_1_wrapper .user-toolbar .md-filter {
             display: flex !important;
             flex-direction: row !important;
@@ -554,6 +765,66 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
             width: auto !important;
             max-width: 100% !important;
             min-width: max-content;
+            margin: 0 !important;
+        }
+
+        #sample_1_wrapper .dataTables_length,
+        #sample_1_wrapper .dataTables_info,
+        #sample_1_wrapper .dataTables_paginate {
+            float: none !important;
+            width: 100%;
+            text-align: left !important;
+            margin-left: 0 !important;
+        }
+        .m-portlet .m-portlet__body {
+            padding: 12px !important;
+        }
+        #map-usermodel .modal-dialog,
+        #mapSitearea .modal-dialog,
+        #maparea .modal-dialog,
+        #userAddEditView .modal-dialog {
+            margin: 8px auto !important;
+            max-width: calc(100% - 16px) !important;
+        }
+    } */
+
+    /* @shiv.shankar - 23/11/26 - added styles for mobile view */
+    @media (max-width: 767px) {
+        /* Mobile layout fixes for toolbar */
+        #sample_1_wrapper .user-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        #sample_1_wrapper .user-toolbar .dataTables_filter {
+            width: 100%;
+            max-width: 100%;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap;
+            width: 100%;
+            max-width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar .md-filter .moduleSelect {
+            flex: 1 1 auto !important;
+            max-width: none;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons {
+            display: flex !important;
+            flex-wrap: wrap; /* Allows buttons to drop to next line if needed */
+            justify-content: flex-start;
+            width: 100%;
+            gap: 8px;
+        }
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .dt-button,
+        #sample_1_wrapper .user-toolbar div.dt-buttons .btn-white,
+        #sample_1_wrapper .user-toolbar button.dt-button.buttons-excel {
+            flex: 1 1 auto;
+            width: auto !important;
             margin: 0 !important;
         }
 
@@ -599,6 +870,23 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     }
 
     //@Nilesh@19102026##-Badge label for the auth-flag success popup
+    function placeUserToolbar() {
+        var $wrapper = $('#sample_1_wrapper');
+        if (!$wrapper.length || $wrapper.children('.user-toolbar').length) {
+            return;
+        }
+        var $filter = $wrapper.children('.dataTables_filter');
+        var $buttons = $wrapper.children('div.dt-buttons');
+        if (!$filter.length && !$buttons.length) {
+            return;
+        }
+        var $toolbar = $('<div class="user-toolbar"></div>');
+        $toolbar.append($filter);
+        $toolbar.append($('.md-filter'));
+        $toolbar.append($buttons);
+        $wrapper.prepend($toolbar);
+    }
+
     function dtAuthResultBadge(errorTitle) {
         var title = String(errorTitle || '');
         if (title.indexOf('MFA') !== -1) {
@@ -634,8 +922,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
     $(document).ready(function() {
         //ajaxTableLoad();
         $("#moduleSelect").select2({
-            placeholder: "Select Module", // Placeholder text
-            allowClear: true
+            placeholder: "Search module",
+            allowClear: true,
+            width: "100%"
+        });
+        $('#moduleSelect').on('select2:open', function() {
+            $('.select2-container--open .select2-dropdown').addClass('machine-module-dropdown');
         });
 
         $('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
@@ -716,14 +1008,7 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         '<a href="<?= site_url(); ?>admin/user/csv_upload" class="btn btn-white mb-2" ><img src="<?= site_url(); ?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>'
                     );
                 <?php endif; ?>
-                var $wrapper = $('#sample_1_wrapper');
-                if (!$wrapper.children('.user-toolbar').length) {
-                    var $toolbar = $('<div class="user-toolbar"></div>');
-                    $toolbar.append($wrapper.children('.dataTables_filter'));
-                    $toolbar.append($('.md-filter'));
-                    $toolbar.append($wrapper.children('div.dt-buttons'));
-                    $wrapper.prepend($toolbar);
-                }
+                placeUserToolbar();
                 this.api().columns.adjust();
             },
             "drawCallback": function(settings) {
@@ -770,6 +1055,12 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                         if (isEditIconAvailable) {
                             //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
                             html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                            if (parseInt(detail.user_role, 10) === 7) {
+                                var specialAccessUserId = parseInt(detail.user_id, 10);
+                                if (specialAccessUserId > 0) {
+                                    html_action += `<a class="dropdown-item dt-special-access" data-user-id="${specialAccessUserId}" href="#"><img src="<?= site_url(); ?>assets/image_used/finger-scan.svg" alt="Special Access"> Special Access </a>`;
+                                }
+                            }
                         }
                         if (isMappingAvailable) {
                             //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
@@ -1005,6 +1296,8 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
                 //End@kiran
             ]
         });
+
+        placeUserToolbar();
 
         $(window).on('resize.dtUsers', function () {
             table.columns.adjust();
@@ -1538,23 +1831,9 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         $('#qrCodeModel').modal('toggle');
     });
 
-    // Use Select2's event to ensure the container exists
-    $('#moduleSelect').on('select2:select', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when selected:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-
-    });
-    $('#moduleSelect').on('select2:unselect', function() {
-        var height = $(".select2-container").height();
-        height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-        //console.log("Height when remove:", height);
-        // Move dataTable container to avoid overlapping with Select2
-        $(".dataTables_scroll").css("margin-top", height + "px");
-        // Reset padding-left for search field
-        $(".select2-search__field").css("padding-left", 10 + "px");
+    // The module filter sits in the toolbar and grows with the selected tags. Extra top margin would push the user list down.
+    $('#moduleSelect').on('select2:select select2:unselect', function() {
+        $(".dataTables_scroll").css("margin-top", "0");
     });
 </script>
 
@@ -1604,4 +1883,5 @@ $isPasswordResetAvailable = ($user_role == 2); # Company Admin only
         }
     });
 </script>
+<script src="<?= site_url(); ?>assets/js/digital-twin-special-access.js?<?= time(); ?>"></script>
 <!-- end -->

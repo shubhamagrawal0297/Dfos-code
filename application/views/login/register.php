@@ -22,9 +22,7 @@ $signupFieldError = function ($field) use ($signup_field_errors) {
 		<?= APP_TITLE; ?> | Sign Up
 	</title>
 	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+	<link rel="stylesheet" href="<?= site_url(); ?>assets/fonts/inter/inter.css" />
 	<style>
 		<?php $this->load->view('login/partials/login_shared_styles'); ?>
 		<?php $this->load->view('login/partials/login_form_styles'); ?>

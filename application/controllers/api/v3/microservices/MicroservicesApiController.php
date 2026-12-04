@@ -287,6 +287,22 @@ class MicroservicesApiController extends REST_Controller
         $moduleId = $_GET['module_id']; //Get module Id
 
         $formId = isset($_GET['form_id'])?$_GET['form_id']:false; //Get form Id //@mitesh17032026#PQCSLinkage
+        //@mitesh@30112026#PqcsConfirmNameTransaction - confirmation passes this; other callers keep the existing path
+        $strictComplete = isset($_GET['strict_complete']) && (string) $_GET['strict_complete'] === '1';
+        $requestedMainFormId = isset($_GET['form_id']) ? (int) $_GET['form_id'] : 0;
+
+        //@mitesh@30112026#PqcsGenerateNameAlreadyFlagged - flag already 1: success so confirmation can continue
+        if ($requestedMainFormId > 0 && $this->mainFormGenerateNameFlagIsSet($requestedMainFormId)) {
+            //@mitesh@02122026#PqcsCopyFormName - confirmation only: drop a trailing -Copy before success
+            if ($strictComplete) {
+                $this->renameMainFormWhenNameEndsWithCopy($requestedMainFormId, $moduleId);
+            }
+            $this->response(array(
+                'status' => 'Success',
+                'message' => 'Form Name Appended Sucessfully',
+                'gn_api_flg' => 1,
+            ), 200);
+        }
 
         $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
@@ -312,6 +328,10 @@ class MicroservicesApiController extends REST_Controller
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                 $FormResult = $this->informationNodeFormNames($form_ids, '_');
                 $repeatName = 0;
+                $strictFailed = false;
+                if ($strictComplete) {
+                    $this->db->trans_begin();
+                }
                 foreach ($informationFormResult as $info) {
 
                     $formId = $info->fvf_main_form_id;
@@ -322,6 +342,7 @@ class MicroservicesApiController extends REST_Controller
                         return $carry;
                     });
 
+                    $nameApplied = false;
                     if ($answerData && $answerData->new_form_name) {
                         //Concate audit answsers with module first 6 letters and with static P letter in statrting.
                         $formName = 'P_' . $moduleName . '_' . $answerData->new_form_name; //@mitesh@18032026#PQCSLinkage
@@ -329,6 +350,10 @@ class MicroservicesApiController extends REST_Controller
                         //@gunjan@18122024 - Remove special characters from $formName
                         //@mitesh@17092026#FormNameAppendKeepAllChars - allow all special chars; only collapse 2+ spaces to one
                         $formName = preg_replace('/ {2,}/', ' ', $formName);
+                        //@mitesh@02122026#PqcsCopyFormName - confirmation only: store a generated name without a trailing -Copy
+                        if ($strictComplete) {
+                            $formName = $this->availableMainFormNameWithoutCopy($moduleId, $formName, (int) $info->linked_main_form);
+                        }
 
                         //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                         // Fetch data to check if form name already exists
@@ -353,12 +378,26 @@ class MicroservicesApiController extends REST_Controller
                                 "fvf_main_form_name" => $formName,
                                 "gn_api_flg" => 1
                             ); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
-                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate); 
+                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate);
+                            $nameApplied = true;
 
+                        } else if ($strictComplete && $this->assignNameFlagWhenNameAlreadyOnForm($moduleId, $formName, $info->linked_main_form)) {
+                            //@mitesh@30112026#PqcsConfirmNameTransaction - same form already has this name; set the flag only
+                            $nameApplied = true;
+                        } else if ($strictComplete && $this->renameMainFormWhenNameEndsWithCopy((int) $info->linked_main_form, $moduleId)) {
+                            //@mitesh@02122026#PqcsCopyFormName - confirmation only: copied name already exists, so use the next _1/_2 name
+                            $nameApplied = true;
                         } else {
                             $repeatName++;
                         }
                     }
+                    if ($strictComplete && !$nameApplied) {
+                        $strictFailed = true;
+                    }
+                }
+
+                if ($strictComplete && ($strictFailed || !$this->mainFormGenerateNameFlagIsSet($requestedMainFormId))) {
+                    $this->abortStrictGenerateName($this->strictGenerateNameFailureMessage($repeatName > 0));
                 }
 
                 //@gunjan@11012026 - added condition to update PQCS processed secondary forms
@@ -430,6 +469,13 @@ class MicroservicesApiController extends REST_Controller
                     }
                 }
                 //@end
+
+                if ($strictComplete) {
+                    if ($this->db->trans_status() === false || !$this->mainFormGenerateNameFlagIsSet($requestedMainFormId)) {
+                        $this->abortStrictGenerateName('Generate name could not be completed. PQCS confirmation was not saved.');
+                    }
+                    $this->db->trans_commit();
+                }
                             
                 //echo 'rr==>'.$repeatName;
                 if ($repeatName > 0) {
@@ -1381,6 +1427,93 @@ class MicroservicesApiController extends REST_Controller
             return false;
         }
         return strtoupper((string) $query->row()->Null) === 'YES';
+    }
+
+    //@mitesh@02122026#PqcsCopyFormName
+    private function availableMainFormNameWithoutCopy($moduleId, $formName, $formId)
+    {
+        $this->load->model('PqcsCopyFormNameModel');
+        return $this->PqcsCopyFormNameModel->availableMainFormNameWithoutCopy($moduleId, $formName, $formId);
+    }
+
+    /**
+     * @return bool True when this form's name ended with -Copy and was saved without it.
+     */
+    //@mitesh@02122026#PqcsCopyFormName
+    private function renameMainFormWhenNameEndsWithCopy($mainFormId, $moduleId)
+    {
+        $this->load->model('PqcsCopyFormNameModel');
+        return $this->PqcsCopyFormNameModel->renameIfNameEndsWithCopy($mainFormId, $moduleId) !== '';
+    }
+
+    /**
+     * Strict confirmation only. The generated name is already this form's name, so set gn_api_flg without renaming.
+     */
+    private function assignNameFlagWhenNameAlreadyOnForm($moduleId, $formName, $linkedMainFormId)
+    {
+        $linkedMainFormId = (int) $linkedMainFormId;
+        if ($linkedMainFormId <= 0) {
+            return false;
+        }
+
+        $owners = $this->db->select('fvf_main_form_id')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_name', $formName)
+            ->where('clone_reference_id', 0)
+            ->where('module_id', (int) $moduleId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->result();
+
+        if (count($owners) !== 1 || (int) $owners[0]->fvf_main_form_id !== $linkedMainFormId) {
+            return false;
+        }
+
+        $this->Sitefunction->updateData(
+            'form_via_form_main_forms',
+            'fvf_main_form_id',
+            $linkedMainFormId,
+            array('gn_api_flg' => 1)
+        );
+
+        return true;
+    }
+
+    private function mainFormGenerateNameFlagIsSet($mainFormId)
+    {
+        $mainFormId = (int) $mainFormId;
+        if ($mainFormId <= 0) {
+            return false;
+        }
+
+        $row = $this->db->select('gn_api_flg')
+            ->from('form_via_form_main_forms')
+            ->where('fvf_main_form_id', $mainFormId)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+
+        return $row && (int) $row->gn_api_flg === 1;
+    }
+
+    private function strictGenerateNameFailureMessage($nameAlreadyExists)
+    {
+        if ($nameAlreadyExists) {
+            return 'Generate name could not be completed because this form name already exists. PQCS confirmation was not saved.';
+        }
+
+        return 'Generate name details are not found! Please check and try again. PQCS confirmation was not saved.';
+    }
+
+    private function abortStrictGenerateName($message)
+    {
+        $this->db->trans_rollback();
+        $this->response(array(
+            'status' => 'Error',
+            'message' => $message,
+            'gn_api_flg' => 0,
+        ), 200);
     }
 
     private function informationNodeFormNames(array $formIds, $separator)

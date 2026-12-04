@@ -82,6 +82,31 @@
     }
 </style>
 
+<!-- Shiv.shankar - 23/11/26 - Added the styles for the validation error -->
+<style>
+    /* Red border highlight on validation error */
+    #userInsertNew input.error,
+    #userInsertNew select.error,
+    #userInsertNew textarea.error,
+    #userInsertNew #mobile_number.mobile-input-error {
+        border: 1px solid #dc3545 !important;
+    }
+
+    #userInsertNew input.error:focus,
+    #userInsertNew select.error:focus,
+    #userInsertNew textarea.error:focus,
+    #userInsertNew #mobile_number.mobile-input-error:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+        outline: none;
+    }
+
+    /* Optional: highlight Select2 dropdowns if validated */
+    #userInsertNew select.error + .select2-container .select2-selection {
+        border: 1px solid #dc3545 !important;
+    }
+</style>
+
 <div id="validationMessageContainer" class="col-md-12 mt-1"></div>
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate autocomplete="off">
 <?php // @shiv-shankar - UI change stopping the browser from filling a new user's email and password ?>
@@ -96,13 +121,15 @@
     <!-- end -->
     <div class="m-portlet__body pt-2 pb-2">
         <div class="row userCreate">
+
+            <!-- @shiv.shankar - 23/11/26 - Added the maxlength attribute to the first name, last name and email fields -->
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">
                         First Name <span id="alert">*</span>
                     </label>
                     <!-- add onkeypress #vipin@10Apr2023 -->
-                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="firstName" value="<?= $user_data->firstname ?? ''; ?>" name="firstname" maxlength="100" required="" placeholder="First Name *" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)">
                 </div>
             </div>
@@ -110,7 +137,7 @@
                 <div class="form-group">
                     <label class="form-label">Last Name</label>
                     <?php //@Nilesh@15102026## - Last Name placeholder uses one space ?>
-                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
+                    <input class="form-control m-input" type="text" id="lastName" value="<?= $user_data->lastname ?? ''; ?>" name="lastname" maxlength="100" placeholder="Last Name" onkeypress="return (event.charCode > 64 && 
         event.charCode < 91) || (event.charCode > 96 && event.charCode < 123) || (event.keyCode==32)" title="Last Name">
                 </div>
                 <!-- End add onkeypress #vipin@10Apr2023 -->
@@ -119,7 +146,7 @@
             <div class="col-md-4">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" maxlength="150" placeholder="Email *" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
 
@@ -188,7 +215,7 @@
             <div class="col-md-4 mt-1">
                 <div class="form-group">
                     <label class="form-label">Land Line No</label> 
-                    <input id="LandLineNo1" class="form-control m-input" type="number" value="<?= $user_data->landline1 ?? ''; ?>" name="land_line_no1" placeholder="Land Line No" title="Land Line No">
+                    <input id="LandLineNo1" class="form-control m-input" type="text" inputmode="numeric" minlength="8" maxlength="12" value="<?= htmlspecialchars((string) ($user_data->landline1 ?? ''), ENT_QUOTES, 'UTF-8'); ?>" name="land_line_no1" placeholder="Land Line No" autocomplete="off">
                 </div>
             </div>
 
@@ -302,26 +329,6 @@
 					</div>
                 </div> 
             </div>
-            <?php
-            if($user_data->user_role == 7) #IT ADMIN
-            {
-                $special_access = json_decode($user_data->special_access, true);
-            ?>
-            <div class="col-md-12 mt-1">
-                <div class="form-group">
-                    <label class="form-label">Special Acess <span id="alert"></span></label>
-                    <br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API Builder<br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access BOT API Builder<br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model<br>
-                    <!-- <input class="checkbox" type="checkbox" name="special_access[can_access_dfos_chat_ai]" value="1" <?= (isset($special_access['can_access_dfos_chat_ai']) && $special_access['can_access_dfos_chat_ai'] == 1) ? 'checked' : '' ?>> Can Access Df-OS Chat AI<br> -->
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_manage_supervisor_jobs]" value="1" <?= (isset($special_access['can_access_manage_supervisor_jobs']) && $special_access['can_access_manage_supervisor_jobs'] == 1) ? 'checked' : '' ?>> Can Access Manage Supervisor Jobs<br>
-                    <input class="checkbox" type="checkbox" name="special_access[can_access_bulk_assignment]" value="1" <?= (isset($special_access['can_access_bulk_assignment']) && $special_access['can_access_bulk_assignment'] == 1) ? 'checked' : '' ?>> Can Access Bulk Assignment<br>
-                </div> 
-            </div>
-            <?php
-            }
-            ?>
 
         </div>
 
@@ -340,8 +347,8 @@
     </div>
 </form>
 
-<script src="<?= site_url(); ?>assets/js/validator/validation.js?<?= time(); ?>" type="text/javascript"></script>
 <script src="<?= site_url(); ?>assets/js/validator/jquery.validate.js" type="text/javascript"></script>
+<script src="<?= site_url(); ?>assets/js/validator/validation.js?<?= time(); ?>" type="text/javascript"></script>
 
 <script type="text/javascript">
     $(".user_module_select").select2({
@@ -406,18 +413,29 @@
         mobileNumberInput.value = mobileNumberInput.value.replace(/\D/g, '');
         var mobileNumber = mobileNumberInput.value.trim();
         var countryCode = countryCodeSelect ? countryCodeSelect.value : '+91';
+        var $mobileInput = $(mobileNumberInput); // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
 
         if (mobileNumber.length === 0) {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('error'); // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
             return;
         }
-
+        
+        // Shiv.shankar - 23/11/26 - Added the validation error for the mobile number
         if (countryCode === '+91') {
-            mobileNumberError.textContent = (mobileNumber.length === 10) ? '' : 'Please enter a valid 10-digit mobile number';
+            if (mobileNumber.length === 10) {
+                mobileNumberError.textContent = '';
+                $mobileInput.removeClass('mobile-input-error');
+            } else {
+                mobileNumberError.textContent = 'Please enter a valid 10-digit mobile number';
+                $mobileInput.addClass('mobile-input-error');
+            }
         } else if (mobileNumber.length < 6 || mobileNumber.length > 15) {
             mobileNumberError.textContent = 'Please enter a valid mobile number';
+            $mobileInput.addClass('mobile-input-error');
         } else {
             mobileNumberError.textContent = '';
+            $mobileInput.removeClass('mobile-input-error');
         }
     }
 

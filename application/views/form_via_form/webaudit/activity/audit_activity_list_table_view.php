@@ -717,7 +717,7 @@
 					<div class="activity-page-header__tools-end">
 					<a id="switchToTabularView"
 						title="Switch to Normal View"
-						href="<?= site_url('admin/web/formviaform/main/auditedforms?is_uiSwitch=1'); ?>"
+						href="<?= site_url('admin/web/formviaform/main/auditedforms?is_uiSwitch=1' . ((int) $activity_type === 2 ? '&is_draft=1' : '')); ?>"
 						class="view-toggle-btn">
 						<img src="<?= site_url('assets/icons/card_view.png'); ?>" alt="Switch to Card View">
 					</a>
@@ -1022,6 +1022,10 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
 		if (generalSearch) {
 			queryString += (queryString ? '&' : '') + 'general_search=' + encodeURIComponent(generalSearch);
 		}
+		//@Nilesh@27112026## - A filter search was replacing the address and dropping My Drafts.
+		if (parseInt(activity_type, 10) === 2) {
+			queryString += (queryString ? '&' : '') + 'is_draft=1';
+		}
 		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
 		// Update the Browser URL
 		window.history.pushState({ path: newUrl }, '', newUrl);
@@ -1161,6 +1165,12 @@ $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', [
         var params = new URLSearchParams(window.location.search);
         params.delete('is_uiSwitch');
         params.set('is_uiSwitch', switchValue);
+        //@Nilesh@27112026## - Stay on My Drafts and keep the filter query when the view changes.
+        if (typeof activityListType !== 'undefined' && parseInt(activityListType, 10) === 2) {
+            params.set('is_draft', '1');
+        } else {
+            params.delete('is_draft');
+        }
         switchLink.href = switchLink.href.split('?')[0] + '?' + params.toString();
     }
     applyActivityViewSwitchQuery('1');

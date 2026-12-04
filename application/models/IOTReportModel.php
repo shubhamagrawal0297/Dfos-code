@@ -65,7 +65,7 @@ class IOTReportModel extends CI_Model
 				$orderColumnIndex = $post['order']['0']['column'];
 				$orderColumn = $post['columns_list'][$orderColumnIndex] ?? '';
 				if ($orderColumn !== '' && in_array($orderColumn, $dbColumns, true)) {
-	            	$this->db->order_by($orderColumn, $post['order']['0']['dir']);
+	            	$this->db->order_by($orderColumn, $this->productionOrderDir($post['order']['0']['dir'] ?? ''));
 				} else if(isset($this->order)){
 		            $order = $this->order;
 		            $this->db->order_by(key($order), $order[key($order)]);
@@ -131,30 +131,27 @@ class IOTReportModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->order_by("created_at","desc");
         $this->db->group_by("fvf_main_audit_id,section_repeat_id");
+        $dbColumns = $this->productionColumns($post['columns_list'] ?? array());
         $i = 0;
-        // loop searchable columns 
-        if(!empty($post['columns_list'])){
-        	foreach($post['columns_list'] as $item){
-	            if($post['search']['value']){
-	                // first loop
-	                if($i===0){
-	                    // open bracket
-	                    $this->db->group_start();
-	                    $this->db->like($item, $post['search']['value']);
-	                }else{
-	                    $this->db->or_like($item, $post['search']['value']);
-	                }
-	                // last loop
-	                if(count($post['columns_list']) - 1 == $i){
-	                    // close bracket
-	                    $this->db->group_end();
-	                }
-	            }
+        if(!empty($dbColumns) && !empty($post['search']['value'])){
+        	foreach($dbColumns as $item){
+                if($i===0){
+                    $this->db->group_start();
+                    $this->db->like($item, $post['search']['value']);
+                }else{
+                    $this->db->or_like($item, $post['search']['value']);
+                }
+                if(count($dbColumns) - 1 == $i){
+                    $this->db->group_end();
+                }
 	            $i++;
 	        }
         }
-        if(isset($post['order'])){
-            $this->db->order_by($post['columns_list'][$post['order']['0']['column']], $post['order']['0']['dir']);
+        if(isset($post['order']['0']['column'])){
+            $orderColumn = $post['columns_list'][$post['order']['0']['column']] ?? '';
+            if ($orderColumn !== '' && in_array($orderColumn, $dbColumns, true)) {
+                $this->db->order_by($orderColumn, $this->productionOrderDir($post['order']['0']['dir'] ?? ''));
+            }
         }
         // else if(isset($this->order)){
             // $order = $this->order;
@@ -192,19 +189,56 @@ class IOTReportModel extends CI_Model
     	return $res->num_rows() > 0 ? $res->result() : array();
     }
     public function get_actual_score($array_arg){
-    	// echo "<pre>";print_r($array_arg);
-    	$actul_run_time = 0;
-    	if($this->db->table_exists($array_arg['table_name']) && $this->db->field_exists($array_arg['tagid'],$array_arg['table_name']))
-    	{
-            $sql_qq = "select sum(".$array_arg['tagid'].") as total_production from ".$array_arg['table_name'];
-            if(!empty($array_arg['date_arg'])){
-            	$sql_qq .= $array_arg['date_arg'];
-            }
-            $res = $this->db->query($sql_qq);
-            if($res->num_rows() > 0){
-                $actul_run_time = $res->row()->total_production;
-            }
-        }
-        return $actul_run_time;
+    	$location_id = (int) ($array_arg['location_id'] ?? 0);
+    	$tag_id = (int) ($array_arg['tag_id'] ?? 0);
+    	$quarter_table = $array_arg['quarter_table'] ?? '';
+    	if ($location_id <= 0 || $tag_id <= 0) {
+    		return 0;
+    	}
+    	if ($quarter_table === 'current_q') {
+    		$table_name = 'plc_floattable_' . $location_id . '_countbool';
+    	} elseif (is_string($quarter_table) && preg_match('/^processed_q([1-4])_([0-9]{4})$/', $quarter_table, $quarter_match)) {
+    		$table_name = 'plc_floattable_' . $location_id . '_processed_q' . (int) $quarter_match[1] . '_' . (int) $quarter_match[2];
+    	} else {
+    		return 0;
+    	}
+    	$column_name = 'tag' . $tag_id;
+    	if (!$this->db->table_exists($table_name) || !$this->db->field_exists($column_name, $table_name)) {
+    		return 0;
+    	}
+    	$sql = 'SELECT SUM(' . $column_name . ') AS total_production FROM ' . $table_name;
+    	$binds = array();
+    	if (($array_arg['date_mode'] ?? '') === 'timestamp') {
+    		$sql .= ' WHERE TIMESTAMP(created_at) BETWEEN ? AND ?';
+    		$binds = array($array_arg['range_start'], $array_arg['range_end']);
+    	} elseif (($array_arg['date_mode'] ?? '') === 'date') {
+    		$sql .= ' WHERE DATE(created_at) BETWEEN ? AND ?';
+    		$binds = array($array_arg['range_start'], $array_arg['range_end']);
+    	}
+    	$res = $this->db->query($sql, $binds);
+    	if ($res->num_rows() > 0) {
+    		return $res->row()->total_production;
+    	}
+    	return 0;
+    }
+
+    private function productionColumns($columns)
+    {
+    	$allowed = array();
+    	if (!is_array($columns)) {
+    		return $allowed;
+    	}
+    	foreach ($columns as $column) {
+    		$column = (string) $column;
+    		if ($column !== '' && $this->db->field_exists($column, 'form_via_form_main_audit_answers')) {
+    			$allowed[] = $column;
+    		}
+    	}
+    	return $allowed;
+    }
+
+    private function productionOrderDir($dir)
+    {
+    	return strtolower((string) $dir) === 'asc' ? 'ASC' : 'DESC';
     }
 }

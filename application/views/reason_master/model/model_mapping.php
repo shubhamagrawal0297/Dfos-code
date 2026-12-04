@@ -68,6 +68,7 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
+	<?php $this->load->view("layout/flash_messages"); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -81,12 +82,12 @@ $this->load->view("layout/header");
 				</div>
 			</div>
 		</div>
+		<!-- @shiv.shankar - 23/11/26 - Added the placeholder text for the model name and part no. fields -->
 		<div class="m-portlet__body">
-			<?php $this->load->view("layout/flash_messages"); ?>
-			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/modelMappingStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/modelMappingStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate data-trim-fields="model_name,part_no" data-unique-mapping="1">
 				<input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
-				<div class="m-portlet__body table-responsive">
-					<table id="samplenew_1" class="table table-bordered resourceTbl" style="width:100%;">
+				<div class="m-portlet__body">
+					<table id="samplenew_1" class="table table-bordered resourceTbl">
 						<thead>
 							<tr>
 								<th>Model</th>
@@ -101,11 +102,11 @@ $this->load->view("layout/header");
 									<td>
 										<div class="form-group">
 											<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[1]">
-											<input type="text" class="form-control m-input" name="model_name[1]" value="<?= (!empty($edit_data) && $edit_data->model_name != '' ? $edit_data->model_name : ''); ?>">
+											<input type="text" class="form-control m-input" name="model_name[1]" placeholder="Enter Model Name" data-trim-label="Model name" value="<?= (!empty($edit_data) && $edit_data->model_name != '' ? $edit_data->model_name : ''); ?>">
 										</div>
 									</td>
 									<td>
-										<input type="text" class="form-control m-input" name="part_no[1]" value="<?= (!empty($edit_data) && $edit_data->part_no != '' ? $edit_data->part_no : '') ?>">
+										<input type="text" class="form-control m-input" name="part_no[1]" placeholder="Enter Part No." data-trim-label="Part No." value="<?= (!empty($edit_data) && $edit_data->part_no != '' ? $edit_data->part_no : '') ?>">
 									</td>
 									<td>
 										<select class="form-control m-input m-select2" name="location_id[1]" id="location_id">
@@ -128,11 +129,11 @@ $this->load->view("layout/header");
 									<td>
 										<div class="form-group">
 											<input type="hidden" value="" name="id[1]">
-											<input type="text" class="form-control m-input" name="model_name[1]" value="">
+											<input type="text" class="form-control m-input" name="model_name[1]" placeholder="Enter Model Name" data-trim-label="Model name" value="">
 										</div>
 									</td>
 									<td>
-										<input type="text" class="form-control m-input" name="part_no[1]" value="">
+										<input type="text" class="form-control m-input" name="part_no[1]" placeholder="Enter Part No." data-trim-label="Part No." value="">
 									</td>
 									<td>
 										<select class="form-control m-input m-select2" name="location_id[1]" id="location_id">
@@ -197,7 +198,7 @@ $this->load->view("layout/header");
 								<td><?= trim($row->model_name ?? '') ?: '-'; ?></td>
 								<td><?= trim($location_name ?? '') ?: '-'; ?></td>
 								<td><?= trim($row->part_no ?? '') ?: '-'; ?></td>
-								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
+								<td><?= date('d/m/Y h:i A', strtotime($row->created_at)); ?></td>
 								<td>
 									<!-- <a class="btn action_btn" href="<?= site_url('admin/model/interlock-mapping'); ?>?id=<?= $row->id; ?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a> -->
 									<!-- <a class="btn action_btn" href="<?= site_url('admin/reason_master/ReasonMasterController/delete_mapping/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a> -->
@@ -319,7 +320,7 @@ $this->load->view("layout/header");
 	$(".addNewKpiRow").click(function() {
 		q_countar++;
 		var moduleIdd = "location_id_"+q_countar;
-		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id['+q_countar+']"><input type="text" class="form-control m-input" name="model_name['+q_countar+']" value=""></div></td><td><input type="text" class="form-control m-input" name="part_no['+q_countar+']" value=""></td><td><select class="form-control m-input m-select2" name="location_id['+q_countar+']" id="'+ moduleIdd +'"><option value=""></option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select></td><td id="col-sm" align="center" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id['+q_countar+']"><input type="text" class="form-control m-input" name="model_name['+q_countar+']" placeholder="Enter Model Name" data-trim-label="Model name" value=""></div></td><td><input type="text" class="form-control m-input" name="part_no['+q_countar+']" placeholder="Enter Part No." data-trim-label="Part No." value=""></td><td><select class="form-control m-input m-select2" name="location_id['+q_countar+']" id="'+ moduleIdd +'"><option value=""></option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select></td><td id="col-sm" align="center" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#samplenew_1").append(row_html);
 		$("#" + moduleIdd).select2({
 			placeholder: "Select Resource",
@@ -347,7 +348,7 @@ $this->load->view("layout/header");
 	$(".addNewRow").on("click", function() {
 		j++;
 		// <select class="form-control m-input" name="model_id[]"><option value="">Select Model</option><?php if (!empty($model_list)) : ?><?php foreach ($model_list as $key => $mrow) : ?><option value="<?= $mrow->mould_id; ?>"><?= $mrow->mould_name; ?></option><?php endforeach ?><?php endif; ?></select>
-		var rowHtml = '<div class="row col-md-12" id="rowId_' + j + '"><div class="col-md-4"><div class="form-group"><input type="hidden" value="" name="id[]"><input type="text" class="form-control m-input" name="model_name[]" value="" ></div></div><div class="col-md-4"><input type="text" class="form-control m-input" name="part_no[]" value="" ></div><div class="col-md-4" style="display: flex;"><select class="form-control m-input" name="location_id[]"><option value="">Select Resource</option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow(' + j + ')" data-id="" data-rel="checkboxOptionTable"></i></div></div>'
+		var rowHtml = '<div class="row col-md-12" id="rowId_' + j + '"><div class="col-md-4"><div class="form-group"><input type="hidden" value="" name="id[]"><input type="text" class="form-control m-input" name="model_name[]" placeholder="Enter Model Name" data-trim-label="Model name" value="" ></div></div><div class="col-md-4"><input type="text" class="form-control m-input" name="part_no[]" placeholder="Enter Part No." data-trim-label="Part No." value="" ></div><div class="col-md-4" style="display: flex;"><select class="form-control m-input" name="location_id[]"><option value="">Select Resource</option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow(' + j + ')" data-id="" data-rel="checkboxOptionTable"></i></div></div>'
 		$(".boxList").append(rowHtml);
 	});
 

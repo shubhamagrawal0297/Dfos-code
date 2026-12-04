@@ -475,9 +475,41 @@
         position: relative;
     }
 
-    .open_url_back_btn {
+    .open_url_back_btn.audit-flow-back-btn,
+    a.audit-flow-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         float: left;
-        margin-top: -7px;
+        margin: 0 12px 8px 0;
+        padding: 5px 12px;
+        min-height: 32px;
+        border-radius: 6px;
+        border: 1px solid #5570F1;
+        background: transparent;
+        color: #5570F1;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.2;
+        text-decoration: none;
+        text-transform: none;
+        box-shadow: none;
+        cursor: pointer;
+    }
+
+    .open_url_back_btn.audit-flow-back-btn:hover,
+    a.audit-flow-back-btn:hover,
+    a.audit-flow-back-btn:focus {
+        background: rgba(85, 112, 241, 0.06);
+        border-color: #5570F1;
+        color: #4461E8;
+        text-decoration: none;
+    }
+
+    .audit-flow-back-btn .activity-detail-back-btn__chev {
+        font-size: 15px;
+        line-height: 1;
+        font-weight: 400;
     }
 
     .main_form_title {

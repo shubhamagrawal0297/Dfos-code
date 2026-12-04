@@ -18,6 +18,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
     <!-- Sub header @bhavesh -->
     <?php $this->load->view('digital_twin_new/materials/digital_twin_material_submenu'); ?>
     <!-- End Sub header @bhavesh -->
+    <?php $this->load->view("layout/flash_messages"); ?>
 
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
@@ -30,7 +31,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                 </div> -->
             </div>
         </div>
-        <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <!--begin::Form-->
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url();?>admin/material/tag/store">

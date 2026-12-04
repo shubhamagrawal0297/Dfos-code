@@ -31,7 +31,7 @@ Class FormViaFormReportModel extends CI_Model
             ->where("fvf.company_id",$array_arg['company_id']);
 
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(fa.created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(fa.created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->order_by("fa.created_at","desc");
         $res = $this->db->get();
@@ -58,7 +58,7 @@ Class FormViaFormReportModel extends CI_Model
             $this->db->limit($array_arg['rowperpage'], $array_arg['start']);
         }
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(fa.created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(fa.created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         if(!empty($array_arg['searchValue'])){
             $this->db->group_start();
@@ -443,11 +443,13 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->join('material_types m','m.materialtype_id = a.sku_id','left'); 
         $this->db->join('users u','u.user_id = a.user_id','left'); 
         if(isset($array_arg['start_date']) && $array_arg['start_date']){
-            $this->db->where('DATE(a.created_at) BETWEEN "'.date('Y-m-d',strtotime($array_arg['start_date'])).'" AND "'.date('Y-m-d',strtotime($array_arg['end_date'])).'" ');    
+            $this->db->where('DATE(a.created_at) BETWEEN ' . $this->db->escape(date('Y-m-d', strtotime($array_arg['start_date']))) . ' AND ' . $this->db->escape(date('Y-m-d', strtotime($array_arg['end_date']))), null, false);    
         }
         if(isset($array_arg['searchValue']) && $array_arg['searchValue']){
-            $where_search = "(d.department_name like '%$array_arg[searchValue]%' OR m.material_type like '%$array_arg[searchValue]%' OR a.fvf_main_audit_id = '$array_arg[searchValue]' OR a.created_at like '%$array_arg[searchValue]%' OR CONCAT(u.firstname, ' ', u.lastname) like '%$array_arg[searchValue]%' )";
-            $this->db->where($where_search);    
+            $like = $this->sqlSearchLike($array_arg['searchValue']);
+            $exact = $this->db->escape((string) $array_arg['searchValue']);
+            $where_search = "(d.department_name like " . $like . " OR m.material_type like " . $like . " OR a.fvf_main_audit_id = " . $exact . " OR a.created_at like " . $like . " OR CONCAT(u.firstname, ' ', u.lastname) like " . $like . " )";
+            $this->db->where($where_search, null, false);    
         }
         if(isset($array_arg['fvf_main_audit_id']) && !empty($array_arg['fvf_main_audit_id'])){
             $this->db->where("a.fvf_main_audit_id",$array_arg['fvf_main_audit_id']);
@@ -796,10 +798,10 @@ Class FormViaFormReportModel extends CI_Model
             $this->db->where("fa.module_id",$arg['module_id']);
         }
         if($arg['fromdate'] && $arg['todate']){
-            $this->db->where("(DATE(fa.created_at) BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
+            $this->db->where("(DATE(fa.created_at) BETWEEN " . $this->db->escape((string) $arg['fromdate']) . " AND " . $this->db->escape((string) $arg['todate']) . ")", null, false);
         }
         if($arg['searchValue']){
-            $this->db->having("(approve_status_name LIKE '%".$arg['searchValue']."%' OR fa.fvf_main_audit_id LIKE '%".$arg['searchValue']."%' OR fa.form_unique_number LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(approve_status_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fa.fvf_main_audit_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fa.form_unique_number LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         $this->db->order_by("fa.created_at","desc");
         
@@ -859,10 +861,10 @@ Class FormViaFormReportModel extends CI_Model
             $this->db->where("fa.module_id",$arg['module_id']);
         }
         if($arg['fromdate'] && $arg['todate']){
-            $this->db->where("(DATE(fa.created_at) BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
+            $this->db->where("(DATE(fa.created_at) BETWEEN " . $this->db->escape((string) $arg['fromdate']) . " AND " . $this->db->escape((string) $arg['todate']) . ")", null, false);
         }
         if($arg['searchValue']){
-            $this->db->having("(approve_status_name LIKE '%".$arg['searchValue']."%' OR fa.fvf_main_audit_id LIKE '%".$arg['searchValue']."%' OR fa.form_unique_number LIKE '%".$arg['searchValue']."%')");
+            $this->db->having("(approve_status_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fa.fvf_main_audit_id LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fa.form_unique_number LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         $this->db->order_by("fa.created_at","desc");
         
@@ -980,7 +982,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("fvf.module_id",$array_arg['module_id']);
         $this->db->where("fvf.company_id",$array_arg['company_id']);
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(fan.created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(fan.created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->where("fa.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf.deleted_at","0000-00-00 00:00:00");
@@ -999,7 +1001,7 @@ Class FormViaFormReportModel extends CI_Model
 
         $ncsql = "SELECT fma.*,fa.updated_at as audit_date,fa.user_id as auditor_id,fa.approve_status,fa.approved_at,fa.site_id,fa.plant_id,fa.area_id,fa.resource_id FROM form_via_form_main_audit_answers fma JOIN form_via_form_main_audits fa ON fma.fvf_main_audit_id = fa.fvf_main_audit_id WHERE fma.is_nc_marked = 1 AND fa.module_id = '".$array_arg['module_id']."' AND fa.deleted_at = '0000-00-00 00:00:00' AND fma.deleted_at = '0000-00-00 00:00:00'"; // add condition is_secondary_audit for main form audit #vipin@16may2023
         if($array_arg['fromdate'] && $array_arg['todate']) {
-            $ncsql .= " AND (DATE(fa.updated_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')";
+            $ncsql .= " AND (DATE(fa.updated_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")";
         }
         if($array_arg['report_type'] == 'nc_close'){
             $ncsql .= " AND (fma.task_status = 2)";
@@ -1101,7 +1103,7 @@ Class FormViaFormReportModel extends CI_Model
         //$this->db->where("fvf.user_id",$array_arg['user_id']);
         $this->db->where("fa.deleted_at","0000-00-00 00:00:00");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(fa.created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(fa.created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->order_by("fa.created_at","desc");
         $this->db->group_by("fa.fvf_main_audit_id");
@@ -1317,7 +1319,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("module_id",$array_arg['module_id']);
 
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_audits WHERE (DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."') AND deleted_at = '0000-00-00 00:00:00')");
+            $this->db->where("fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_audits WHERE (DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ") AND deleted_at = '0000-00-00 00:00:00')", null, false);
         }else{
             $this->db->where("fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00')");
         }
@@ -1338,7 +1340,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("fa.deleted_at","0000-00-00 00:00:00");
         
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(fa.created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(fa.created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
 
         $this->db->order_by("created_at","DESC");
@@ -1366,7 +1368,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("fvf_main_form_id",$array_arg['fvf_main_form_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
@@ -1380,7 +1382,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("is_nc_marked",1);
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00')");
         $res = $this->db->get("form_via_form_main_audit_answers");
@@ -1396,7 +1398,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("is_nc_marked",1);
         $this->db->where("task_status !=",2);
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00')");
         $res = $this->db->get("form_via_form_main_audit_answers");
@@ -1412,7 +1414,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("is_nc_marked",1);
         $this->db->where("task_status",2);
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00')");
         $res = $this->db->get("form_via_form_main_audit_answers");
@@ -1428,7 +1430,7 @@ Class FormViaFormReportModel extends CI_Model
     public function getAuditedAreas($array_arg){
         $date_check = "";
         if($array_arg['fromdate']) { 
-            $date_check .= " AND (DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')";
+            $date_check .= " AND (DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")";
         }
         $this->db->select("department_id as area_id,department_name as area_name");
         $this->db->where("department_id IN (SELECT area_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND module_id = '".$array_arg['module_id']."' ".$date_check.")");
@@ -1443,7 +1445,7 @@ Class FormViaFormReportModel extends CI_Model
     public function scoringReportTotalScore($array_arg){
         $date_check = "";
         if($array_arg['fromdate']) { 
-            $date_check .= " AND (DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')";
+            $date_check .= " AND (DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")";
         }
         $this->db->select("SUM(ff.fvf_max_question_number) as total_score,SUM(faa.answer) as actual_score");
         $this->db->from("form_via_form_main_audit_answers faa");
@@ -1572,7 +1574,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("fvf_main_form_id",$array_arg['fvf_main_form_id']);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
@@ -1586,7 +1588,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL)");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $res = $this->db->get("form_via_form_main_audits");
         if ($res->num_rows() > 0){
@@ -1603,7 +1605,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("task_status",2);
         $this->db->order_by("task_completion_at","desc");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(task_completion_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(task_completion_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->limit(1,0);
         $res = $this->db->get("form_via_form_main_audit_answers");
@@ -1623,7 +1625,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL)");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->order_by("created_at","asc");
         $res = $this->db->get("form_via_form_main_audits");
@@ -1640,7 +1642,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         $this->db->where("fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL)");
         if($array_arg['fromdate'] && $array_arg['todate']){
-            $this->db->where("(DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')");
+            $this->db->where("(DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")", null, false);
         }
         $this->db->order_by("created_at","asc");
         $res = $this->db->get("form_via_form_main_audits");
@@ -1718,7 +1720,7 @@ Class FormViaFormReportModel extends CI_Model
     public function mtbfAdvancedMachines($array_arg){
         $date_check = "";
         if($array_arg['fromdate']) { 
-            $date_check .= " AND (DATE(created_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')";
+            $date_check .= " AND (DATE(created_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")";
         }
         $this->db->select("location_id as machine_id,location_name as machine_name");
         $this->db->where("location_id IN (SELECT resource_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' ".$date_check." AND fvf_main_form_id = '".$array_arg['fvf_main_form_id']."' AND fvf_main_audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE is_nc_marked = 1 AND task_status = 2 AND deleted_at = '0000-00-00 00:00:00' AND task_completion_at IS NOT NULL))");
@@ -2208,7 +2210,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
         if($arg['fromdate'] && $arg['todate']){
-            $this->db->where("((fs.fvf_schedule_startdate >= '".$arg['fromdate']."' AND fs.fvf_schedule_startdate <= '".$arg['todate']."') OR (fs.fvf_schedule_enddate >= '".$arg['fromdate']."' AND fs.fvf_schedule_startdate <= '".$arg['todate']."'))");
+            $this->db->where("((fs.fvf_schedule_startdate >= " . $this->db->escape((string) $arg['fromdate']) . " AND fs.fvf_schedule_startdate <= " . $this->db->escape((string) $arg['todate']) . ") OR (fs.fvf_schedule_enddate >= " . $this->db->escape((string) $arg['fromdate']) . " AND fs.fvf_schedule_startdate <= " . $this->db->escape((string) $arg['todate']) . "))", null, false);
         }
         if($arg['plant_id'] && !$arg['area_id']){
             $this->db->where("fs.area_id IN (SELECT department_id FROM departments WHERE plant_id = '".$arg['plant_id']."')");
@@ -2230,12 +2232,12 @@ Class FormViaFormReportModel extends CI_Model
             $this->db->where("fs.fvf_schedule_frequency",$arg['frequency_type']);
         }
         if(!empty($arg['audit_type']) && $arg['audit_type'] == 'done'){
-            $this->db->where("fs.fvf_schedule_id IN (SELECT fvf_schedule_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND DATE(created_at) >= '".$arg['fromdate']."' AND DATE(created_at) <= '".$arg['todate']."')");
+            $this->db->where("fs.fvf_schedule_id IN (SELECT fvf_schedule_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND DATE(created_at) >= " . $this->db->escape((string) $arg['fromdate']) . " AND DATE(created_at) <= " . $this->db->escape((string) $arg['todate']) . ")", null, false);
         }else if(!empty($arg['audit_type']) && $arg['audit_type'] == 'not_done'){
-            $this->db->where("fs.fvf_schedule_id NOT IN (SELECT fvf_schedule_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND DATE(created_at) >= '".$arg['fromdate']."' AND DATE(created_at) <= '".$arg['todate']."')");
+            $this->db->where("fs.fvf_schedule_id NOT IN (SELECT fvf_schedule_id FROM form_via_form_main_audits WHERE deleted_at = '0000-00-00 00:00:00' AND DATE(created_at) >= " . $this->db->escape((string) $arg['fromdate']) . " AND DATE(created_at) <= " . $this->db->escape((string) $arg['todate']) . ")", null, false);
         }
         if($arg['searchValue']){
-            $this->db->where("(fm.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_startdate LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%')");
+            $this->db->where("(fm.fvf_main_form_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fs.fvf_schedule_frequency LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fs.fvf_schedule_startdate LIKE " . $this->sqlSearchLike(date('Y-m-d', strtotime($arg['searchValue']))) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -2408,7 +2410,7 @@ Class FormViaFormReportModel extends CI_Model
         //Filter list based on schedule between from-to date
         if($arg['fromdate'] && $arg['todate']){
             //$this->db->where("('{$arg['fromdate']}' BETWEEN inter.startdate AND enddate OR '{$arg['todate']}' BETWEEN inter.startdate AND enddate)", null, false);
-            $this->db->where("((inter.startdate >= '{$arg['fromdate']}' AND inter.startdate <= '{$arg['todate']}') OR (inter.enddate >= '{$arg['fromdate']}' AND inter.enddate <= '{$arg['todate']}'))");//@kiran@11122023
+            $this->db->where("((inter.startdate >= " . $this->db->escape((string) $arg['fromdate']) . " AND inter.startdate <= " . $this->db->escape((string) $arg['todate']) . ") OR (inter.enddate >= " . $this->db->escape((string) $arg['fromdate']) . " AND inter.enddate <= " . $this->db->escape((string) $arg['todate']) . "))", null, false);//@kiran@11122023
         }
         //Filter plant_id
         if($arg['plant_id'] && !$arg['area_id']){
@@ -2441,7 +2443,7 @@ Class FormViaFormReportModel extends CI_Model
         }
 
         if($arg['searchValue']){
-            $this->db->where("(fm.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_startdate LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%')");
+            $this->db->where("(fm.fvf_main_form_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fs.fvf_schedule_frequency LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR fs.fvf_schedule_startdate LIKE " . $this->sqlSearchLike(date('Y-m-d', strtotime($arg['searchValue']))) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -2523,7 +2525,7 @@ Class FormViaFormReportModel extends CI_Model
             $this->db->where("a.Month_Year",$arg['month_date']);
         }
         if($arg['searchValue']){
-            $this->db->where("(a.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR a.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR a.resource_name LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%')");
+            $this->db->where("(a.fvf_main_form_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR a.fvf_schedule_frequency LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR a.resource_name LIKE " . $this->sqlSearchLike(date('Y-m-d', strtotime($arg['searchValue']))) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -2574,7 +2576,7 @@ Class FormViaFormReportModel extends CI_Model
         }
         $this->db->group_by("t1.fvf_main_form_id,t1.module_id,t1.site_id,t1.plant_id,t1.department_id,t1.resource_id,t1.subresource_id,t1.Month_Year");
         if($arg['searchValue']){
-            $this->db->where("(fv.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR t1.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR ls.location_name LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%')");
+            $this->db->where("(fv.fvf_main_form_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR t1.fvf_schedule_frequency LIKE " . $this->sqlSearchLike($arg['searchValue']) . " OR ls.location_name LIKE " . $this->sqlSearchLike(date('Y-m-d', strtotime($arg['searchValue']))) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -3019,7 +3021,7 @@ Class FormViaFormReportModel extends CI_Model
         $this->db->where("qa.deleted_at","0000-00-00 00:00:00");
         $this->db->where("qa.fvf_main_form_id",$arg['form_id']);
         if($arg['searchValue']){
-            $this->db->where("(qa.fvf_main_field_name LIKE '%".$arg['searchValue']."%')");
+            $this->db->where("(qa.fvf_main_field_name LIKE " . $this->sqlSearchLike($arg['searchValue']) . ")", null, false);
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -3203,7 +3205,7 @@ Class FormViaFormReportModel extends CI_Model
 
         $ncsql = "SELECT fma.*,fma.fvf_sub_ans_id as fvf_main_ans_id,fma.fvf_sub_field_name as fvf_main_field_name,fa.updated_at as audit_date,fa.fvf_main_audit_id,fa.user_id as auditor_id,fa.approve_status,fa.approved_at,fa.site_id,fa.plant_id,fa.area_id FROM form_via_form_sub_audit_answers fma JOIN form_via_form_sub_audits fa ON fma.fvf_sub_audit_id = fa.fvf_sub_audit_id WHERE fma.is_nc_marked = 1 AND fa.module_id = '".$array_arg['module_id']."' AND fa.deleted_at = '0000-00-00 00:00:00' AND fma.deleted_at = '0000-00-00 00:00:00'"; // add condition is_secondary_audit for main form audit #vipin@16may2023
         if($array_arg['fromdate'] && $array_arg['todate']) {
-            $ncsql .= " AND (DATE(fa.updated_at) BETWEEN '".$array_arg['fromdate']."' AND '".$array_arg['todate']."')";
+            $ncsql .= " AND (DATE(fa.updated_at) BETWEEN " . $this->db->escape((string) $array_arg['fromdate']) . " AND " . $this->db->escape((string) $array_arg['todate']) . ")";
         }
         if($array_arg['report_type'] == 'nc_close'){
             $ncsql .= " AND (fma.task_status = 2)";
@@ -3308,6 +3310,12 @@ Class FormViaFormReportModel extends CI_Model
         }
         return $result;
     }
+
+    private function sqlSearchLike($value)
+    {
+        return $this->db->escape('%' . (string) $value . '%');
+    }
+
 }
 
 ?>

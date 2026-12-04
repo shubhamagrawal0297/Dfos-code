@@ -6,6 +6,7 @@
 </style>
 
 <div class="m-content">
+    <?php $this->load->view("layout/flash_messages"); ?>
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
@@ -16,7 +17,6 @@
                 </div>
             </div>
         </div>
-        <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <!--begin::Form-->
             <form class="m-form m-form--fit m-form--label-align-right" id="que_tag_form" method="post" action="<?= site_url(); ?>admin/global/question/tag/store">
