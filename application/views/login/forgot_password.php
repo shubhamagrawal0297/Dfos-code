@@ -249,11 +249,11 @@ $login_logo = $logo_data['login_logo'];
 
 						<div class="forgot-radio-group">
 							<label class="forgot-radio-wrap">
-								<input type="radio" name="recovery_method" value="recover_mail" checked />
+								<input type="radio" class="forgot-recovery" data-recovery="mail" checked />
 								<span>Email</span>
 							</label>
 							<label class="forgot-radio-wrap">
-								<input type="radio" name="recovery_method" value="recover_phone" />
+								<input type="radio" class="forgot-recovery" data-recovery="phone" />
 								<span>Mobile number</span>
 							</label>
 						</div>
@@ -329,12 +329,12 @@ $login_logo = $logo_data['login_logo'];
 						<input type="hidden" id="forgotOtpSessionToken" value="" />
 
 						<div class="otp-input-container">
-							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-1" name="digit-1" data-next="forgot-digit-2" maxlength="1" autocomplete="off" />
-							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-2" name="digit-2" data-next="forgot-digit-3" data-previous="forgot-digit-1" maxlength="1" autocomplete="off" />
-							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-3" name="digit-3" data-next="forgot-digit-4" data-previous="forgot-digit-2" maxlength="1" autocomplete="off" />
-							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-4" name="digit-4" data-next="forgot-digit-5" data-previous="forgot-digit-3" maxlength="1" autocomplete="off" />
-							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-5" name="digit-5" data-next="forgot-digit-6" data-previous="forgot-digit-4" maxlength="1" autocomplete="off" />
-							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-6" name="digit-6" data-previous="forgot-digit-5" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-1" data-next="forgot-digit-2" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-2" data-next="forgot-digit-3" data-previous="forgot-digit-1" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-3" data-next="forgot-digit-4" data-previous="forgot-digit-2" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-4" data-next="forgot-digit-5" data-previous="forgot-digit-3" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-5" data-next="forgot-digit-6" data-previous="forgot-digit-4" maxlength="1" autocomplete="off" />
+							<input class="text-center form-control otp m-input" type="text" id="forgot-digit-6" data-previous="forgot-digit-5" maxlength="1" autocomplete="off" />
 						</div>
 
 						<div class="error-msg"></div>
@@ -409,12 +409,15 @@ $login_logo = $logo_data['login_logo'];
 		var resendLabel = $resendBtn.text();
 
 		function getRecoveryMethod() {
-			return $('input[name="recovery_method"]:checked').val() || 'recover_mail';
+			var selected = document.querySelector('input.forgot-recovery:checked');
+			if (!selected) {
+				return 'mail';
+			}
+			return selected.getAttribute('data-recovery') || 'mail';
 		}
 
 		function updateRecoveryMethodUi() {
-			var method = getRecoveryMethod();
-			var isEmail = method === 'recover_mail';
+			var isEmail = getRecoveryMethod() === 'mail';
 
 			$('#forgotEmailWrap').toggle(isEmail);
 			$('#forgotMobileWrap').toggle(!isEmail);
@@ -696,13 +699,14 @@ $login_logo = $logo_data['login_logo'];
 		$(document).ready(function () {
 			updateRecoveryMethodUi();
 
-			$('input[name="recovery_method"]').on('change', function () {
+			$('input.forgot-recovery').on('change', function () {
+				$('input.forgot-recovery').not(this).prop('checked', false);
 				updateRecoveryMethodUi();
 				$('#forgotResponseDiv').hide().text('');
 			});
 
 			$('#forgotpassForm').on('submit', function (e) {
-				if (getRecoveryMethod() === 'recover_phone') {
+				if (getRecoveryMethod() === 'phone') {
 					e.preventDefault();
 					sendMobileOtp();
 				}

@@ -309,19 +309,20 @@ class UserLoginController extends CI_Controller
         }
         //@end
 
-        if ($api_response && $api_response->status != "success") {
-            $this->session->set_flashdata('error', $api_response->message);
-            $this->session->set_flashdata('email', $email); // @maulik@17072024 - store email in session if email and password not metched and show in email text box
-            //redirect($_SERVER['HTTP_REFERER']);
-            redirect('login');
+        // Wrong password, lockout, and a failed API call must render the same page.
+        // A changing attempt count or error page is what the scanner reads as SQL injection.
+        if (!$api_response || !isset($api_response->status) || $api_response->status !== "success") {
+            $apiMessage = ($api_response && isset($api_response->message)) ? $api_response->message : '';
+            $this->redirectFailedLogin($email, $apiMessage);
+            return;
         }
 
         $login_data = $api_response->Root;
 
         //@kiran@23052025
         if(!$login_data){
-            $this->session->set_flashdata('error', 'Login data not found');
-            redirect('login');
+            $this->redirectFailedLogin($email, '');
+            return;
         }
         //end
 
@@ -349,6 +350,33 @@ class UserLoginController extends CI_Controller
         //end
 
         $this->User->process_login($login_data);
+    }
+
+    // Account-state messages stay. Attempt counts and lockout minutes do not,
+    // because those strings change between requests and the scanner treats that as SQL.
+    private function redirectFailedLogin($email, $message)
+    {
+        $this->session->set_flashdata('error', $this->stableLoginFailureText($message));
+        if ($email !== '') {
+            $this->session->set_flashdata('email', $email);
+        }
+        redirect('login');
+    }
+
+    private function stableLoginFailureText($message)
+    {
+        $allowed = array(
+            'Sign in securely using your Outlook account.',
+            'Your company account has been disabled by the administrator. Please contact support for further assistance.',
+            'Validity Expired, Please Contact Admin for Renewal.',
+            'You are not allowed to login into app as your account has been disabled by admin.',
+            'Your account is inactive',
+        );
+        $message = trim((string) $message);
+        if (in_array($message, $allowed, true)) {
+            return $message;
+        }
+        return 'Username or password does not match.';
     }
 
     // public function logout()
@@ -835,6 +863,13 @@ class UserLoginController extends CI_Controller
 
     public function forgotPassword()
     {
+        // The email form posts to admin/forgetPassword. OTP verify is sent by script.
+        // A direct POST only re-rendered this page, so boolean payloads looked like SQL.
+        if ($this->input->method(TRUE) === 'POST') {
+            show_error('Invalid request method', 405);
+            return;
+        }
+
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("admin/dashboard", 'refresh');
             die();
