@@ -1,15 +1,15 @@
-# DFOS App Setup — `secrat` (ssm-test.shubhamonline.com)
+#  App Setup — `secrat` (ssm-test.shubhamonline.com)
 
-Ye README batata hai ki DFOS ka PHP app **https://ssm-test.shubhamonline.com/secrat/login** server pe kaise setup hota hai, aur saare passwords / API keys **GCP Secret Manager** se kaise aate hain.
+Ye README batata hai ki  ka PHP app **https://ssm-test.shubhamonline.com/secrat/login** server pe kaise setup hota hai, aur saare passwords / API keys **GCP Secret Manager** se kaise aate hain.
 
-Naya server banana ho, ya koi doosra copy (jaise `blank_dfos`) chalana ho, to steps upar se neeche follow kariye.
+Naya server banana ho, ya koi doosra copy (jaise `blank_`) chalana ho, to steps upar se neeche follow kariye.
 
 | | |
 |---|---|
 | **URL** | https://ssm-test.shubhamonline.com/secrat/login |
 | **Server path** | `/var/www/html/secrat` |
 | **Framework** | CodeIgniter 3, PHP 8.2 (php-fpm), Apache 2 |
-| **Git repo** | `https://github.com/shubhamagrawal0297/Dfos-code.git` (remote `origin`) |
+| **Git repo** | `https://github.com/shubhamagrawal0297/-code.git` (remote `origin`) |
 | **Branch** | `gcp-secret-manager` |
 | **GCP project** | `designx-projects` |
 | **VM service account** | `408202235392-compute@developer.gserviceaccount.com` |
@@ -25,7 +25,7 @@ Naya server banana ho, ya koi doosra copy (jaise `blank_dfos`) chalana ho, to st
 4. [Secrets ki list](#4-secrets-ki-list)
 5. [Secret value badalna](#5-secret-value-badalna)
 6. [Naya secret jodna](#6-naya-secret-jodna)
-7. [Doosri copy chalana (jaise blank_dfos)](#7-doosri-copy-chalana-jaise-blank_dfos)
+7. [Doosri copy chalana (jaise blank_)](#7-doosri-copy-chalana-jaise-blank_)
 8. [Problems aur solution](#8-problems-aur-solution)
 9. [Security rules](#9-security-rules)
 10. [Final checklist](#10-final-checklist)
@@ -41,9 +41,9 @@ index.php
   │
   ├─ 1. .env padhta hai  ──────────────► non-secret settings (DB_DRIVER, EMAIL_*, GCP_PROJECT_ID, GCP_SECRET_IDS ...)
   │
-  ├─ 2. dfos_load_gcp_secrets()
+  ├─ 2. _load_gcp_secrets()
   │       │
-  │       ├─ cache check: /tmp/dfos-gcp-secrets-<uid>/   (5 min fresh, fail hone pe 1 min)
+  │       ├─ cache check: /tmp/-gcp-secrets-<uid>/   (5 min fresh, fail hone pe 1 min)
   │       │
   │       ├─ cache nahi hai to:
   │       │     VM metadata server se token (ApplicationDefaultCredentials, koi JSON key nahi)
@@ -97,7 +97,7 @@ sudo systemctl reload apache2
 
 ```bash
 cd /var/www/html
-sudo git clone https://github.com/shubhamagrawal0297/Dfos-code.git secrat
+sudo git clone https://github.com/shubhamagrawal0297/-code.git secrat
 cd secrat
 sudo git checkout gcp-secret-manager
 ```
@@ -143,7 +143,7 @@ sudo git -c safe.directory='*' ls-files --others --ignored --exclude-standard | 
 $config['base_url'] = $connection_url."/secrat/";
 ```
 
-Folder ka naam alag hai (jaise `blank_dfos`), to yahan wahi naam likhiye. Warna login ke baad user doosre app pe chala jayega.
+Folder ka naam alag hai (jaise `blank_`), to yahan wahi naam likhiye. Warna login ke baad user doosre app pe chala jayega.
 
 ### Step 4: PHP libraries install kariye
 
@@ -249,9 +249,9 @@ File: `/etc/apache2/sites-available/ssm-test.shubhamonline.com.conf`. Zaroori pa
     </FilesMatch>
 
     SSLEngine on
-    SSLCertificateFile      /etc/ssl/certs/STAR_dfos_co.crt
+    SSLCertificateFile      /etc/ssl/certs/STAR__co.crt
     SSLCertificateKeyFile   /etc/ssl/private/custom.key
-    SSLCertificateChainFile /etc/ssl/certs/STAR_dfos_co.ca-bundle
+    SSLCertificateChainFile /etc/ssl/certs/STAR__co.ca-bundle
 
     ErrorLog  ${APACHE_LOG_DIR}/ssm-test_error.log
     CustomLog ${APACHE_LOG_DIR}/ssm-test_access.log combined
@@ -278,7 +278,7 @@ gcloud services enable secretmanager.googleapis.com --project designx-projects
 ```bash
 umask 077; TMP=$(mktemp)
 cat > "$TMP" <<'EOF'
-{"host":"10.x.x.x","username":"dbuser","password":"********","database":"dfos_db","port":"3306"}
+{"host":"10.x.x.x","username":"dbuser","password":"********","database":"_db","port":"3306"}
 EOF
 gcloud secrets create on-prem-test-db --project designx-projects \
   --replication-policy=automatic --data-file="$TMP"
@@ -303,7 +303,7 @@ sudo mkdir -p application/logs
 sudo chown -R www-data:www-data application/logs uploads
 ```
 
-Secret cache folder (`/tmp/dfos-gcp-secrets-33/`, `33` = www-data ka uid) loader khud `0700` permission ke saath banata hai.
+Secret cache folder (`/tmp/-gcp-secrets-33/`, `33` = www-data ka uid) loader khud `0700` permission ke saath banata hai.
 
 ### Step 9: Test kariye
 
@@ -313,8 +313,8 @@ Secret cache folder (`/tmp/dfos-gcp-secrets-33/`, `33` = www-data ka uid) loader
 cd /var/www/html/secrat
 sudo -u www-data php -r '
 require "application/helpers/gcp_secret_loader.php";
-foreach (glob("/tmp/dfos-gcp-secrets-33/*") as $f) @unlink($f);
-var_dump(dfos_load_gcp_secrets(getcwd()));
+foreach (glob("/tmp/-gcp-secrets-33/*") as $f) @unlink($f);
+var_dump(_load_gcp_secrets(getcwd()));
 foreach (["DB_HOSTNAME","DB_DATABASE","DB_HOSTNAME_READ","DB_HOSTNAME_POSTAPI","OPENAI_API_KEY","GOOGLE_CLIENT_ID"] as $k)
   echo $k, ": ", getenv($k) ? "SET" : "missing", "\n";'
 ```
@@ -334,7 +334,7 @@ Browser me login kariye aur 2-3 DB wale pages kholiye. Log me `GCP secret ...` y
 
 ## 4. Secrets ki list
 
-Mapping `dfos_gcp_secret_catalog()` me hai (`application/helpers/gcp_secret_loader.php`).
+Mapping `_gcp_secret_catalog()` me hai (`application/helpers/gcp_secret_loader.php`).
 
 **DB secrets (`type: db`):** secret me `host`/`hostname`, `username`/`user`, `password`, `database`/`dbname`, `port` (optional) hona chahiye.
 
@@ -390,7 +390,7 @@ shred -u "$TMP"
 Server pe cache saaf kariye taaki naya value turant lage (warna 5 min me apne aap lagega):
 
 ```bash
-sudo rm -f /tmp/dfos-gcp-secrets-33/*
+sudo rm -f /tmp/-gcp-secrets-33/*
 ```
 
 **Purani value wapas chahiye?** App hamesha `latest` (sabse naya version) padhti hai. Naya version **disable** karne se pichhla version nahi aata, balki secret fail ho jata hai. Isliye purane version ko **naye version ke roop me** dobara add kariye:
@@ -401,14 +401,14 @@ umask 077; TMP=$(mktemp)
 gcloud secrets versions access 3 --secret=$SECRET --project designx-projects > "$TMP"
 gcloud secrets versions add $SECRET --project designx-projects --data-file="$TMP"
 shred -u "$TMP"
-sudo rm -f /tmp/dfos-gcp-secrets-33/*
+sudo rm -f /tmp/-gcp-secrets-33/*
 ```
 
 ---
 
 ## 6. Naya secret jodna
 
-1. **Code:** `application/helpers/gcp_secret_loader.php` → `dfos_gcp_secret_catalog()` me entry jodiye:
+1. **Code:** `application/helpers/gcp_secret_loader.php` → `_gcp_secret_catalog()` me entry jodiye:
    ```php
    'my-new-api' => array('type' => 'env', 'keys' => array('MY_API_KEY', 'MY_API_SECRET')),
    ```
@@ -421,14 +421,14 @@ sudo rm -f /tmp/dfos-gcp-secrets-33/*
 
 ---
 
-## 7. Doosri copy chalana (jaise `blank_dfos`)
+## 7. Doosri copy chalana (jaise `blank_`)
 
-Ek hi server pe doosra folder (jaise `/blank_dfos/`) chalana ho:
+Ek hi server pe doosra folder (jaise `/blank_/`) chalana ho:
 
-1. Apache vhost me `Alias /blank_dfos /var/www/html/blank_dfos` aur uska `<Directory>` block jodiye.
+1. Apache vhost me `Alias /blank_ /var/www/html/blank_` aur uska `<Directory>` block jodiye.
 2. Code clone kariye ([Step 1](#step-1-code-clone-kariye)) **aur ignored files copy kariye** ([Step 2](#step-2-git-ignored-files-copy-kariye-️)).
 3. `vendor/` banaiye: `composer install`, ya same `composer.lock` ho to `cp -a ../secrat/vendor .`
-4. **`config.php` me `base_url` ko `/blank_dfos/` kariye** ([Step 3](#step-3-base_url-set-kariye)).
+4. **`config.php` me `base_url` ko `/blank_/` kariye** ([Step 3](#step-3-base_url-set-kariye)).
 5. Alag DB chahiye to alag `.env` / alag DB secret use kariye. Copy kiya hua `.env` **same DB** use karega.
 
 ---
@@ -448,7 +448,7 @@ Error log: `sudo tail -n 50 /var/log/apache2/ssm-test_error.log`
 | `GCP project id was rejected` | `GCP_PROJECT_ID` galat format | `.env` me `designx-projects` |
 | `GCP secret payload is not a JSON object or KEY=VALUE list` | Secret ki value ka format galat | JSON `{...}` ya `KEY=VALUE` lines |
 | `PERMISSION_DENIED` / 403 | VM ko us secret ki permission nahi | [Step 7c](#step-7-gcp-secret-manager-setup-sirf-admin-ek-baar). IAM lagne me 1-2 min lagte hain, phir cache saaf kariye |
-| Value badli par site pe purani dikh rahi hai | Cache (5 min) | `sudo rm -f /tmp/dfos-gcp-secrets-33/*` |
+| Value badli par site pe purani dikh rahi hai | Cache (5 min) | `sudo rm -f /tmp/-gcp-secrets-33/*` |
 | DB connect error | DB secret me key ka naam galat | [Section 4](#4-secrets-ki-list) ke naam use kariye |
 | `gcloud secrets list` VM pe PERMISSION_DENIED | Ye normal hai | VM sirf padh sakta hai. Admin account use kariye |
 
