@@ -9,7 +9,7 @@ Naya server banana ho, ya koi doosra copy (jaise `blank_dfos`) chalana ho, to st
 | **URL** | https://ssm-test.shubhamonline.com/secrat/login |
 | **Server path** | `/var/www/html/secrat` |
 | **Framework** | CodeIgniter 3, PHP 8.2 (php-fpm), Apache 2 |
-| **Git repo** | `https://github.com/nrvdesignxdfos/qa-server.git` (remote `origin`) |
+| **Git repo** | `https://github.com/shubhamagrawal0297/Dfos-code.git` (remote `origin`) |
 | **Branch** | `gcp-secret-manager` |
 | **GCP project** | `designx-projects` |
 | **VM service account** | `408202235392-compute@developer.gserviceaccount.com` |
@@ -97,7 +97,7 @@ sudo systemctl reload apache2
 
 ```bash
 cd /var/www/html
-sudo git clone https://github.com/nrvdesignxdfos/qa-server.git secrat
+sudo git clone https://github.com/shubhamagrawal0297/Dfos-code.git secrat
 cd secrat
 sudo git checkout gcp-secret-manager
 ```
